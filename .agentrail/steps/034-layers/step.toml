@@ -1,0 +1,8 @@
+number = 34
+slug = "layers"
+status = "pending"
+description = "Compositing. A frame may be a stack of layers: 2D drawings, images, video fra..."
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

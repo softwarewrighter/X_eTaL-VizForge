@@ -27,7 +27,7 @@ agents, rendering on several machines.
 Out of scope:
 
 - An interactive UI. X_eTaL-VizStudio is a separate repository, started
-  when this saga is done. VizForge owes it a stable interface (step 47)
+  when this saga is done. VizForge owes it a stable interface (step 48)
   and never depends on it.
 - Sound synthesis, effects and mastering, which belong to the user's
   separate audio projects. VizForge places finished audio files on the
@@ -42,7 +42,9 @@ Out of scope:
 commit, a row each, plus the modeling and agent-check rows of Bob and
 Sculta that Bloodshot lacks. Each row has a status (none, partial,
 done, external, declined), the step that delivers it, and the test or
-example that proves it. Parity is reached when:
+example that proves it. Rows the user set aside are declined with
+`future` as their step, and `docs/future.md` gives the reason for each
+and what would bring it back. Parity is reached when:
 
 1. every Bloodshot row is done, external, or declined by the user with
    the reason written down;
@@ -60,10 +62,11 @@ Read for this plan: X_eTaL, X_eTaL-libraries (8c04068),
 X_eTaL-extensions (4eeba00), X_eTaL-gpu (2b2ab94), X_eTaL-graphics
 (6611d8d), X_eTaL-shaders (06c14f4), try-3D-modelling-engines, and the
 Bob (1.1.1) and Sculta (0.4.8-dev) clones: their documents and exports,
-not all their code. Bloodshot was read on the web only (its README,
-ARCHITECTURE, AGENTS and SKILL files, branch `dev`, version 0.1.0).
-Step 1 reads its clone, step 2 tries the siblings out, and both correct
-this plan. X_eTaL-video (YouTube videos made with Remotion) is not
+not all their code. Bloodshot was read from its clone at the commit in
+`BLOODSHOT_COMMIT` (branch `dev`; its changelog reaches 0.1.2, its README
+still says 0.1.0): README, ARCHITECTURE, the skill and its references,
+`docs/`, the changelogs and the command help, not its source. Step 2
+tries the siblings out and corrects this plan. X_eTaL-video (YouTube videos made with Remotion) is not
 needed for this work; it may become a user of VizForge later.
 
 - **X_eTaL-libraries**: Vector3 (batched vectors), Extrusion (contours,
@@ -208,13 +211,13 @@ measurements or with the user:
 | O3 | GPU route | X_eTaL-gpu's translation of the same X_eTaL source, with asks for what it lacks; hand-written kernels only if the user agrees after step 5's result | 5, 18 |
 | O4 | Exact mesh booleans | attempt in X_eTaL; a permissively licensed Rust kernel only if robustness fails the test set | 13 |
 | O5 | Where general libraries end up | grow them here, offer them to X_eTaL-libraries once stable | 15 |
-| O6 | Bloodshot rows to decline | proposed one by one from the parity list | 1, 44 |
+| O6 | Bloodshot rows to decline | 19 rows asked in step 1: two kept, one declined, 16 set aside in `docs/future.md`; the rest proposed from the parity list | 1, 45 |
 
 ## Phases and steps
 
 Each phase ends with something usable, and phases 1 to 4 each replace
 one tool for the user's own work. Phase 5 needs only phase 2 and the
-film model (step 25), so it may be moved ahead of phase 4.
+film model (step 26), so it may be moved ahead of phase 4.
 
 ### Phase 0 -- foundations
 
@@ -250,46 +253,47 @@ film model (step 25), so it may be moved ahead of phase 4.
 20. `camera-and-image` -- lens, exposure, tone mapping, PNG and EXR
 21. `textures-and-sky` -- procedural and image textures, environments
 22. `noise-control` -- adaptive sampling, fireflies, a denoiser
-23. `picture-feedback` -- contact sheets, picking, comparison metrics
-24. `stills-release` -- a Celadon equivalent, still
+23. `caustics` -- light focused by glass and water, traced from the lights
+24. `picture-feedback` -- contact sheets, picking, comparison metrics
+25. `stills-release` -- a Celadon equivalent, still
 
 ### Phase 3 -- film
 
-25. `film-model` -- time, parameters, any frame on its own
-26. `keys-and-easing` -- keyframes, easings, paths, camera moves
-27. `frame-runner` -- parallel, resumable, checked frames
-28. `encode-and-mux` -- FFmpeg presets, audio placement
-29. `motion-blur` -- shutter sampling
-30. `rigs-and-ik` -- skeletons, inverse kinematics, skinning, clips
-31. `film-release` -- Celadon in motion and a rigged short
+26. `film-model` -- time, parameters, any frame on its own
+27. `keys-and-easing` -- keyframes, easings, paths, camera moves
+28. `frame-runner` -- parallel, resumable, checked frames
+29. `encode-and-mux` -- FFmpeg presets, audio placement
+30. `motion-blur` -- shutter sampling
+31. `rigs-and-ik` -- skeletons, inverse kinematics, skinning, clips
+32. `film-release` -- Celadon in motion and a rigged short
 
 ### Phase 4 -- motion graphics (what Remotion is used for)
 
-32. `text-and-shapes` -- font outlines, vector shapes, SVG
-33. `layers` -- 2D and 3D layers, masks, blends, effects
-34. `timeline` -- sequences, transitions, cuts, speed ramps, captions
-35. `array-animations` -- arrays, reductions and axes, animated
-36. `motion-release` -- a Copper Relay equivalent and a lesson clip
+33. `text-and-shapes` -- font outlines, vector shapes, SVG
+34. `layers` -- 2D and 3D layers, masks, blends, effects
+35. `timeline` -- sequences, transitions, cuts, speed ramps, captions
+36. `array-animations` -- arrays, reductions and axes, animated
+37. `motion-release` -- a Copper Relay equivalent and a lesson clip
 
 ### Phase 5 -- simulation
 
-37. `sim-core-particles` -- the bake and cache, particles, forces
-38. `rigid-bodies` -- collisions, stacking, joints, fracture
-39. `cloth-and-soft` -- cloth, soft bodies, hair strands
-40. `fluids-and-grains` -- liquids, sand and snow, ocean surface
-41. `volumes` -- fog, smoke and fire, and tracing them
-42. `simulation-release` -- one film for each solver
+38. `sim-core-particles` -- the bake and cache, particles, forces
+39. `rigid-bodies` -- collisions, stacking, joints, fracture
+40. `cloth-and-soft` -- cloth, soft bodies, hair strands
+41. `fluids-and-grains` -- liquids, sand and snow, ocean surface
+42. `volumes` -- fog, smoke and fire, and tracing them
+43. `simulation-release` -- one film for each solver
 
 ### Phase 6 -- production and parity
 
-43. `grade-and-track` -- grading, LUTs, film looks, planar tracking
-44. `parity-gaps` -- the rows still open, planned or declined with the
+44. `grade-and-track` -- grading, LUTs, film looks, planar tracking
+45. `parity-gaps` -- the rows still open, planned or declined with the
     user
-45. `render-farm` -- frames over SSH on the user's machines
-46. `catalog-and-skill` -- the searchable catalog, the agent skill, a
+46. `render-farm` -- frames over SSH on the user's machines
+47. `catalog-and-skill` -- the searchable catalog, the agent skill, a
     fresh-agent trial
-47. `stable-interface` -- what VizStudio will build on
-48. `parity-release` -- every row proven, both platforms, the report
+48. `stable-interface` -- what VizStudio will build on
+49. `parity-release` -- every row proven, both platforms, the report
 
 ## Testing
 
@@ -315,13 +319,13 @@ film model (step 25), so it may be moved ahead of phase 4.
 | The GPU translation cannot walk a hierarchy | tried in step 5, with the asks to X_eTaL-gpu filed then; phases 1 and 4 do not depend on it, so they can go first |
 | Large 2D frames are slow in the evaluator too | step 5 measures a 1080p composite as well |
 | Booleans are not robust | distance fields come first and cover many models |
-| The scope is Bloodshot's, by a small team | phases useful on their own; step 44 lets the user decline rows |
+| The scope is Bloodshot's, by a small team | phases useful on their own; 16 rows are set aside in `docs/future.md`; step 45 lets the user decline more |
 | Bloodshot changes monthly | parity is against the pinned commit |
-| License | Sculta is GPL-3.0-or-later in the local clone (`2d6fa78`): nothing copied or ported from it. The research calls it GPL; its web README was reported as MIT; the clone's LICENSE is what counts until step 1 rechecks it |
+| License | Rechecked in step 1 from each LICENSE file at the commits in `docs/parity.md`: Bloodshot MIT, Bob MIT, Sculta GPL-3.0-or-later (also in its Cargo.toml and README). Nothing is copied or ported from Sculta; its rows come from its documentation |
 
 ## What the saga records about the language
 
 Each step's summary names what X_eTaL made easy, what it made hard and
-what was asked for, and `docs/findings.md` collects it. Step 46 runs
+what was asked for, and `docs/findings.md` collects it. Step 47 runs
 the test that matters most: a fresh agent, given only the documentation
 and the skill, builds a model and a film.

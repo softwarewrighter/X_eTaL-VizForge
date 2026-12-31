@@ -1,5 +1,0 @@
-Frames on several machines over SSH; no server to install.
-A hosts file in .xtln (address, backend, how many at once, work directory) kept out of git, with an example. The coordinator checks each host with `vizforge doctor --json`, sends program and assets by content so that nothing is sent twice, hands out frames, collects and verifies them with step 27's manifest, retries elsewhere, and drops a host that keeps failing. Killing the coordinator leaves nothing running on the hosts.
-Pictures from different GPUs differ slightly: measure it, keep one backend family for a shot by default, and test that the seam between hosts cannot be seen.
-Never put addresses, user names or keys in logs, manifests or the repository; use the user's own SSH setup and never copy keys.
-Tests with several local workers standing in for hosts, with failures injected; then one real run on machines the user names, with the speedup measured. Ask before using any machine.

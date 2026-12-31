@@ -1,0 +1,8 @@
+number = 39
+slug = "rigid-bodies"
+status = "pending"
+description = "Rigid bodies on step 38's core. Boxes, spheres, capsules, convex hulls and co..."
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

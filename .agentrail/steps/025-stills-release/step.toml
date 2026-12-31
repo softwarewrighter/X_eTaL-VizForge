@@ -1,0 +1,8 @@
+number = 25
+slug = "stills-release"
+status = "pending"
+description = "The second release: stills good enough to replace Bob's renders and Blender s..."
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

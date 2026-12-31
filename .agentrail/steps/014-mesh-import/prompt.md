@@ -1,5 +1,5 @@
 Read models and finish the formats people need.
-Import GLB and glTF (nodes, instances, materials, images, skins and clips kept as data for step 30), OBJ with MTL, STL, PLY; with unit and axis options, and errors that name the byte or line. A small JSON reader in X_eTaL, or the one in the ecosystem if step 2 found one. Hostile files (wrong lengths, huge counts, cycles) give errors, not crashes or runaway memory.
+Import GLB and glTF (nodes, instances, materials, images, skins and clips kept as data for step 31), OBJ with MTL, STL, PLY; with unit and axis options, and errors that name the byte or line. A small JSON reader in X_eTaL, or the one in the ecosystem if step 2 found one. Hostile files (wrong lengths, huge counts, cycles) give errors, not crashes or runaway memory.
 Export: PLY, 3MF (needs zip; storing without compression is allowed) and 2D drawings as SVG: outline views with dimensions. UVs: box, cylinder and an automatic unwrap good enough for textures.
 STEP and USD rows of docs/parity.md: estimate the work and propose to the user whether to do or decline them.
 Tests: export then import gives the same scene; sample files from the Khronos set load; a fuzz run finds no panic.

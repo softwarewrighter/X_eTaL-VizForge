@@ -1,8 +1,0 @@
-number = 44
-slug = "parity-gaps"
-status = "pending"
-description = "Take stock against docs/parity.md, row by row, by running the proof of each r..."
-role = "production"
-context_files = []
-created_at = "2026-12-31T14:42:33"
-commits = []

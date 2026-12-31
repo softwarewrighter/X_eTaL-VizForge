@@ -1,6 +1,6 @@
 number = 1
 slug = "parity-inventory"
-status = "pending"
+status = "in-progress"
 description = 'Write docs/parity.md, the list that defines parity (docs/plan.md, "What parit...'
 role = "production"
 context_files = []

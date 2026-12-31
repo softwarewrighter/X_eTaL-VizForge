@@ -1,0 +1,8 @@
+number = 30
+slug = "motion-blur"
+status = "pending"
+description = "A shutter. For traced scenes each path gets its own time in the shutter inter..."
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

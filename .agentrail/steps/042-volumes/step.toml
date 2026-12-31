@@ -1,0 +1,8 @@
+number = 42
+slug = "volumes"
+status = "pending"
+description = "Air that can be seen. Tracing: uniform and layered fog, density and emission ..."
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

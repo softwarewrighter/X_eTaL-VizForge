@@ -1,5 +1,5 @@
 Library Curve and the surfaces made from curves.
 Curves: polylines, Bezier, Catmull-Rom and B-splines, arcs, circles, rounded and offset 2D profiles, resampling evenly by length, tangents and frames that do not twist along a path.
-Surfaces: extrude a profile with holes (extend the Extrusion library), revolve full or part, sweep a profile along a path with scale and twist, loft between sections of different point counts, tubes with varying radius, thickened sheets from a grid of points, height fields closed into solids, gears and screw threads, 3D text from the block letters (real fonts come in step 32).
+Surfaces: extrude a profile with holes (extend the Extrusion library), revolve full or part, sweep a profile along a path with scale and twist, loft between sections of different point counts, tubes with varying radius, thickened sheets from a grid of points, height fields closed into solids, gears and screw threads, 3D text from the block letters (real fonts come in step 33).
 Everything closed and outward by construction; bad input (self-crossing profile, a path that doubles back) is an error naming the place.
 Tests: volumes against formulas, closed over many parameters, two gears that mesh without overlap (Check3D). Examples: mug, vase, spring.

@@ -1,4 +1,0 @@
-`vizforge encode`, and film straight to a video file. FFmpeg is run as a process (decision V5); its absence or a missing codec is reported by name, with what to install.
-Presets: H.264 for the web, HEVC 10 bit, ProRes 4444 with alpha, VP9 or AV1 WebM with alpha, animated WebP and GIF, wide, vertical and square sizes; correct color tags (BT.709, full or limited range), exact frame count and rate. Frames stream to FFmpeg without filling the disk when nobody asks to keep them.
-Audio: place finished files on the film's timeline with offset, trim, gain and fades, and mux them; read cue times or a transcript with times (.xtln, JSON) so that motion can follow narration. No synthesis or mastering here (V3).
-Tests with ffprobe: size, rate, frame count, color tags, stream lengths; a test pattern decoded again stays within a small color error; a click in the audio lands on its frame.

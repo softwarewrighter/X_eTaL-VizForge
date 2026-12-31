@@ -407,6 +407,7 @@ Read before working:
   (written by step 2)
 - `docs/design.md` -- scene model, conventions, decisions register
   (started by step 6)
+- `docs/future.md` -- rows set aside by the user, with the reason for each
 - `docs/research.pdf` -- the design conversation; archival, NOT
   normative. `docs/plan.md` governs where they differ
 

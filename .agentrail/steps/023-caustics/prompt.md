@@ -1,0 +1,6 @@
+Focused light: caustics, row L14 of docs/parity.md, which the user kept in scope in step 1.
+Light bent by glass and water onto a surface (the bright curve inside a cup, the pattern under a pool, the spot behind a lens) reaches a path tracer only by chance, so it shows as noise that step 22 cannot remove. Add a pass that traces from the lights: photons from spot, panel and sun lights, aimed only at the scene's glass, liquid and mirror objects, stored where they land on diffuse surfaces and gathered into the picture, with the direct path tracer no longer counting the same light twice.
+Keep the film model: the pass is a pure function of the scene, the settings and the seed, so any frame alone gives the same bytes. Counts and radius are settings with reported cost; off by default, and off costs nothing.
+Both backends, shaped as step 5 found the GPU translation can take; if the gather cannot run there, say so and file the ask.
+Tests with known answers: a lens focuses a sun beam to a spot of the computed size and energy, total energy landing equals energy sent less absorption, the result converges to a long path traced reference of a small scene, no caustic without a caster, CPU and GPU agree.
+Examples, looked at: a glass of water on a table in sunlight; a ring on a card.

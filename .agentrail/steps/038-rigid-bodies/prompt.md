@@ -1,5 +1,0 @@
-Rigid bodies on step 37's core. Boxes, spheres, capsules, convex hulls and compounds; static, moving and kinematic bodies (driven by keyframes); mass and inertia from the mesh; broad phase by sorted bounds, contact points, friction and bounce, sleeping; joints: hinge, slider, ball, fixed, spring, motor with limits; a simple wheeled vehicle.
-Contacts solved in batches (colored groups or Jacobi with care) to stay array-shaped; write down the choice and its weakness.
-Fracture: split a solid into closed pieces by seeded cells (step 13), held together until struck.
-Tests: a sliding block stops where friction says, a stack of ten boxes stands for ten seconds, no deep overlap or tunneling at stated speeds, a pendulum keeps its period, a hinge does not drift, pieces add up to the whole.
-Example: dominoes or a marble machine; a glass that breaks. Look at them for jitter.
