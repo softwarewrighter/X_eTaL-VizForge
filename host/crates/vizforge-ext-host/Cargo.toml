@@ -1,0 +1,24 @@
+[package]
+name = "vizforge-ext-host"
+description = "The VizForge host extension: what X_eTaL programs ask of the operating system"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+xetal-ext-sdk = { path = "../../../work/extensions/crates/xetal-ext-sdk" }
+vizforge-host-proc = { path = "../vizforge-host-proc" }
+vizforge-host-sys = { path = "../vizforge-host-sys" }
+
+[features]
+# Linked into the vizforge binary: no unmangled entry point.
+static = []
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }

@@ -1,13 +1,22 @@
 vizforge: a headless, code-first visual computing engine written mainly in X_eTaL
 
 Usage: vizforge [OPTIONS]
+       vizforge COMMAND [ARGS]...
+
+Commands:
+  run FILE [ARGS]...  Run an X_eTaL program with the VizForge libraries and host services
+  doctor              Report what this machine has: platform, FFmpeg, fonts, GPU devices
+  xetal [ARGS]...     X_eTaL's own command line in this host (type, lint, doc, eval, ...)
 
 Options:
   -h, --help     Print this help
   -V, --version  Print the version, license, repository and build information
 
-There are no commands yet.
+Environment:
+  VIZFORGE_HOME  The directory that holds xtl/ and cli/ (default: where it was built)
 
 Exit status:
   0  done
+  1  the program or the command failed, and said why; doctor: something needed is missing
   2  the command line was not understood
+  n  the status a program gave to []E_XIT

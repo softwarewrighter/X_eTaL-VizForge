@@ -1,8 +1,43 @@
 # Asks of X_eTaL
 
 Checked against X_eTaL's `docs/asks.md` at `23c71ea3` (2026-12-28).
-VizForge files nothing new here yet: what it found missing is either
-asked already or better met by an extension.
+Most of what VizForge found missing is asked already or better met by
+an extension; two asks are its own.
+
+| Id | State | Ask |
+| -- | ----- | --- |
+| VX1 | open | The library path as a value a host gives, not only `XETAL_PATH` |
+| VX2 | open | An empty `[lints]` table in each crate's manifest |
+
+## VX1: the library path as a value a host gives
+
+Found in step 4 at `23c71ea3`. `xetal-command` finds libraries only
+through the `XETAL_PATH` environment variable. A host that brings its
+own libraries (`vizforge`: `xtl/`, `cli/`, the binding macro) must
+therefore set the variable before X_eTaL runs, and since a process may
+not change its environment once threads exist (edition 2024),
+`vizforge` runs itself again with the path set, as `xetal-x` does. Ask:
+a field of `xetal_command::Host` (or of the parsed command line) that
+lists directories searched after `XETAL_PATH`.
+
+Meanwhile: the second run costs a few milliseconds and is invisible to
+the user; `host/crates/vizforge/src/xetal.rs` holds it.
+
+## VX2: an empty `[lints]` table in each crate's manifest
+
+Found in step 4 with cargo 1.100.1. A workspace that has a
+`[workspace.lints]` table and names an X_eTaL crate by path gets one
+warning for each such crate: "missing `[lints]` to inherit
+`[workspace.lints]`" (`cargo::missing_lints_inheritance`). Seven
+warnings for `vizforge`, and its rule is a build with none. Cargo's own
+remedy is an empty `[lints]` table in the dependency's manifest, which
+says that not inheriting is meant. Ask: that table in X_eTaL's crates,
+or at least in those a host names (`xetal-command`, `xetal-base`,
+`xetal-store`, `xetal-grid`, `xetal-line`, `xetal-tty`,
+`xetal-system`).
+
+Meanwhile: `host/Cargo.toml` has no `[workspace.lints]` and each crate
+states its lints (`docs/design.md`, D2).
 
 ## Depends on (asked by others; not asked again)
 

@@ -1,0 +1,80 @@
+## Checks: reading what system tools print, for `vizforge doctor`. Each
+## function takes a tool's output as text and gives what the report
+## needs; none runs anything, so each is tested with stored output
+## (tests/checks.xtl). cli/doctor.xtl runs the tools.
+## Import: "ck:" u_se< "Checks"
+
+"st:" u_se< "Strings"
+
+## ck:v_ersion text: the version in the first line of `ffmpeg -version`
+## or `ffprobe -version` ("ffmpeg version 8.1 Copyright ..."): its
+## third word, or the empty text when the line is not of that form.
+## >> "ck:" u_se< "Checks"
+## >> ck:v_ersion "ffmpeg version 8.1.2 Copyright (c) 2000-2026 the FFmpeg developers"
+## 8.1.2
+## >> t_ally ck:v_ersion "command not found"
+## 0
+l:v_ersion := { text ->
+  rows := st:l_ines text
+  0 = t_ally rows ? ""
+  w := st:w_ords d_isclose 1 s_elect rows
+  (t_ally w) < 3 ? ""
+  n_ot (d_isclose 2 s_elect w) m_atch "version" ? ""
+  d_isclose 3 s_elect w
+}
+
+## key ck:v_alues text: what follows the key in each line that holds
+## it, trimmed, one boxed text a line.
+## >> "ck:" u_se< "Checks"
+## >> d_isclose 1 s_elect "Model:" ck:v_alues "  Model: Apple M1 Max  "
+## Apple M1 Max
+## >> t_ally "Model:" ck:v_alues "nothing here"
+## 0
+l:v_alues := { key text ->
+  rows := st:l_ines text
+  has := '{ row -> key st:i_nfix? d_isclose row } e_ach rows
+  '{ row ->
+    line := d_isclose row
+    st:t_rim ((t_ally key) + (f_irst key st:f_ind line) - 1) d_rop line
+  } m_ap has r_eplicate rows
+}
+
+## ck:m_acGpus text: the GPU devices in what macOS's
+## `system_profiler SPDisplaysDataType` prints: each chipset, with its
+## Metal support when every chipset has one.
+l:m_acGpus := { text ->
+  chips := "Chipset Model:" l:v_alues text
+  metal := "Metal Support:" l:v_alues text
+  n_ot (t_ally chips) = t_ally metal ? chips
+  '{ i -> (d_isclose i s_elect chips) c_at " (" c_at (d_isclose i s_elect metal) c_at ")" } m_ap r_ange t_ally chips
+}
+
+## ck:n_vidiaGpus text: the devices in what
+## `nvidia-smi --query-gpu=name,memory.total --format=csv,noheader`
+## prints: one a line, "NVIDIA GeForce RTX 5060, 8151 MiB".
+l:n_vidiaGpus := { text ->
+  rows := '{ row -> st:t_rim d_isclose row } m_ap st:l_ines text
+  ('{ row -> 0 < t_ally d_isclose row } e_ach rows) r_eplicate rows
+}
+
+## ck:p_ciGpus text: the display devices in what Linux's `lspci`
+## prints: the lines of a VGA, 3D or display controller, without the
+## address and the class.
+l:p_ciGpus := { text ->
+  vga := "VGA compatible controller:" l:v_alues text
+  three := "3D controller:" l:v_alues text
+  vga c_at three c_at "Display controller:" l:v_alues text
+}
+
+## ck:c_ount text: how many lines are not empty (a list of files, one
+## a line).
+## >> "ck:" u_se< "Checks"
+## >> ck:c_ount "a.ttf" c_at ([]U_CHAR 10) c_at "b.otf" c_at []U_CHAR 10
+## 2
+l:c_ount := { text -> t_ally l:n_vidiaGpus text }
+
+## ck:r_ow (name, state, detail): one line of the report, in columns.
+## >> "ck:" u_se< "Checks"
+## >> ck:r_ow ("ffmpeg", "ok", "8.1.2")
+##   ffmpeg    ok       8.1.2
+l:r_ow := { (name, state, detail) -> "  " c_at (10 st:p_adRight name) c_at (9 st:p_adRight state) c_at detail }

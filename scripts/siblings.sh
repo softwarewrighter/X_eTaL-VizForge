@@ -37,6 +37,13 @@ fetch_one() { # name pinfile repository
     if [ "$(git -C "$clone" rev-parse HEAD)" != "$commit" ]; then
         git -C "$clone" checkout --quiet --detach "$commit"
     fi
+    if [ "$name" = extensions ]; then
+        # The extensions clone names X_eTaL's crates through its own
+        # work/xetal; ours is one directory up. The link is made in our
+        # clone, under work/, and nothing of the sibling is edited.
+        mkdir -p "$clone/work"
+        ln -sfn ../../xetal "$clone/work/xetal"
+    fi
     echo "siblings: work/$name at ${commit:0:8} ($pin)"
 }
 

@@ -16,7 +16,7 @@ siblings *names:
 tools:
     scripts/tools.sh
 
-# Build the host and link bin/vizforge
+# Build the host and link bin/vizforge (fetches the pinned sources it is built on)
 build:
     scripts/build.sh
 
@@ -36,11 +36,11 @@ reg *args="run":
 docs:
     scripts/docs.sh
 
-# The full gate: tools, pinned xetal, format, warnings, tests, goldens, checklist, markdown
+# The full gate: tools, pinned xetal and siblings, format, warnings, tests, goldens, checklist, markdown
 gate:
     scripts/gate.sh
 
-# Run an X_eTaL program with the pinned xetal and xtl/ on its path
+# Run an X_eTaL program with vizforge: the pinned X_eTaL, xtl/ and the host services
 run file *args:
     scripts/run.sh {{file}} {{args}}
 

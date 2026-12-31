@@ -24,6 +24,7 @@ checklist() {
 
 scripts/tools.sh || { echo "gate: FAILED (tools missing)"; exit 1; }
 step "pinned xetal" scripts/xetal.sh
+step "pinned siblings" scripts/siblings.sh libraries extensions
 step "format" bash -c 'cd host && cargo fmt --all -- --check'
 step "warnings" scripts/warnings.sh
 step "build" scripts/build.sh

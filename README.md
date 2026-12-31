@@ -9,11 +9,18 @@ algorithms are X_eTaL; Rust supplies only what X_eTaL cannot do
 
 ## What works today
 
-- `vizforge --help` and `vizforge --version`. There are no commands
-  yet.
-- One library, `xtl/Approx.xtl`: comparing arrays of numbers within a
-  tolerance.
+- `vizforge run FILE` runs an X_eTaL program with the VizForge
+  libraries and the host services.
+- `vizforge doctor` reports the platform, FFmpeg, fonts and GPU
+  devices of this machine.
+- `vizforge xetal ...` is X_eTaL's own command line in the same host
+  (`type`, `lint`, `doc --test`, `eval`).
+- Two libraries: `xtl/Host.xtl` (running other programs, environment
+  variables, temporary directories, replacing a file in one step) and
+  `xtl/Approx.xtl` (comparing arrays of numbers within a tolerance).
 - The build and the checks below.
+
+There is no modeling or rendering yet.
 
 ## Build
 
@@ -21,13 +28,14 @@ Needed: git, bash, [Rust](https://rustup.rs/) (the version in
 `rust-toolchain.toml`, which rustup installs by itself),
 [`just`](https://github.com/casey/just), and for the gate
 [`reg-rs`](https://github.com/softwarewrighter/reg-rs), `sw-checklist`
-and `sw-markdown-checker`. `just tools` says which are missing.
+and `sw-markdown-checker`. `just tools` says which are missing. macOS
+and Linux.
 
 ```sh
 git clone https://github.com/softwarewrighter/X_eTaL-VizForge
 cd X_eTaL-VizForge
 just xetal      # X_eTaL at the commit in XETAL_COMMIT: work/xetal, bin/xetal (some minutes the first time)
-just build      # the host: bin/vizforge
+just build      # the host: bin/vizforge (fetches the pinned sources it is built on)
 just test       # Rust tests, X_eTaL types, doc examples, tests and lints
 just gate       # everything: format, warnings, tests, goldens, checklist, markdown
 ```
@@ -35,59 +43,83 @@ just gate       # everything: format, warnings, tests, goldens, checklist, markd
 `just` alone lists every recipe. X_eTaL and the sibling repositories
 are not copied into this one: each is cloned into `work/` at the commit
 a tracked file names (`XETAL_COMMIT`, `LIBRARIES_COMMIT`,
-`EXTENSIONS_COMMIT`, `GPU_COMMIT`), and every recipe uses `bin/xetal`,
-never an `xetal` found on `PATH`. `just siblings` gets the other three.
+`EXTENSIONS_COMMIT`, `GPU_COMMIT`). `vizforge` is built on X_eTaL's own
+crates at that commit, so it is that X_eTaL, and no recipe uses an
+`xetal` found on `PATH`.
 
 ## The command
 
-```
-$ bin/vizforge --version
-vizforge 0.1.0
-Copyright (c) 2026 Michael A Wright
-License: MIT
-Repository: https://github.com/softwarewrighter/X_eTaL-VizForge
+On an Apple M1 Max, for example:
 
-Build Information:
-  Host: ...
-  Commit: ...
-  Timestamp: ...
 ```
+$ bin/vizforge doctor
+vizforge doctor
+  platform  ok       macos aarch64
+  ffmpeg    ok       8.1.2 (/opt/homebrew/bin/ffmpeg)
+  ffprobe   ok       8.1.2 (/opt/homebrew/bin/ffprobe)
+  fonts     ok       372 font files
+  gpu       ok       Apple M1 Max (Metal 4)
+```
+
+A thing that is not there has `missing` and what needs it; a machine
+without a GPU has one `gpu none` row, which is not a failure.
+`vizforge --help` lists the commands and `vizforge --version` the
+build.
 
 | Exit status | Meaning |
 | ----------- | ------- |
 | 0 | done |
-| 2 | the command line was not understood; the message names the word |
+| 1 | the program or the command failed and said why; `doctor`: FFmpeg or fonts are missing |
+| 2 | the command line was not understood; the message says what |
+| n | the status a program gave to `[]E_XIT` |
+| 130 | interrupted; the programs it started were ended first |
 
-## A library
+`vizforge` finds its libraries and commands in the directory
+`VIZFORGE_HOME` names, or else in the repository it was built in.
+
+## Libraries
 
 Libraries are in `xtl/`, and a program imports one with an alias of its
-choice. `just run FILE` runs a program with `xtl/` on its path:
+choice. `examples/run-a-program.xtl` runs `sort` on three lines:
 
 ```
-"ap:" u_se< "Approx"
-ap:e_rror (1.0 2.0 3.0, 1.0 2.5 2.9)        # 0.5
-0.001 ap:w_ithin (1.0 2.0, 1.0004 2.0)      # 1
+"ho:" u_se< "Host"
+
+lines := "pear" c_at ([]U_CHAR 10) c_at "apple" c_at ([]U_CHAR 10) c_at "fig" c_at []U_CHAR 10
+(why, status, out, err, seconds) := ho:r_un lines ho:i_nput ho:c_ommand ("sort", 0 t_ake e_nclose "")
+"sort ended by " c_at why c_at " with status " c_at f_ormat status
+out
 ```
 
 ```sh
+bin/vizforge run examples/run-a-program.xtl
 just run examples/tolerance.xtl
 ```
 
-Every `## >>` example in a library is run by `just test`, and
-`examples/tolerance.xtl` by a golden in `reg/`.
+A program to run is an executable and a list of argument texts, handed
+over as they are: there is no shell, so nothing is split or expanded.
+Setters add a working directory, environment changes, standard input,
+a timeout and a bound on the output, and several programs can run at
+once. A program that cannot be started is a located error
+(`error[no-program]`); one that ran and failed is a result. The
+header of `xtl/Host.xtl` is the reference, and `docs/design.md` says
+how it works.
+
+Every `## >>` example in a library is run by `just test`, and each
+example program by a golden in `reg/`.
 
 ## Layout
 
 | Directory | What it holds |
 | --------- | ------------- |
-| `xtl/` | the X_eTaL libraries, importable without the command |
-| `cli/` | the commands, in X_eTaL |
-| `host/` | the Rust workspace that runs them: the `vizforge` binary |
+| `xtl/` | the X_eTaL libraries |
+| `cli/` | the commands, in X_eTaL (`doctor.xtl`), and their libraries |
+| `host/` | the Rust workspace that runs them: the `vizforge` binary and the `host` extension |
 | `examples/` | example programs |
 | `tests/` | X_eTaL tests: programs that print `ok` lines or fail |
 | `reg/` | goldens of what the commands print (`reg-rs`, through `scripts/reg.sh`) |
 | `scripts/` | what the `justfile` recipes call |
-| `docs/` | the plan, the parity list, the design notes |
+| `docs/` | the plan, the parity list, the design, the asks of sibling repositories |
 
 ## License
 

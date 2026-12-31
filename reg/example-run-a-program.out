@@ -1,0 +1,11 @@
+sort ended by exit with status 0
+apple
+fig
+pear
+
+standard error: 0 characters
+in under ten seconds: 1
+sleep 30 with a timeout of 0.2 seconds ended by timeout
+status 4, standard error: no such film
+
+status 0

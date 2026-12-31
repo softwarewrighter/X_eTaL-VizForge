@@ -1,0 +1,39 @@
+## HostNative.xtl -- the native functions of the `host` extension, one
+## line each, as the binding macro writes them (Ffi.xtlm of
+## X_eTaL-extensions). Use xtl/Host.xtl, the typed face of these; this
+## file is its plumbing. Only `vizforge` has the extension: a program
+## that imports this runs under `vizforge run`, not under `xetal`.
+## Import: "n:" u_se< "HostNative"
+
+"ffi:" u_se< "Ffi"
+
+"s_pec : text -> int"            ffi:b_ind< "host/spec"
+"a_rgs : int text -> int"        ffi:b_ind< "host/args"
+"l_engths : int float -> int"    ffi:b_ind< "host/lengths"
+"d_ir : int text -> int"         ffi:b_ind< "host/dir"
+"s_et : int text -> int"         ffi:b_ind< "host/set"
+"u_nset : int text -> int"       ffi:b_ind< "host/unset"
+"i_nput : int text -> int"       ffi:b_ind< "host/input"
+"t_imeout : int float -> int"    ffi:b_ind< "host/timeout"
+"b_ound : int float -> int"      ffi:b_ind< "host/bound"
+"s_tart : int -> int"            ffi:b_ind< "host/start"
+"d_one : int -> int"             ffi:b_ind< "host/done"
+"a_ny : float -> int"            ffi:b_ind< "host/any"
+"w_ait : int -> int"             ffi:b_ind< "host/wait"
+"s_top : int -> int"             ffi:b_ind< "host/stop"
+"w_hy : int -> text"             ffi:b_ind< "host/why"
+"s_tatus : int -> int"           ffi:b_ind< "host/status"
+"o_ut : int -> text"             ffi:b_ind< "host/out"
+"e_rr : int -> text"             ffi:b_ind< "host/err"
+"c_ut : int -> int"              ffi:b_ind< "host/cut"
+"s_econds : int -> float"        ffi:b_ind< "host/seconds"
+"d_rop : int -> int"             ffi:b_ind< "host/drop"
+"e_nv : text -> text"            ffi:b_ind< "host/env"
+"h_as : text -> int"             ffi:b_ind< "host/has"
+"w_hich : text -> text"          ffi:b_ind< "host/which"
+"p_latform : unit -> text"       ffi:b_ind< "host/platform"
+"u_sage : unit -> ints"          ffi:b_ind< "host/usage"
+"t_emp : text -> text"           ffi:b_ind< "host/temp"
+"c_lear : text -> int"           ffi:b_ind< "host/clear"
+"w_rite : text text -> int"      ffi:b_ind< "host/write"
+"r_eplace : text text -> int"    ffi:b_ind< "host/replace"

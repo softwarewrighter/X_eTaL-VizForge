@@ -8,7 +8,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root" || exit 1
 failed=0
 shopt -s nullglob
-for f in README.md CHANGES.md docs/*.md docs/asks/*.md; do
+for f in README.md CHANGES.md cli/README.md docs/*.md docs/asks/*.md; do
     if ! out="$(sw-markdown-checker -f "$f" 2>&1)"; then
         echo "$out" >&2; failed=1
     fi

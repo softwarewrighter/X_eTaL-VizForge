@@ -1,0 +1,2 @@
+command = 'bin/vizforge xetal type cli/Checks.xtl; echo "status $?"'
+exit_code = 0

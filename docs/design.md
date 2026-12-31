@@ -1,0 +1,176 @@
+# Design
+
+How VizForge is put together, and the register of decisions. The plan
+(`docs/plan.md`) says what is built and in which order; this document
+says how what exists works and why it is so. Step 6 adds the scene
+model and the conventions.
+
+## The host
+
+`vizforge` is one binary, built from the Rust workspace `host/`. It
+does three things: it reads the command line, it prints help, version
+and usage errors, and it runs X_eTaL. Running X_eTaL means X_eTaL's own
+command line (the `xetal-command` crate, from the clone at
+`XETAL_COMMIT`) in the same process, with a store that sends paths
+starting `ext:` to the `host` extension and everything else where
+`xetal` sends it. Nothing of the language is repeated or changed.
+
+| Command | What runs |
+| ------- | --------- |
+| `vizforge run FILE [ARGS]` | X_eTaL's `run`, with the VizForge libraries on its path |
+| `vizforge doctor` | `cli/doctor.xtl`, an X_eTaL program |
+| `vizforge xetal ...` | any X_eTaL subcommand (`type`, `lint`, `doc --test`, `eval`), in this host |
+
+A command is an X_eTaL program in `cli/`; its pure parts are a library
+beside it (`cli/Checks.xtl` for `doctor`), tested without running any
+tool.
+
+The libraries are found through `XETAL_PATH`, which X_eTaL reads from
+the environment. `vizforge` adds its directories after the user's own
+(`xtl/`, `cli/`, the binding macro of X_eTaL-extensions, the `Strings`
+library of X_eTaL-libraries) and, since a process may not change its
+own environment once threads exist, runs itself again with the path
+set. Its home, the directory that holds `xtl/` and `cli/`, is
+`VIZFORGE_HOME`, or else the repository it was built in. Messages show
+the home relative to the current directory when it is inside it.
+
+### Exit status
+
+| Status | Meaning |
+| ------ | ------- |
+| 0 | done |
+| 1 | the program or the command failed and said why; `doctor`: something needed is missing |
+| 2 | the command line was not understood |
+| n | the status a program gave to `[]E_XIT` |
+| 130 | interrupted (SIGINT, SIGTERM, SIGHUP); the programs it started were ended first |
+
+## Host services
+
+What X_eTaL lacks and a visual tool needs from the operating system.
+The Rust is mechanism only (rule 1): what to run and why is X_eTaL.
+
+| Crate | What it is |
+| ----- | ---------- |
+| `vizforge-proc` | the process engine, plain Rust with no X_eTaL in it |
+| `vizforge-host-proc` | the extension's functions that run programs |
+| `vizforge-host-sys` | the extension's functions for the environment, the platform and files |
+| `vizforge-ext-host` | the `host` extension: the list of those functions for the loader |
+| `vizforge` | the binary |
+
+`xtl/HostNative.xtl` binds each native function in one line;
+`xtl/Host.xtl` is the typed face programs import, and its header and
+doc examples are the reference for its use.
+
+### Running a program
+
+- A program is an executable and a list of argument texts. There is no
+  shell: nothing is split, expanded or quoted, and an argument may be
+  empty or hold any Unicode text except NUL.
+- An extension function takes at most two arguments, so a program to
+  run is a spec filled in steps: `spec` gives a handle, the setters
+  fill it, `start` uses it up and gives the handle of the run. The
+  arguments cross as one joined text and the length of each, which
+  needs no escaping.
+- Both output streams are read on threads of their own while the
+  program runs, so neither can fill and stall it. Each is kept up to a
+  bound (16 MiB unless set) and counted beyond it; `ho:w_ait` fails
+  with `error[cut]` rather than give a part.
+- A program runs in a process group of its own. A timeout, a stop and
+  an interrupt of `vizforge` signal the group (SIGTERM, then SIGKILL
+  after half a second), so what the program started ends with it. When
+  the program has ended, what is left of its group is killed.
+- One watcher thread a program waits for it, enforces the timeout
+  whether or not anyone waits, and reaps it. No other code signals the
+  group, so a process id is never signaled after it was reaped.
+- Output is waited for two seconds after the program ended: something
+  that left the group and kept the stream open cannot hang the caller.
+- A run gives `(why, status, out, err, seconds)`. `why` is `exit`,
+  `signal`, `timeout` or `stopped`; `status` is the exit status, or the
+  signal's number negated. A program that ran and failed is a result;
+  one that could not be started is an error (`no-program`,
+  `no-directory`).
+- Output is text: bytes that are not UTF-8 are replaced. Standard input
+  is text. Bytes go through files until the bridge carries them (ask
+  VE2).
+- Unix only (macOS and Linux), as the plan's platforms are.
+
+### Errors
+
+A native failure reaches X_eTaL as `error[io]` with the bridge's
+prefix. Each native message starts with a short code and a colon
+(`no-program: cannot run ...`); `Host.xtl` raises it again under that
+code, so a program traps `error[no-program]`, and the located message
+shows the program's own line as "called from the program here".
+
+### Files and the environment
+
+- `ho:w_rite` writes beside the target, syncs, and renames over it: a
+  reader or a crash finds the old file or the new one. `ho:r_eplace`
+  is the rename alone, for files made by other means.
+- `ho:t_emp` makes a new directory under the system's temporary
+  directory; `ho:c_lear` removes only a directory this run made that
+  way, and anything else is `error[not-temp]`.
+- `ho:u_sage` gives memory, open files and running programs, for the
+  long-run checks the plan asks of every repeated job.
+
+### What `doctor` reports
+
+The platform, `ffmpeg` and `ffprobe` (found on `PATH`, and their
+version), the number of font files in the system's and the user's font
+directories, and the GPU devices: on macOS from `system_profiler`, on
+Linux from `nvidia-smi` and, when it gives none, `lspci`. FFmpeg and
+fonts are needed, and their absence is exit status 1; no GPU is not a
+failure.
+
+## Decisions register
+
+Newest last. A decision is changed by a new entry, never by editing an
+old one.
+
+### D1 (step 4, 2026-12-31): O1, how native code is reached
+
+Decided as the plan recommended, after trying it: `vizforge` is a host
+built on the crates `xetal-x` is built on (`xetal-command` of X_eTaL;
+`xetal-ext-loader`, `xetal-ext-bridge` and `xetal-ext-sdk` of
+X_eTaL-extensions), with VizForge's own extension linked into the
+binary. Measured here: a clean build of the host with X_eTaL's crates
+takes 42 seconds on an Apple M1 Max, and the 37 checks of
+`tests/host.xtl`, 1100 program launches among them, take 12 seconds.
+
+Rejected:
+
+- Running `xetal-x` with VizForge's extension as a package beside it.
+  It makes the user build and place two binaries and a shared library,
+  and `vizforge` could not link an extension whose windows or devices
+  need the main thread.
+- A host that copies or changes X_eTaL's command line. Nothing needed
+  it: `xetal-command` is a library and its store is replaceable.
+- Waiting for `[]S_VO` (X_eTaL's own native hook). It has not landed.
+  When it does, only `xtl/HostNative.xtl` and the store wrapper change;
+  `xtl/Host.xtl` and every program stay as they are.
+- A shell string for the program to run. It splits and expands text
+  that came from a file name or a parameter.
+
+### D2 (step 4): lints are stated in each crate
+
+`host/Cargo.toml` has no `[workspace.lints]`. With one, cargo 1.100
+warns for every X_eTaL crate named by path that it does not inherit
+the table (`missing_lints_inheritance`), and those manifests are not
+ours to change. Each crate of the workspace states the same two lints
+itself (`unsafe_code` denied, `clippy::all` denied). Ask VX2 in
+`docs/asks/X_eTaL.md` would let the table come back.
+
+### D3 (step 4): dependencies are optimized in development builds
+
+`[profile.dev.package."*"] opt-level = 3`: X_eTaL's evaluator runs
+every VizForge program, so one build serves the tests and
+`bin/vizforge`. The crates of the workspace stay unoptimized.
+
+### D4 (step 4): X_eTaL is named through the extensions clone
+
+The extension bridge names X_eTaL's crates by the path
+`work/xetal/` inside its own repository. `scripts/siblings.sh` links
+that path, in our clone under `work/`, to our clone of X_eTaL, and the
+host names X_eTaL's crates through the same path, so cargo sees one
+copy of each crate. Both pins must name the same X_eTaL commit, which
+`XETAL_COMMIT` here and in X_eTaL-extensions do.

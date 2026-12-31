@@ -1,6 +1,6 @@
 number = 4
 slug = "host-services"
-status = "pending"
+status = "in-progress"
 description = "Decide O1 and give X_eTaL programs what the language lacks: running a process..."
 role = "production"
 context_files = []

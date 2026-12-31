@@ -1,0 +1,19 @@
+[package]
+name = "vizforge-host-proc"
+description = "The functions of the VizForge host extension that run programs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+xetal-ext-sdk = { path = "../../../work/extensions/crates/xetal-ext-sdk" }
+vizforge-proc = { path = "../vizforge-proc" }
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }

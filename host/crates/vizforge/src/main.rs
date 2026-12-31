@@ -1,9 +1,14 @@
 //! `vizforge`: the host of the VizForge commands. It reads the command
-//! line, prints help and version text, and reports a usage error with
-//! a documented exit status. The commands themselves are X_eTaL.
+//! line, prints help and version text, reports a usage error with a
+//! documented exit status, and runs X_eTaL: a program (`run`), a
+//! command written in X_eTaL (`doctor`, in `cli/`), or X_eTaL's own
+//! command line (`xetal`), each with the `host` extension behind
+//! `ext:` paths. The commands themselves are X_eTaL.
 
 mod args;
+mod home;
 mod text;
+mod xetal;
 
 use std::process::ExitCode;
 
@@ -11,16 +16,18 @@ use args::Request;
 
 /// The exit status of a run that did what was asked.
 const OK: u8 = 0;
+/// The exit status of a program or command that failed.
+const FAILED: u8 = 1;
 /// The exit status of a command line that could not be understood.
 const USAGE: u8 = 2;
 
 fn main() -> ExitCode {
     let words: Vec<String> = std::env::args().skip(1).collect();
-    ExitCode::from(run(&args::parse(&words)))
+    ExitCode::from(run(args::parse(&words)))
 }
 
 /// Carries out a request and gives its exit status.
-fn run(request: &Request) -> u8 {
+fn run(request: Request) -> u8 {
     match request {
         Request::Help => {
             print!("{}", text::help());
@@ -34,9 +41,24 @@ fn run(request: &Request) -> u8 {
             eprint!("{}", text::help());
             USAGE
         }
-        Request::Unknown { kind, word } => {
-            eprint!("{}", text::usage_error(kind, word));
+        Request::Bad(why) => {
+            eprint!("{}", text::usage_error(&why));
             USAGE
         }
+        Request::Run(words) => xetal::run(prefixed("run", words)),
+        Request::Xetal(words) => xetal::run(words),
+        Request::Doctor => match home::command("doctor") {
+            Ok(file) => xetal::run(vec!["run".to_string(), file]),
+            Err(why) => {
+                eprintln!("vizforge: error[home]: {why}");
+                FAILED
+            }
+        },
     }
+}
+
+/// The words with one put first.
+fn prefixed(first: &str, mut words: Vec<String>) -> Vec<String> {
+    words.insert(0, first.to_string());
+    words
 }

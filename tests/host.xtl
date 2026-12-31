@@ -1,0 +1,111 @@
+## Tests of xtl/Host.xtl beyond its doc examples: what a program is
+## handed, what comes back, failures, and that nothing is left behind.
+## Each check prints "ok" and what it checked; a failure stops the run
+## with []P_ANIC (exit status 1), so scripts/test.sh fails.
+## Files are written only in a temporary directory this test makes.
+## Run: just run tests/host.xtl
+"ho:" u_se< "Host"
+
+## (what, got, want) u:s_ame: ok when the two values match exactly.
+u:s_ame := { (what, got, want) ->
+  n_ot got m_atch want ? []P_ANIC "FAIL " c_at what c_at ": got " c_at (f_ormat got) c_at ", want " c_at f_ormat want
+  "ok   " c_at what
+}
+
+## The code of the error a function of @ raises.
+u:c_ode := { f_n -> 'f_n []T_RAP '{ e -> []R_ECOVER []E_CODE e } }
+
+nl := r_avel []U_CHAR 10
+none := 0 t_ake e_nclose ""
+u:s_h := { script -> ho:c_ommand ("/bin/sh", (e_nclose "-c") c_at e_nclose script) }
+
+## Arguments arrive as given: empty, with spaces, Unicode, shell signs.
+cafe := "caf" c_at []U_CHAR 233 32 128512
+(_, _, out1, err1, _) := ho:r_un ho:c_ommand ("/usr/bin/printf", ("[%s][%s][%s][%s]" "" "a  b") c_at (e_nclose cafe) c_at e_nclose "$HOME;*|&")
+u:s_ame ("empty, spaced, Unicode and shell-sign arguments arrive as given", out1, "[][a  b][" c_at cafe c_at "][$HOME;*|&]")
+u:s_ame ("nothing on standard error", t_ally err1, 0)
+(_, _, out2, _, _) := ho:r_un ho:c_ommand ("/bin/sh", "-c" "echo $#" "sh" "" "" "")
+u:s_ame ("three empty arguments are three arguments", out2, "3" c_at nl)
+(_, _, out3, _, _) := ho:r_un ho:c_ommand ("/bin/echo", none)
+u:s_ame ("no arguments", out3, nl)
+
+## Status, signal, standard error, directory, environment, input.
+(why4, st4, _, err4, _) := ho:r_un u:s_h "echo oops >&2; exit 7"
+u:s_ame ("an exit status is a result, not an error", (why4, st4, err4) m_atch ("exit", 7, "oops" c_at nl), 1)
+(why5, st5, _, _, _) := ho:r_un u:s_h "kill -TERM $$"
+u:s_ame ("a signal is a negative status", (why5, st5) m_atch ("signal", -15), 1)
+(_, _, out6, _, _) := ho:r_un "VF_GONE" ho:u_nset ("VF_A", "x=y z") ho:s_et "/usr" ho:i_n ("VF_GONE", "1") ho:s_et u:s_h "echo $VF_A ${VF_GONE-unset}; pwd"
+u:s_ame ("set, unset and directory", out6, "x=y z unset" c_at nl c_at "/usr" c_at nl)
+(_, _, out7, _, _) := ho:r_un ("line 1" c_at nl c_at cafe) ho:i_nput ho:c_ommand ("/bin/cat", none)
+u:s_ame ("standard input, two lines with Unicode", out7, "line 1" c_at nl c_at cafe)
+
+## Failures to start are errors with their own codes.
+u:s_ame ("a missing program is error[no-program]", u:c_ode '{ @ -> ho:o_utput ho:c_ommand ("vizforge-no-such-program", none) }, "no-program")
+u:s_ame ("a missing directory is error[no-directory]", u:c_ode '{ @ -> ho:o_utput "/vizforge/no/such" ho:i_n ho:c_ommand ("/bin/echo", none) }, "no-directory")
+u:s_ame ("an empty program name is error[bad-program]", u:c_ode '{ @ -> ho:o_utput ho:c_ommand ("", none) }, "bad-program")
+u:s_ame ("a failed run is error[failed] for ho:o_utput", u:c_ode '{ @ -> ho:o_utput u:s_h "exit 2" }, "failed")
+u:s_ame ("a handle that is not a run is error[no-handle]", u:c_ode '{ @ -> f_ormat ho:d_one? 987654 }, "no-handle")
+u:s_ame ("a zero timeout is error[bad-timeout]", u:c_ode '{ @ -> f_ormat 0 ho:t_imeout u:s_h "true" }, "bad-timeout")
+u:s_ame ("an unset variable is error[no-env]", u:c_ode '{ @ -> ho:e_nv "VIZFORGE_NO_SUCH_VARIABLE" }, "no-env")
+
+## Large output on both streams at once: 2 MiB each, nothing lost.
+big := "i=0; while [ $i -lt 4096 ]; do printf '%0512d' 0; printf '%0512d' 0 >&2; i=$((i+1)); done"
+(_, st8, out8, err8, _) := ho:r_un u:s_h big
+u:s_ame ("2 MiB on each stream at once", (st8, t_ally out8, t_ally err8) m_atch (0, 2097152, 2097152), 1)
+u:s_ame ("output beyond the bound is error[cut]", u:c_ode '{ @ -> ho:o_utput 1000 ho:b_ound u:s_h big }, "cut")
+
+## A timeout ends the program and what it started.
+(why9, st9, out9, _, secs9) := ho:r_un 0.3 ho:t_imeout u:s_h "sleep 30 & echo $!; wait"
+u:s_ame ("a timeout", (why9, st9 < 0, secs9 < 5.0) m_atch ("timeout", 1, 1), 1)
+started := (n_ot out9 = f_irst nl) r_eplicate out9
+(_, _, out10, _, _) := ho:r_un ho:c_ommand ("/bin/ps", "-o" "pid=" "-p" c_at e_nclose started)
+u:s_ame ("what the program started is gone too", t_ally out10, 0)
+
+## Several at once, waited on in the order they finish.
+slow := ho:s_tart u:s_h "sleep 0.6; echo slow"
+fast := ho:s_tart u:s_h "sleep 0.1; echo fast"
+u:s_ame ("a started run is not done at once", ho:d_one? slow, 0)
+won := ho:a_ny slow c_at fast
+u:s_ame ("the faster of two finishes first", won = fast, 1)
+(_, _, outf, _, _) := ho:w_ait fast
+(_, _, outs, _, secss) := ho:w_ait slow
+u:s_ame ("both give their output", outf c_at outs, "fast" c_at nl c_at "slow" c_at nl)
+u:s_ame ("they ran together", secss < 3.0, 1)
+
+## Environment, the platform, programs on PATH.
+u:s_ame ("PATH is set", ho:e_nv? "PATH", 1)
+u:s_ame ("a default for an unset variable", "d" ho:e_nvOr "VIZFORGE_NO_SUCH_VARIABLE", "d")
+u:s_ame ("the platform is two words", t_ally w_here (ho:p_latform @) = f_irst " ", 1)
+u:s_ame ("sh is found on PATH", (t_ally ho:f_ind "sh") > 0, 1)
+
+## Temporary directories and replacing a file in one step.
+dir := ho:t_emp "vizforge-test"
+file := dir c_at "/a.txt"
+_ := "first" ho:w_rite file
+_ := "second, longer" ho:w_rite file
+u:s_ame ("a written file holds the last text", []N_GET file, "second, longer")
+_ := "bytes" []N_PUT dir c_at "/b.part"
+_ := (dir c_at "/b.part") ho:r_eplace file
+u:s_ame ("a replaced file holds the new one", []N_GET file, "bytes")
+(_, _, left, _, _) := ho:r_un ho:c_ommand ("/bin/ls", (e_nclose "-A") c_at e_nclose dir)
+u:s_ame ("nothing else is left beside it", left, "a.txt" c_at nl)
+_ := "kept" []N_PUT dir c_at "/sub/kept.txt"
+u:s_ame ("only a directory ho:t_emp gave can be cleared: error[not-temp]", u:c_ode '{ @ -> f_ormat ho:c_lear dir c_at "/sub" }, "not-temp")
+u:s_ame ("and what it holds is still there", []N_GET dir c_at "/sub/kept.txt", "kept")
+_ := ho:c_lear dir
+(_, st11, _, _, _) := ho:r_un ho:c_ommand ("/bin/ls", e_nclose dir)
+u:s_ame ("a cleared directory is gone", st11 = 0, 0)
+
+## A thousand launches leave nothing behind.
+u:l_aunch := { _u ->
+  (_, st, _, _, _) := ho:r_un u:s_h "echo out; echo err >&2"
+  st
+}
+_ := 'u:l_aunch e_ach r_ange 100
+before := ho:u_sage @
+bad := '+ r_/ 'u:l_aunch e_ach r_ange 1000
+after := ho:u_sage @
+u:s_ame ("1000 launches all exit 0", bad, 0)
+u:s_ame ("1000 launches: no more open files", (2 s_elect after) <= 2 s_elect before, 1)
+u:s_ame ("1000 launches: no programs left", ho:l_ive @, 0)
+u:s_ame ("1000 launches: memory grows by less than 8 MiB", ((1 s_elect after) - 1 s_elect before) < 8192, 1)

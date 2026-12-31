@@ -1,0 +1,5 @@
+## A program that is not there: a located error, exit status 1.
+"ho:" u_se< "Host"
+"before"
+ho:o_utput ho:c_ommand ("vizforge-no-such-program", e_nclose "--version")
+"not reached"

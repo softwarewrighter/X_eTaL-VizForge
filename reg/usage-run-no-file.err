@@ -1,0 +1,2 @@
+vizforge: error[usage]: `run` needs a FILE
+  help: `vizforge --help` lists what there is

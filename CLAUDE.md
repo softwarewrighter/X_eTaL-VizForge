@@ -407,8 +407,8 @@ Read before working:
   (written by step 2)
 - `docs/xetal-notes.md` -- what a contributor must know about X_eTaL;
   `docs/asks/` -- what is asked of the sibling repositories
-- `docs/design.md` -- scene model, conventions, decisions register
-  (started by step 6)
+- `docs/design.md` -- the host, host services, decisions register
+  (started by step 4); scene model and conventions (step 6)
 - `docs/future.md` -- rows set aside by the user, with the reason for each
 - `docs/research.pdf` -- the design conversation; archival, NOT
   normative. `docs/plan.md` governs where they differ
@@ -470,7 +470,9 @@ The `justfile` lists the tasks; recipes call `scripts/*.sh`: `just
 xetal`, `build`, `warnings`, `test`, `reg`, `docs`, `gate`, `run FILE`.
 The host is the one Rust workspace, `host/`; X_eTaL tests are programs
 in `tests/` that print `ok` lines or fail, and every X_eTaL file is
-type-checked and linted by `just test`.
+type-checked and linted by `just test`. X_eTaL runs in `bin/vizforge`
+(`vizforge xetal ...`, `vizforge run FILE`): the pinned X_eTaL with
+the host services.
 
 - `XETAL_COMMIT` holds the known-good X_eTaL commit; `scripts/xetal.sh`
   clones and builds it under `work/` and links `bin/xetal`

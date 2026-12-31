@@ -1,0 +1,8 @@
+l:v_ersion : Char -> Char
+l:v_alues : Char -> Char -> Box Char
+l:m_acGpus : Char -> Box Char
+l:n_vidiaGpus : Char -> Box Char
+l:p_ciGpus : Char -> Box Char
+l:c_ount : Char -> Int
+l:r_ow : (Char, Char, Char) -> Char
+status 0

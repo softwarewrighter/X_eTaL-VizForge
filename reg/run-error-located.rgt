@@ -1,0 +1,2 @@
+command = 'bin/vizforge run reg/src/no-program.xtl; echo "status $?"'
+exit_code = 0

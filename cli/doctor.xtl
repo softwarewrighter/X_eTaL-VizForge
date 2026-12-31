@@ -1,0 +1,77 @@
+## vizforge doctor: what this machine has that VizForge uses. The
+## platform, FFmpeg (ffmpeg and ffprobe), font files and GPU devices,
+## one line each. The exit status is 1 when FFmpeg or fonts are
+## missing; no GPU is not a failure, since pictures can be traced on
+## the CPU.
+## The tools are run here; what they print is read by cli/Checks.xtl.
+"ho:" u_se< "Host"
+"ck:" u_se< "Checks"
+
+none := 0 t_ake e_nclose ""
+
+## What a tool prints: empty when it is not on PATH, fails, or runs
+## for more than 20 seconds.
+u:s_ays := { (program, args) ->
+  0 = t_ally ho:f_ind program ? ""
+  (why, status, out, _, _) := ho:r_un 20 ho:t_imeout ho:c_ommand (program, args)
+  n_ot (why m_atch "exit") & status = 0 ? ""
+  out
+}
+
+## A tool that prints its version for -version: its row, and 1 when it
+## is there and works.
+u:t_ool := { name ->
+  path := ho:f_ind name
+  0 = t_ally path ? (ck:r_ow (name, "missing", "not found on PATH; films and video need it"), 0)
+  version := ck:v_ersion u:s_ays (name, e_nclose "-version")
+  0 = t_ally version ? (ck:r_ow (name, "broken", path c_at " did not give a version"), 0)
+  (ck:r_ow (name, "ok", version c_at " (" c_at path c_at ")"), 1)
+}
+
+## The font directories of an operating system: the system's and the
+## user's.
+u:f_ontDirs := { os ->
+  home := "/nonexistent" ho:e_nvOr "HOME"
+  (os m_atch "macos") ? "/System/Library/Fonts" "/Library/Fonts" c_at e_nclose home c_at "/Library/Fonts"
+  "/usr/share/fonts" "/usr/local/share/fonts" c_at (e_nclose home c_at "/.fonts") c_at e_nclose home c_at "/.local/share/fonts"
+}
+
+## The fonts row, and 1 when there is a font file. A directory that is
+## not there is passed over.
+u:f_onts := { os ->
+  kinds := "-type" "f" "(" "-name" "*.ttf" "-o" "-name" "*.otf" "-o" "-name" "*.ttc" ")"
+  (_, _, out, _, _) := ho:r_un 60 ho:t_imeout ho:c_ommand ("find", (u:f_ontDirs os) c_at kinds)
+  count := ck:c_ount out
+  0 = count ? (ck:r_ow ("fonts", "missing", "no font files (.ttf, .otf, .ttc) in the font directories; text needs one"), 0)
+  (ck:r_ow ("fonts", "ok", (f_ormat count) c_at " font files"), 1)
+}
+
+## The GPU devices of this machine, by the tools its system has.
+u:g_pus := { os ->
+  (os m_atch "macos") ? ck:m_acGpus u:s_ays ("/usr/sbin/system_profiler", e_nclose "SPDisplaysDataType")
+  nvidia := ck:n_vidiaGpus u:s_ays ("nvidia-smi", "--query-gpu=name,memory.total" "--format=csv,noheader")
+  0 < t_ally nvidia ? nvidia
+  ck:p_ciGpus u:s_ays ("lspci", none)
+}
+
+## The GPU rows: one a device, or one that says there is none.
+u:g_puRows := { os ->
+  found := u:g_pus os
+  0 = t_ally found ? r_avel e_nclose ck:r_ow ("gpu", "none", "no GPU device found; pictures are traced on the CPU")
+  '{ ck:r_ow ("gpu", "ok", d_isclose _r) } m_ap found
+}
+
+## Ends the run with status 1 unless everything needed is there.
+u:e_nd := { ok ->
+  ok ? 0
+  []E_XIT 1
+}
+
+platform := ho:p_latform @
+os := (n_ot '| s_\ platform = f_irst " ") r_eplicate platform
+(ffmpeg, ok1) := u:t_ool "ffmpeg"
+(ffprobe, ok2) := u:t_ool "ffprobe"
+(fonts, ok3) := u:f_onts os
+rows := (e_nclose "vizforge doctor") c_at (e_nclose ck:r_ow ("platform", "ok", platform)) c_at (e_nclose ffmpeg) c_at (e_nclose ffprobe) c_at (e_nclose fonts) c_at u:g_puRows os
+_ := '{ p_rint! d_isclose _r } m_ap rows
+_ := u:e_nd ok1 & ok2 & ok3

@@ -222,7 +222,7 @@ measurements or with the user:
 
 | # | Question | Recommendation | Step |
 | - | -------- | -------------- | ---- |
-| O1 | How native code is reached | `vizforge` is a host built on the `xetal-x` crates of X_eTaL-extensions, with VizForge's own extensions beside `image`; move to `[]S_VO` when it lands | 4 |
+| O1 | How native code is reached | decided in step 4 as recommended (`docs/design.md`, D1): `vizforge` is a host built on the crates `xetal-x` is built on, with VizForge's own extension linked in; move to `[]S_VO` when it lands | 4 |
 | O2 | Which kernels leave the interpreter | only those the baseline shows are too slow | 5 |
 | O3 | GPU route | X_eTaL-gpu's translation of the same X_eTaL source, with asks for what it lacks; hand-written kernels only if the user agrees after step 5's result | 5, 18 |
 | O4 | Exact mesh booleans | attempt in X_eTaL; a permissively licensed Rust kernel only if robustness fails the test set | 13 |

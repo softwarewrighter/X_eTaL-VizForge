@@ -1,0 +1,2 @@
+vizforge: error[usage]: `doctor` takes no arguments, got `--fast`
+  help: `vizforge --help` lists what there is

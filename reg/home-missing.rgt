@@ -1,0 +1,2 @@
+command = 'VIZFORGE_HOME=/vizforge/no/such/home bin/vizforge doctor; echo "status $?"'
+exit_code = 0

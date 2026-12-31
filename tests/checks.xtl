@@ -1,0 +1,42 @@
+## Tests of cli/Checks.xtl: what `vizforge doctor` reads from system
+## tools, on stored output of macOS and Linux tools, so that both are
+## checked on either. A failure stops the run with []P_ANIC.
+## Run: just run tests/checks.xtl
+"ck:" u_se< "Checks"
+
+## (what, got, want) u:s_ame: ok when the two values match exactly.
+u:s_ame := { (what, got, want) ->
+  n_ot got m_atch want ? []P_ANIC "FAIL " c_at what c_at ": got " c_at (f_ormat got) c_at ", want " c_at f_ormat want
+  "ok   " c_at what
+}
+
+## Lines joined into one text, each ended by a newline.
+u:t_ext := { rows -> e_nlist '{ (d_isclose _r) c_at []U_CHAR 10 } m_ap rows }
+
+## ffmpeg and ffprobe.
+u:s_ame ("ffmpeg's version", ck:v_ersion u:t_ext "ffmpeg version 8.1.2 Copyright (c) 2000-2026 the FFmpeg developers" "built with Apple clang version 21.0.0", "8.1.2")
+u:s_ame ("a distribution's version word is kept whole", ck:v_ersion "ffprobe version 6.1.1-3ubuntu5 Copyright (c) 2007-2023 the FFmpeg developers", "6.1.1-3ubuntu5")
+u:s_ame ("another first line gives no version", ck:v_ersion "usage: ffmpeg [options]", "")
+u:s_ame ("no output gives no version", ck:v_ersion "", "")
+
+## macOS: system_profiler SPDisplaysDataType.
+mac := u:t_ext "Graphics/Displays:" "" "    Apple M1 Max:" "" "      Chipset Model: Apple M1 Max" "      Type: GPU" "      Bus: Built-In" "      Total Number of Cores: 32" "      Vendor: Apple (0x106b)" "      Metal Support: Metal 4" "      Displays:" "        Color LCD:" "          Resolution: 3456 x 2234 Retina"
+u:s_ame ("one Apple GPU with its Metal support", ck:m_acGpus mac, r_avel e_nclose "Apple M1 Max (Metal 4)")
+two := u:t_ext "      Chipset Model: Intel UHD Graphics 630" "      Metal Support: Metal 3" "      Chipset Model: AMD Radeon Pro 5500M" "      VRAM (Total): 8 GB" "      Metal Support: Metal 3"
+u:s_ame ("two GPUs of an older Mac", ck:m_acGpus two, "Intel UHD Graphics 630 (Metal 3)" "AMD Radeon Pro 5500M (Metal 3)")
+old := u:t_ext "      Chipset Model: NVIDIA GeForce GT 650M" "      VRAM (Total): 1 GB"
+u:s_ame ("a GPU without Metal is still listed", ck:m_acGpus old, r_avel e_nclose "NVIDIA GeForce GT 650M")
+u:s_ame ("no display section gives no GPU", t_ally ck:m_acGpus "Graphics/Displays:", 0)
+
+## Linux: nvidia-smi and lspci.
+smi := u:t_ext "NVIDIA GeForce RTX 5060 Ti, 16311 MiB" "NVIDIA GeForce RTX 3060, 12288 MiB" ""
+u:s_ame ("two NVIDIA devices with their memory", ck:n_vidiaGpus smi, "NVIDIA GeForce RTX 5060 Ti, 16311 MiB" "NVIDIA GeForce RTX 3060, 12288 MiB")
+u:s_ame ("no output from nvidia-smi gives none", t_ally ck:n_vidiaGpus "", 0)
+pci := u:t_ext "00:00.0 Host bridge: Intel Corporation Device 4c43 (rev 01)" "00:02.0 VGA compatible controller: Intel Corporation RocketLake-S GT1 [UHD Graphics 750] (rev 04)" "01:00.0 3D controller: NVIDIA Corporation GA106 [GeForce RTX 3060] (rev a1)" "02:00.0 Ethernet controller: Realtek Semiconductor Co., Ltd. RTL8125"
+u:s_ame ("lspci's VGA and 3D controllers, without address and class", ck:p_ciGpus pci, "Intel Corporation RocketLake-S GT1 [UHD Graphics 750] (rev 04)" "NVIDIA Corporation GA106 [GeForce RTX 3060] (rev a1)")
+u:s_ame ("a machine with no display device", t_ally ck:p_ciGpus "00:00.0 Host bridge: Intel Corporation Device 4c43", 0)
+
+## Fonts and the report's lines.
+u:s_ame ("font files are counted a line", ck:c_ount u:t_ext "/usr/share/fonts/a.ttf" "/usr/share/fonts/b.otf" "", 2)
+u:s_ame ("no font files", ck:c_ount "", 0)
+u:s_ame ("a row is in columns", ck:r_ow ("gpu", "none", "no GPU device found"), "  gpu       none     no GPU device found")

@@ -1,0 +1,3 @@
+## A program chooses its exit status.
+"about to exit with 3"
+[]E_XIT 3

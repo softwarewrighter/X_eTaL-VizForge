@@ -110,3 +110,29 @@ Measured on an Apple M1 Max at X_eTaL `23c71ea3`, for
   `expand` (after macros), `core`.
 - An error in a library function names the library line and then "called
   from the program here" with the program's line.
+
+## Found while writing the host library (step 4)
+
+- `u:`, `l:` and `h:` cannot be import aliases; `Host` is imported as
+  `ho:`.
+- A file with an `l:` definition is a library and may hold no
+  top-level expression; a program's own functions are `u:` names.
+- A guard (`cond ? value`) is a statement of a lambda only, and ends
+  the lambda with that value. At the top level, put the choice in a
+  function. Statements of a lambda may also be separated by `;`.
+- A tuple pattern holds names and `_`, not `_u`.
+- Strings side by side are a list of boxed texts (`"-l" "-a"`), but a
+  name does not join a strand: `(e_nclose "-c") c_at e_nclose script`.
+  `e_nclose x` is one box, not a list of one: `r_avel e_nclose x`
+  where a vector is compared. An empty list is `0 t_ake e_nclose ""`.
+- `[]U_CHAR 10` is one character, not a text: `r_avel []U_CHAR 10`
+  where a text is wanted, `f_irst` of a text where one character is.
+- `e_nlist` joins a list of texts; `'[t_ally d_isclose] e_ach list`
+  gives their lengths.
+- `f_ormat` and `=` do not take a tuple; compare tuples with `m_atch`.
+- An error is caught with `'{ @ -> ... } []T_RAP '{ e -> ... }`; the
+  handler recovers with `[]R_ECOVER value` or raises with
+  `code []S_IGNAL message`, and `[]E_CODE e`, `[]E_MESSAGE e` read it.
+- A program's value at the top level is printed; `_ := ...` discards
+  it, and `p_rint!` prints on purpose.
+- Under `vizforge`, `[]E_XIT n` ends the program with status n.

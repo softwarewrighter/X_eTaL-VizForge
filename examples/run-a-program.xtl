@@ -1,0 +1,22 @@
+## Running another program from X_eTaL, with xtl/Host.xtl: its
+## arguments are a list of texts, handed over as they are (no shell),
+## and the run gives back why it ended, its status, what it wrote to
+## standard output and to standard error, and how long it took.
+## Run: bin/vizforge run examples/run-a-program.xtl
+"ho:" u_se< "Host"
+
+## sort reads three lines and writes them in order.
+lines := "pear" c_at ([]U_CHAR 10) c_at "apple" c_at ([]U_CHAR 10) c_at "fig" c_at []U_CHAR 10
+(why, status, out, err, seconds) := ho:r_un lines ho:i_nput ho:c_ommand ("sort", 0 t_ake e_nclose "")
+"sort ended by " c_at why c_at " with status " c_at f_ormat status
+out
+"standard error: " c_at (f_ormat t_ally err) c_at " characters"
+"in under ten seconds: " c_at f_ormat seconds < 10.0
+
+## A program that takes too long is ended at its timeout.
+(why2, _, _, _, _) := ho:r_un 0.2 ho:t_imeout ho:c_ommand ("sleep", e_nclose "30")
+"sleep 30 with a timeout of 0.2 seconds ended by " c_at why2
+
+## A program that fails is a result; one that is not there is an error.
+(_, status3, _, err3, _) := ho:r_un ho:c_ommand ("sh", "-c" "echo no such film >&2; exit 4")
+"status " c_at (f_ormat status3) c_at ", standard error: " c_at err3

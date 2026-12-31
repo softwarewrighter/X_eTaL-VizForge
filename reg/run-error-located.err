@@ -1,0 +1,9 @@
+error[no-program]: cannot run `vizforge-no-such-program`: no such program
+  --> xtl/Host.xtl:36:3
+   |
+36 |   code []S_IGNAL msg
+   |   ^^^^^^^^^^^^^^^^^^
+  ::: reg/src/no-program.xtl:4:1
+   |
+ 4 | ho:o_utput ho:c_ommand ("vizforge-no-such-program", e_nclose "--version")
+   | ------------------------------------------------------------------------- called from the program here

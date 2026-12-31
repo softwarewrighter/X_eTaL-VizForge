@@ -1,0 +1,2 @@
+command = 'bin/vizforge doctor --fast; echo "status $?"'
+exit_code = 0
