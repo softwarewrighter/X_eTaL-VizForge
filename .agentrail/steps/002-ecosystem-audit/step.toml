@@ -1,8 +1,9 @@
 number = 2
 slug = "ecosystem-audit"
-status = "in-progress"
+status = "completed"
 description = "Write docs/ecosystem.md: what the sibling repositories already give VizForge,..."
 role = "production"
 context_files = []
 created_at = "2026-12-31T14:42:32"
-commits = []
+completed_at = "2026-12-31T15:07:04"
+commits = ["bb4a5cf7ae9a61660c8275d2832185f1b4ec6b39"]
