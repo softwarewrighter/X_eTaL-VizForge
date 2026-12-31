@@ -204,7 +204,7 @@ an id is never used twice.
 | V1 | H.264, HEVC 8 and 10 bit, ProRes 4444, AV1, VP9 with alpha, lossless RGB | qa, SKILL | none | 29 | |
 | V2 | Finished audio placed, trimmed, faded and muxed, or copied as it is | qa, sound | none | 29 | |
 | V3 | Resume, chunks, atomic output, frame hashes | qa, iteration | none | 28 | |
-| V4 | Frames over SSH on several machines, weighted or queued, content-addressed | farm | none | 46 | |
+| V4 | Frames over SSH on several machines, weighted or queued, content-addressed; VizForge adds balancing by measured speed and free video memory on GPUs shared with other work | farm | none | 46 | |
 | V5 | Stills, contact sheets and audio peaks from an encoded movie | docs/editing.md | none | 29 | |
 | V6 | Movies trimmed and joined without re-encoding; audio track extracted | docs/editing.md | none | 29 | |
 

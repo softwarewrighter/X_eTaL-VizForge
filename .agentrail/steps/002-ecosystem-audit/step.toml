@@ -1,6 +1,6 @@
 number = 2
 slug = "ecosystem-audit"
-status = "pending"
+status = "in-progress"
 description = "Write docs/ecosystem.md: what the sibling repositories already give VizForge,..."
 role = "production"
 context_files = []

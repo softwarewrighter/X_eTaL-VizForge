@@ -66,7 +66,9 @@ not all their code. Bloodshot was read from its clone at the commit in
 `BLOODSHOT_COMMIT` (branch `dev`; its changelog reaches 0.1.2, its README
 still says 0.1.0): README, ARCHITECTURE, the skill and its references,
 `docs/`, the changelogs and the command help, not its source. Step 2
-tries the siblings out and corrects this plan. X_eTaL-video (YouTube videos made with Remotion) is not
+tried the siblings out: `docs/ecosystem.md` has what was run, the
+verdict on each part and the commits; `docs/asks/` what is missing;
+`docs/xetal-notes.md` what a contributor must know. X_eTaL-video (YouTube videos made with Remotion) is not
 needed for this work; it may become a user of VizForge later.
 
 - **X_eTaL-libraries**: Vector3 (batched vectors), Extrusion (contours,
@@ -74,22 +76,34 @@ needed for this work; it may become a user of VizForge later.
   lights, rigid groups, lens and emitter data), RayTrace (rays, hits,
   shading), Glass (Fresnel and Snell transport, area lights), Random
   (counter-based Philox samples), Matrix (inverse, solve, SVD), Trig,
-  Args, Csv, Format, Check. No acceleration structure and no GLB, PNG
-  or JSON writer among them.
+  Args, Csv, Format, Check. No mesh with shared vertices, no
+  acceleration structure and no GLB, PNG or JSON writer among them.
+  Points are N by 3 here and 3 by N in Geometry3D and Kinematics; step
+  6 picks one.
 - **X_eTaL-extensions**: `xetal-x`, a host that runs X_eTaL programs
   with native Rust extensions through a versioned interface (numbers,
-  text, arrays up to rank 9; no handles). Its `image`, `clock`,
-  `digest` and `linalg` extensions are useful as they are. Its
-  `blender` extension runs an outside program, the pattern needed for
-  FFmpeg.
+  text, arrays up to rank 9; no handles, no bytes). A call from X_eTaL
+  crosses as text (a 270 by 480 color picture took 160 ms to write), so
+  pixels do not go that way; a host that holds the evaluator's values
+  passes them typed, 80 times faster. Its `clock`, `digest` and
+  `linalg` extensions are useful as they are; `image` writes 8 bits a
+  channel without alpha. Its `blender` extension runs only `python3`:
+  the pattern for FFmpeg, not the means. Its Blender render farm
+  (`docs/farm.md`) is the precedent for step 46.
 - **X_eTaL-gpu**: translates X_eTaL source to its own IR and runs it
   through OpenCL (NVIDIA and Apple) or Mojo, callable from `xetal-x`.
   It already ray traces the Scene and RayTrace libraries. It has no
-  access to ray tracing hardware.
-- **X_eTaL-shaders**: compiles X_eTaL functions without loops to WGSL;
-  branches and loops are planned.
+  access to ray tracing hardware, Float is f32 on Apple GPUs, and the
+  Glass library refuses to run there (its tolerances need f64). Tried:
+  a million rays against a sphere, 0.76 s in the evaluator and 5 ms on
+  the GPU after 0.27 s of setup. It builds against the X_eTaL the
+  libraries pin.
+- **X_eTaL-shaders**: compiles X_eTaL functions without loops to WGSL
+  (tried: a layer effect as a function of place and time); branches
+  and loops are planned.
 - **X_eTaL-graphics**: a wgpu rasterizer with glTF loading and posing,
-  fit for fast previews.
+  fit for fast previews. wgpu reports `ray-query` on the M1 Max, so
+  ray tracing hardware is reachable that way (decision O3).
 - **X_eTaL** itself reads and writes bytes (`[]B_PUT`, `[]B_GETR`) and
   has bit operations, tuples, typed data files (`.xtln`), program
   arguments (`[]ARGS`) and error trapping: enough to write PNG, GLB,
@@ -112,7 +126,9 @@ X_eTaL-gpu measured one 640 by 256 picture of a 322-triangle logo on an
 M1 Max (`docs/m1max-ray-results.md`): 476 s in the evaluator on 8
 workers; on the GPU 3.2 s for the first call and 0.2 s after that.
 A two-second 1080p60 film is 120 frames of about 13 times as many
-pixels, with many samples each. So the CPU backend is a reference for
+pixels, with many samples each. Step 2 measured the Glass library's
+path tracer in the evaluator at about 2.8 ms a path: a 1080p frame at
+64 samples would take four days. So the CPU backend is a reference for
 small pictures, and every film needs the GPU. The same repository
 records that a loop over primitives is unrolled when translated, so
 code size grows with the scene, and that a data-dependent query was
@@ -289,7 +305,8 @@ film model (step 26), so it may be moved ahead of phase 4.
 44. `grade-and-track` -- grading, LUTs, film looks, planar tracking
 45. `parity-gaps` -- the rows still open, planned or declined with the
     user
-46. `render-farm` -- frames over SSH on the user's machines
+46. `render-farm` -- a farm of GPU nodes: work shared by measured speed and free
+    video memory, beside other jobs on the same cards
 47. `catalog-and-skill` -- the searchable catalog, the agent skill, a
     fresh-agent trial
 48. `stable-interface` -- what VizStudio will build on

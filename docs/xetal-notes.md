@@ -1,0 +1,112 @@
+# X_eTaL notes for contributors
+
+What someone writing VizForge must know about X_eTaL, briefly. The
+sources are X_eTaL's `docs/learn-xetal.md`, `docs/idioms.md`,
+`docs/tuples.md`, `docs/speed.md` and `docs/asks.md` (its notices), and
+the X_eTaL notes in `try-3D-modelling-engines/CLAUDE.md`. Read
+`learn-xetal.md` first: it takes five minutes. Every line marked "tried"
+was run for `docs/ecosystem.md`.
+
+## Reading and writing it
+
+- Right to left, no precedence: `2 * 3 + 1` is 8. Parenthesize the left
+  side to go first.
+- Arithmetic and comparisons act on whole arrays; a scalar extends.
+- `r_ange n` is 1 to n, and positions count from 1.
+- A name with one underlined letter is a function (`r_ev`: r, an
+  underscore, ev); the underline goes on the first letter. A later `_` starts
+  an axis subscript: `o_\_23` swaps axes 2 and 3 (tried).
+- `x f y` is `(f x) y`: at most one argument on the left and one on the
+  right. Three or more go as one tuple: `u:v_olume (l, w, h)`.
+- A function of no argument takes `@`.
+- A quote passes a function: `'+ r_/ v` sums. `'f e_ach v` needs a
+  scalar from each call; `m_ap` collects anything and boxes each result.
+- Guards: `cond ? result` as a statement of a lambda, then the other
+  case; not inside `x := ...`.
+- Values side by side are one array, but a name or a parenthesized
+  value does not strand with a literal: write `3 c_at n` and
+  `(a - b) c_at 0.3`, not `3 n`.
+- `0 0 6 + h` adds h to all three items.
+- Strings are one line; join longer text with `c_at`.
+
+## Types
+
+- Int and Float do not mix: `f_loat n`, `f_loor x`. A comparison gives
+  Int 0 or 1, so `hit * t` on Floats needs `f_loat hit` (tried: the
+  error names both sides).
+- `/` always gives a Float; `d_iv` and `m_od` are for Ints.
+- Arrays have one element type and no static shape: shapes are checked
+  when the program runs. Check them at the door of a library function
+  and fail with `[]P_ANIC` or `p_anic<` and a message that names the
+  function and the shape wanted, as the sibling libraries do.
+- Tuples hold parts of different types: `(positions, triangles)`. They
+  are taken apart only by patterns, `(p, t) := mesh`; there is no
+  indexing, arithmetic or `=` on a tuple (`m_atch` compares). A tuple
+  in an array must be boxed.
+- There are no records or sum types. A scene is tuples and parallel
+  arrays, with Int kinds where a sum type would be.
+- Bytes are a type: `b_yte`, and `[]B_PUT`, `[]B_GET`, `[]B_GETR`,
+  `[]B_SIZE` read and write files of them (tried: a binary picture file
+  written from X_eTaL).
+
+## Names and state
+
+- A plain name is bound once. A name ending in `!` may be bound again,
+  with the same type. A discarded value is `_ := ...`; an unused
+  parameter is `_u`.
+- A name bound in a function is the function's own. A function changes
+  a file's variable only through an `h:` name.
+- In a library, exports are `l:n_ame` and helpers `h:n_ame`; in a
+  program, functions are `u:n_ame`. A library is imported with an alias
+  of the importer's choice: `"v:" u_se< "Vector3"`.
+- A library's top-level values run in order when it is imported: define
+  helpers first.
+- A local function needs an underlined name and a quote to be passed.
+- `##` lines document the definition below them; a `>>` line in them is
+  an example that `xetal doc --test` runs.
+- `xetal run` prints every top-level value that is not a binding. Write
+  output on purpose with `[]N_PUT` or `p_rint!`.
+
+## Files and programs
+
+- `[]ARGS` are the program's arguments. Libraries are found beside the
+  importing file, in `userlibs/`, or on `XETAL_PATH`. Data files are
+  found beside the program that names them.
+- `.xtln` is the typed data format, read without running anything
+  (`d_ata<`, `[]X_GET`, `[]X_READ`).
+- `a_ssert<` stops; `c_heck<` reports and goes on. `t_ry<` with
+  `r_ecover<` traps an error.
+- There is no way to read an environment variable, run a process or
+  read a monotonic clock from plain `xetal`: the host supplies these
+  (`docs/asks/`).
+
+## Speed
+
+Measured on an Apple M1 Max at X_eTaL `23c71ea3`, for
+`docs/ecosystem.md`; X_eTaL's `docs/speed.md` has the general figures.
+
+- Whole-array arithmetic costs about 30 to 60 ns an item an operation.
+  A lambda operand costs microseconds a call. So one expression over a
+  million rays is cheap and a call per ray is not: a million rays
+  against a sphere took 0.76 s as whole arrays.
+- Counter-based random numbers (Random's `r:s_amples`) cost about 10
+  microseconds a draw.
+- The Glass path tracer costs about 2.8 ms a path at one sample (64 by
+  48 pixels in 8.6 s). The evaluator is the reference for small
+  pictures, not the renderer for films.
+- `x! := x! a_mend (p, v)` and `x! := x! c_at y` change an array in
+  place when nothing else holds it; a copy otherwise. `d_rop` and
+  `t_ake` of a stored vector are windows, not copies.
+- There are no tail calls: loop in blocks with `p_ower`, not once an
+  item by recursion. A function that defines local functions can leak
+  memory a call; hoist them to `h:` helpers in code run many times.
+- `r_/` folds from the right, which matters for Float sums compared
+  with a GPU.
+
+## Tools
+
+- `bin/xetal run FILE`, `eval -e EXPR`, `type FILE` (the type of every
+  top-level item), `doc --test FILE`, `lint FILE` (and `--fix`), `fmt`,
+  `expand` (after macros), `core`.
+- An error in a library function names the library line and then "called
+  from the program here" with the program's line.

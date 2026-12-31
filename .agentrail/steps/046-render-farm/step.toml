@@ -1,9 +1,7 @@
 number = 46
 slug = "render-farm"
 status = "pending"
-description = """
-Frames on several machines over SSH; no server to install.
-A hosts file in .x..."""
+description = "A render farm: one `vizforge` run on any machine divides a film's frames, and..."
 role = "production"
 context_files = []
 created_at = "2026-12-31T14:42:33"

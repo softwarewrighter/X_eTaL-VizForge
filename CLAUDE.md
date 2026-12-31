@@ -405,6 +405,8 @@ Read before working:
   (written by step 1)
 - `docs/ecosystem.md` -- what the sibling repositories already provide
   (written by step 2)
+- `docs/xetal-notes.md` -- what a contributor must know about X_eTaL;
+  `docs/asks/` -- what is asked of the sibling repositories
 - `docs/design.md` -- scene model, conventions, decisions register
   (started by step 6)
 - `docs/future.md` -- rows set aside by the user, with the reason for each
