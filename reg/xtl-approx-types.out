@@ -1,0 +1,2 @@
+l:e_rror : (Num a, Num b) => (a, b) -> Float
+l:w_ithin : (Num a, Num b, Truthy c) => Float -> (a, b) -> c

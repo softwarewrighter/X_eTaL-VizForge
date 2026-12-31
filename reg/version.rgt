@@ -1,0 +1,2 @@
+command = "bin/vizforge --version | head -4"
+exit_code = 0

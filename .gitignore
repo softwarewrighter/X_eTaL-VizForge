@@ -1,5 +1,5 @@
 # cargo
-/target/
+target/
 **/*.rs.bk
 
 # reg-rs: .rgt + .out baselines are committed; .tdb* files are caches
@@ -25,5 +25,6 @@
 work/
 out/
 bin/xetal
+bin/vizforge
 __pycache__/
 /.venv/

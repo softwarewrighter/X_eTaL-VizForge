@@ -466,8 +466,11 @@ own commit, with any fixes it needs.
 
 ## Build and test
 
-The `justfile` lists the tasks; recipes call `scripts/*.sh`. Step 3
-creates them; until then there is nothing to build.
+The `justfile` lists the tasks; recipes call `scripts/*.sh`: `just
+xetal`, `build`, `warnings`, `test`, `reg`, `docs`, `gate`, `run FILE`.
+The host is the one Rust workspace, `host/`; X_eTaL tests are programs
+in `tests/` that print `ok` lines or fail, and every X_eTaL file is
+type-checked and linted by `just test`.
 
 - `XETAL_COMMIT` holds the known-good X_eTaL commit; `scripts/xetal.sh`
   clones and builds it under `work/` and links `bin/xetal`

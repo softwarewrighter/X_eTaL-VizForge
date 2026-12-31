@@ -1,0 +1,2 @@
+command = "bin/xetal type xtl/Approx.xtl"
+exit_code = 0

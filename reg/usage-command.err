@@ -1,0 +1,2 @@
+vizforge: error[usage]: unknown command `render`
+  help: `vizforge --help` lists what there is

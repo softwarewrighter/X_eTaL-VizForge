@@ -1,0 +1,2 @@
+command = 'bin/vizforge --help; echo "status $?"; [ "$(bin/vizforge -h)" = "$(bin/vizforge --help)" ] && echo "-h is --help"'
+exit_code = 0

@@ -1,0 +1,2 @@
+command = """bin/vizforge --version | sed -n '5,9p' | cut -d: -f1; [ "$(bin/vizforge -V)" = "$(bin/vizforge --version)" ] && echo '-V is --version'; bin/vizforge --version | wc -l | tr -d ' '"""
+exit_code = 0

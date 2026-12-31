@@ -1,0 +1,7 @@
+# The Rust this repository is built and checked with: the version
+# X_eTaL pins, so that its crates and ours build with one compiler.
+# Moving it is its own commit, with any fixes it needs (CLAUDE.md).
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

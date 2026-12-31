@@ -1,0 +1,24 @@
+## Tests of xtl/Approx.xtl beyond its doc examples. Each check prints
+## "ok" and what it checked; a failure stops the run with []P_ANIC (exit
+## status 1), so scripts/test.sh fails.
+## Run: just run tests/approx.xtl
+"ap:" u_se< "Approx"
+
+## (what, got, want) u:s_ame: ok when the two values match exactly.
+u:s_ame := { (what, got, want) ->
+  n_ot got m_atch want ? []P_ANIC "FAIL " c_at what c_at ": got " c_at (f_ormat got) c_at ", want " c_at f_ormat want
+  "ok   " c_at what
+}
+
+u:s_ame ("error of equal arrays is zero", ap:e_rror (1 2 3, 1 2 3), 0.0)
+u:s_ame ("error mixes Ints and Floats", ap:e_rror (1 2 3, 1.0 2.0 3.25), 0.25)
+u:s_ame ("error is symmetric", ap:e_rror (3.0 1.0, 1.0 1.5), ap:e_rror (1.0 1.5, 3.0 1.0))
+u:s_ame ("error of empty arrays is zero", ap:e_rror (0 t_ake 1.0 2.0, 0 t_ake 1.0 2.0), 0.0)
+u:s_ame ("error of scalars", ap:e_rror (2.0, -1.5), 3.5)
+u:s_ame ("error reads every item of a matrix", ap:e_rror (2 3 r_eshape 0.0, 2 3 r_eshape 0.0 0.0 0.0 0.0 0.0 -4.0), 4.0)
+u:s_ame ("within accepts a difference equal to the tolerance", 0.5 ap:w_ithin (1.0, 1.5), 1)
+u:s_ame ("within refuses a difference above the tolerance", 0.25 ap:w_ithin (1.0 2.0, 1.0 2.5), 0)
+u:s_ame ("within with zero tolerance is exact equality", 0.0 ap:w_ithin (1.5 2.5, 1.5 2.5), 1)
+
+## A shape mismatch must fail, never compare: trapped, it gives -1.0 here.
+u:s_ame ("error refuses different shapes", c"ap:e_rror (1.0 2.0 3.0, 1.0 2.0)" t_ry< c"@ r_ecover< c\"-1.0\"", -1.0)

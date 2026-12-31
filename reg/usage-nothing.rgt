@@ -1,0 +1,2 @@
+command = 'bin/vizforge; echo "status $?"'
+exit_code = 0

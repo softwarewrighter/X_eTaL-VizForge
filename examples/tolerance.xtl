@@ -1,0 +1,22 @@
+#!/usr/bin/env xetal
+## Comparing computed numbers with a stated tolerance: the corners of a
+## unit square turned a quarter of the way round land on the square's
+## corners again, to within rounding.
+## Run: just run examples/tolerance.xtl
+"ap:" u_se< "Approx"
+
+## One row a corner: x then y.
+square := 4 2 r_eshape 1.0 0.0  0.0 1.0  -1.0 0.0  0.0 -1.0
+angle := (p_i @) / 2
+## Each corner turned by the angle: x' = x cos - y sin, y' = x sin + y cos.
+x := 1 s_elect_2 square
+y := 2 s_elect_2 square
+turned := o_\ 2 4 r_eshape ((x * c_os angle) - y * s_in angle) c_at (x * s_in angle) + y * c_os angle
+## The same corners, one place on.
+expected := 1 o_- square
+"The largest difference from the expected corners is below 1e-12:"
+1e-12 > ap:e_rror (turned, expected)
+"Within a tolerance of 1e-9:"
+1e-9 ap:w_ithin (turned, expected)
+"Exactly equal:"
+turned m_atch expected

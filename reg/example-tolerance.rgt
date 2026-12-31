@@ -1,0 +1,2 @@
+command = 'bin/xetal run --ascii examples/tolerance.xtl; echo "status $?"'
+exit_code = 0

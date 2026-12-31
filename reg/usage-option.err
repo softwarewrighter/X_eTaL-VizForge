@@ -1,0 +1,2 @@
+vizforge: error[usage]: unknown option `--frobnicate`
+  help: `vizforge --help` lists what there is

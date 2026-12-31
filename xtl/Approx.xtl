@@ -1,0 +1,26 @@
+## Approx: comparing arrays of numbers within a tolerance (a library; it
+## needs no other). Tests of geometry and of pictures compare with a
+## stated tolerance, never for exact equality.
+## Import it with an alias of your choice: "ap:" u_se< "Approx".
+
+## ap:e_rror (a, b): the largest absolute difference between two arrays
+## of the same shape (Ints or Floats), 0.0 for empty ones. Arrays of
+## different shapes fail: a tolerance must never hide a wrong shape.
+## >> "ap:" u_se< "Approx"
+## >> ap:e_rror (1.0 2.0 3.0, 1.0 2.5 2.9)
+## 0.5
+## >> ap:e_rror (2 2 r_eshape 1 2 3 4, 2 2 r_eshape 1 2 3 7)
+## 3.0
+l:e_rror := { (a, b) ->
+  n_ot (s_hape a) m_atch s_hape b ? []P_ANIC "Approx error: shapes differ: " c_at (f_ormat s_hape a) c_at " and " c_at f_ormat s_hape b
+  'm_ax r_/ 0.0 c_at r_avel a_bs (f_loat a) - f_loat b
+}
+
+## tol ap:w_ithin (a, b): 1 when no item of a differs from b by more
+## than tol, else 0. The shapes must agree, as for ap:e_rror.
+## >> "ap:" u_se< "Approx"
+## >> 0.001 ap:w_ithin (1.0 2.0, 1.0004 2.0)
+## 1
+## >> 0.001 ap:w_ithin (1.0 2.0, 1.002 2.0)
+## 0
+l:w_ithin := { tol (a, b) -> tol >= l:e_rror (a, b) }

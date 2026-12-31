@@ -1,0 +1,9 @@
+error[panic]: Approx error: shapes differ: 3 and 2
+  --> xtl/Approx.xtl:15:37
+   |
+15 |   n_ot (s_hape a) m_atch s_hape b ? []P_ANIC "Approx error: shapes differ: " c_at (f_ormat s_hape a) c_at " and " c_at f_ormat s_hape b
+   |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ::: -e:1:23
+   |
+ 1 | "ap:" u_se< "Approx"; ap:e_rror (1.0 2.0 3.0, 1.0 2.0)
+   |                       -------------------------------- called from the program here

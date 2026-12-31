@@ -1,0 +1,19 @@
+# The host: the one Rust workspace of this repository. It runs the
+# commands and supplies only what X_eTaL cannot do (CLAUDE.md, rule 1).
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.100"
+authors = ["Michael A Wright"]
+repository = "https://github.com/softwarewrighter/X_eTaL-VizForge"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }

@@ -1,0 +1,2 @@
+command = """bin/xetal eval --ascii -e '"ap:" u_se< "Approx"; ap:e_rror (1.0 2.0 3.0, 1.0 2.0)'; echo "status $?""""
+exit_code = 0

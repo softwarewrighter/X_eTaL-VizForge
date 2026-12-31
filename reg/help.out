@@ -1,0 +1,15 @@
+vizforge: a headless, code-first visual computing engine written mainly in X_eTaL
+
+Usage: vizforge [OPTIONS]
+
+Options:
+  -h, --help     Print this help
+  -V, --version  Print the version, license, repository and build information
+
+There are no commands yet.
+
+Exit status:
+  0  done
+  2  the command line was not understood
+status 0
+-h is --help
