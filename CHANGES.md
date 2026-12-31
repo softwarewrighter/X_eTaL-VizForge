@@ -12,6 +12,7 @@ bookkeeping (step complete, saga archive).
 
 ## 2026-12-31
 
+- 15:14 `plan` Parallel lanes, agreed with the user: `docs/plan.md`, "Working in parallel", names five lanes (`models`, `trace`, `motion`, `draw`, `sim`) for sub-agents in git worktrees once step 7 closes, what stays on `main`, and the rules for a lane and its merge; "Moving to another machine" says what a move needs, since the user may move the work to a larger system. Steps 5 and 7 point to it. Made between steps 3 and 4.
 - 15:13 `chore` Step 3 (scaffold) recorded as complete in the saga.
 - 15:12 `build` Step 3 (scaffold): the repository builds, tests and runs an empty `vizforge`. Pins (`XETAL_COMMIT`, `LIBRARIES_COMMIT`, `EXTENSIONS_COMMIT`, `GPU_COMMIT`, the set step 2 proposed) with `scripts/xetal.sh` and `scripts/siblings.sh` cloning into `work/`; `rust-toolchain.toml` at X_eTaL's 1.100.1; `host/`, a Rust workspace whose `vizforge` prints help and the version block and answers anything else with a located usage error and exit status 2; `xtl/Approx.xtl` (numbers compared within a tolerance) with doc examples, `tests/approx.xtl` and `examples/tolerance.xtl`; nine goldens in `reg/`; a `justfile` whose recipes call `scripts/`, and `just gate`, which names a missing tool and was seen to fail on a broken X_eTaL test, doc example, golden and compiler warning. README says how to build and what works.
 - 15:07 `chore` Step 2 (ecosystem-audit) recorded as complete in the saga.

@@ -312,6 +312,87 @@ film model (step 26), so it may be moved ahead of phase 4.
 48. `stable-interface` -- what VizStudio will build on
 49. `parity-release` -- every row proven, both platforms, the report
 
+## Working in parallel
+
+Agreed with the user on 2026-12-31: once the shared base exists, lanes
+are worked by sub-agents at the same time, each in its own git worktree
+and branch. Steps 4 to 7 stay in order on `main`: host services, the
+measurements, the scene model and the mesh core are what every lane
+builds on. One early split is safe: in step 5 the evaluator
+measurements and the GPU hierarchy trial do not depend on each other.
+
+### The lanes
+
+| Lane (prefix) | Steps | Needs first | Notes |
+| ------------- | ----- | ----------- | ----- |
+| `models` | 8 to 14 | 7 | 9, 10 and 12 can run side by side inside it; 11 and 13 need 10 and 12 |
+| `trace` | 16 to 24 | 6, and step 5's answer on the GPU | 19 to 21 can run side by side after 17 |
+| `motion` | 27, 31 | 6 | both are libraries that work without a renderer |
+| `draw` | 33, then 34 | 6 | text, shapes and layers, on the CPU until 18 lands |
+| `sim` | 38 to 42 | 26 | starts when the film model has landed; 39, 40 and 41 can run side by side after 38 |
+
+On `main`, in order, between merges: the film steps 26, 28, 29, 30
+(they join `trace` and `motion`), 35 and 36, the releases 15, 25, 32,
+37 and 43 (each is a merge point: its lanes are merged first), and
+phase 6.
+
+### Rules for a lane
+
+1. A branch `feat/<lane>` in its own worktree, from the `main` commit
+   that holds what it needs. Its first commit sets up the saga there:
+   `agentrail rename prefix <lane>`, then `agentrail reserve N --for
+   <owner>` on every pending step that is not the lane's, so the cursor
+   visits only its own.
+2. `just xetal` once in the worktree (`work/` and `bin/` are not
+   tracked, so each worktree builds its own), then the usual protocol:
+   `next`, `begin`, work, commit, `complete`.
+3. A lane writes only its own libraries, tests, examples and goldens,
+   and its rows of `docs/parity.md`. A change to the scene model, the
+   host, the scripts or another lane's library is not made in a lane:
+   it is reported, and made on `main`.
+4. Decisions that `docs/plan.md` lists as open, and every ask of a
+   sibling repository, come back to the user through the coordinator.
+5. Every lane's pictures are looked at twice: by the lane, and by the
+   coordinator before the merge (rule 8).
+6. Merging is the coordinator's work, one lane at a time: the gate on
+   the lane, `agentrail complete --done` and `agentrail archive` there,
+   merge into `main`, `agentrail close N --commit REF` for each of its
+   steps on `main`, the gate again. `CHANGES.md`, `docs/parity.md` and
+   `docs/design.md` will conflict line against line; both sides are
+   kept.
+7. At most four lanes at once, and fewer when a machine cannot build
+   and test that many side by side without the timings in
+   `docs/speed.md` becoming noise. Measurements are taken on a quiet
+   machine, not while lanes run.
+
+The saga commands in rules 1 and 6 follow `CLAUDE.md` and agentrail's
+help; they have not been rehearsed here. The first split is made with
+one lane, checked with `agentrail audit`, before the others start.
+
+### Moving to another machine
+
+The user may move this work to a machine with more resources. Nothing
+needed to resume may live outside the pushed repository:
+
+- A fresh clone, `just tools`, `just xetal` and `just gate` are the
+  whole setup; the siblings are cloned from GitHub at their pins, and
+  local sibling checkouts are optional (`XETAL_SOURCE`,
+  `SIBLINGS_SOURCE`).
+- No absolute path, host name or user name is tracked. `work/`, `bin/`
+  and `out/` are rebuilt.
+- Push before leaving a machine: `main`, every lane branch, and the
+  saga record with them. Session logs stay on the machine that made
+  them (`~/.agentrail/sessions/`); carrying them is the user's choice.
+- Every measurement names its machine, and `docs/speed.md` is measured
+  again on the new one. A stored picture is compared within its
+  tolerance; the promise of equal bytes holds for one backend on one
+  machine, so byte-exact picture goldens are made again there, and the
+  commit says so.
+- The comparison engines (Bloodshot at `BLOODSHOT_COMMIT`, Bob, Sculta)
+  are cloned by hand into `work/` when a step compares with them.
+- More cores and a larger GPU change the budgets of step 5, not the
+  design: the CPU backend stays the tested reference.
+
 ## Testing
 
 - Geometry: properties on whole arrays (closed, outward, volume against
