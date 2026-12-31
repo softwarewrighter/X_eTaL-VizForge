@@ -1,0 +1,5 @@
+2D drawing, the base for replacing Remotion.
+Text from real fonts: outlines, metrics and shaping through a Rust extension (a permissively licensed crate), laid out in X_eTaL: lines, alignment, wrapping, tabular numbers, mixed styles, code with syntax colors, simple mathematics if X_eTaL's LaTeX output can be used. Bundle one open font with its license; missing glyphs are reported.
+Shapes: paths, rounded rectangles, circles, arrows with heads, dashes, strokes with joins and caps, gradients, boolean operations on 2D paths, partial drawing of a path for reveals.
+Two outputs from one description: antialiased pixels in linear light, and SVG. Letters also become solids for 3D (step 10's extrusion with bevels).
+Tests: coverage against exact areas, text boxes against the font's metrics, SVG and pixels agree, right-to-left and combining marks do not break, nothing depends on fonts installed on the machine unless asked.

@@ -1,0 +1,4 @@
+`vizforge film`: many frames, reliably.
+A manifest of frames with the hash of everything that decides a frame (program, libraries, parameters, assets, settings, versions). Worker processes take frames; each writes to a temporary file, checks it and renames it. Resume renders only what is missing, damaged or changed. Retries with a limit, a clear list of failures, progress with a time estimate, a clean stop on interrupt.
+Workers respect GPU memory and cores: by default one GPU session with several frames in flight as step 18 measured, several processes on the CPU.
+Tests: kill the run at random points and resume, and the result equals an uninterrupted run byte for byte; change one parameter and only affected frames render; a corrupt frame is found; disk full is reported. Run 1000 small frames and watch memory, open files and children.

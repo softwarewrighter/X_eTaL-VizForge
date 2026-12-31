@@ -1,0 +1,4 @@
+Let an agent see and judge. `vizforge sheet`: views (front, side, top, three-quarter), times, or parameter values on one labeled picture. `--crop`, `--pick x,y` (which part, material, position, distance), `--layout --json` (each part's box on screen, how much is visible, cut off or hidden).
+`vizforge compare a b`: error, SSIM and a perceptual color difference, with a difference picture and a pass limit; against a reference photograph too, side by side.
+`vizforge lint` for pictures: too dark or blown out, camera inside an object, subject out of frame or out of focus, light without effect, surfaces that coincide, noise above target.
+All as text and JSON with a next step to try. Tests: a scene made wrong for each finding, a right one that stays silent. Check the metrics against published values.

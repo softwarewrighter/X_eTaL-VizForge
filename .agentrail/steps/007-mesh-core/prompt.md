@@ -1,0 +1,4 @@
+xtl/ library Mesh: a mesh as vertices (N by 3) and triangles (M by 3, one-based), whole-array throughout.
+Primitives with resolution arguments: box, cylinder, cone, sphere, icosphere, torus, tube, plane, polygon prism, all closed and outward facing where they are solids. Transforms on batches (move, turn, scale, matrix, align, rest on a plane), joining and splitting, instances, face and vertex normals, smooth and flat by a crease angle, area, volume, bounds. Named parts.
+Tests as properties over many sizes: volume and area approach the formula as resolution grows, every solid is closed, transforms compose and undo, a mirrored mesh still faces outward.
+Doc examples for every export. Then rebuild one model from try-3D-modelling-engines (table) as an example.

@@ -1,0 +1,5 @@
+Make VizForge learnable, and find out whether it is.
+`vizforge catalog "round an edge"`: search over functions (signature, meaning, example), recipes, commands and gallery programs, generated from the library docs and tested examples so that it cannot go stale; text and JSON. `vizforge explain CODE` for every error and lint.
+An agent skill in skills/vizforge/: short first page, then references for modeling, looks, motion, simulation, review; the loop write, check, look, compare, fix; the X_eTaL needed, with the usual mistakes from docs/xetal-notes.md. `vizforge init` starts a project with it.
+The trial: fresh agent sessions with no history here, given only the repository and the skill, make a specified model, a still and a ten second film. Record tokens, failed runs, corrections, time and the result; three runs each. Fix what stopped them in the order CLAUDE.md gives (diagnostics first) and run again.
+Publish the results as they are in docs/learnability.md. Ask the user before spending on more than these runs.

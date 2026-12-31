@@ -1,0 +1,8 @@
+number = 11
+slug = "mesh-modifiers"
+status = "pending"
+description = "Operations on a finished mesh, each keeping a solid a solid or refusing with ..."
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

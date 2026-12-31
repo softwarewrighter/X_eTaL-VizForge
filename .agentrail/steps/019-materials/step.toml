@@ -1,0 +1,10 @@
+number = 19
+slug = "materials"
+status = "pending"
+description = """
+A principled surface for both backends, and recipes on top of it.
+Base color,..."""
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

@@ -1,0 +1,5 @@
+Compositing. A frame may be a stack of layers: 2D drawings, images, video frames, traced 3D scenes, each with position, scale, turn, anchor, opacity, in order or in depth with a 3D camera.
+Blend modes, masks and mattes, clipping, groups, shadows and glows, blur, sharpen, displacement, color changes, keying a color out. All in linear light with premultiplied alpha, 16 bit or float inside.
+Layout helpers: rows, columns, grids, safe areas, alignment to another layer's box, so that wide and vertical versions come from one program.
+3D and 2D together: a label pinned to a part, hidden behind objects by depth; a 2D film shown on a screen inside a 3D scene.
+Speed: a 1080p frame of typical motion graphics within the budget from step 5, on the GPU if needed. Tests: blend formulas, edges without fringes, order independence where it should hold, CPU and GPU agree.

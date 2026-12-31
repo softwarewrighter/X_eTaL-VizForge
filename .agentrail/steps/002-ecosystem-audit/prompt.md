@@ -1,0 +1,6 @@
+Write docs/ecosystem.md: what the sibling repositories already give VizForge, tried rather than read about.
+For X_eTaL-libraries (Vector3, Extrusion, Scene, RayTrace, Glass, Random, Matrix, Trig, Args, Format, Check), X_eTaL-extensions (xetal-x and its crates; image, clock, digest, linalg; how blender runs a program), X_eTaL-gpu (the translation, sessions, regions, docs/ray-*.md), X_eTaL-shaders, X_eTaL-graphics and try-3D-modelling-engines/xtl (Kinematics, Rig, Castle): what to use as it is, what to extend, what not to use, with the commit, and a small program run for each thing we intend to use. X_eTaL-video is not needed.
+Note which X_eTaL commit each pins: the pins differ, and VizForge needs one set that works together. Propose that set for step 3.
+Read X_eTaL's docs/learn-xetal.md, docs/idioms.md, docs/tuples.md and docs/speed.md, and the X_eTaL notes in try-3D-modelling-engines/CLAUDE.md; collect what a contributor here must know in docs/xetal-notes.md, briefly.
+Start docs/asks/ with one file per repository for what is missing (environment variables, running a process, native calls, GPU translation limits); check X_eTaL's docs/asks.md first so nothing is asked twice. Do not change any sibling.
+Done when docs/plan.md, "What exists already", is corrected from what was found.

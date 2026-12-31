@@ -1,0 +1,5 @@
+What X_eTaL-VizStudio and other programs may rely on; no UI is written here.
+Name the stable parts: library exports, the scene and film contract, file formats, CLI commands, exit statuses, JSON schemas; version them, test that they do not change by accident, and write how something is deprecated.
+A session for interactive use: `vizforge serve` over standard input and output (a local socket if needed): load a film, change a parameter, ask for a frame at a size and quality that improves over time, cancel, pick a point, list parameters, layout and diagnostics with source positions, follow file changes. Measure the time from a changed parameter to a first picture.
+Check that nothing in the libraries needs the CLI, and which libraries run in a browser through X_eTaL's WebAssembly build; report, do not port.
+Prove it with a small test client, not a UI. docs/interface.md, and docs/for-vizstudio.md: what the UI can count on and what it must bring itself.

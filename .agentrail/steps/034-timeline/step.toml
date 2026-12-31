@@ -1,0 +1,8 @@
+number = 34
+slug = "timeline"
+status = "pending"
+description = "Editing. A timeline is a value: tracks of clips with start, trim and speed; n..."
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

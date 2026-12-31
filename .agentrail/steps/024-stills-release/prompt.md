@@ -1,0 +1,4 @@
+The second release: stills good enough to replace Bob's renders and Blender stills.
+Make a Celadon equivalent, our own scene in our own X_eTaL: a turned ceramic cup with crackled glaze, soft light, shallow focus. Render Bloodshot's at the pinned commit on the same Mac if it runs there, and compare: source size, time, noise, and the look, side by side, said honestly.
+A gallery in examples/stills/ of at least five: the cup, glass and crystal, the terminal, the castle at sunset, a neon street. Every one looked at, weak ones redone; settings and times recorded.
+A rendering guide with tested examples; docs/parity.md, docs/findings.md and README updated. Long-run check: 200 renders in one process with steady memory on CPU and GPU. Show the user the gallery before completing.

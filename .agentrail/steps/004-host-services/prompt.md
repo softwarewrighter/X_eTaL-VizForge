@@ -1,0 +1,6 @@
+Decide O1 and give X_eTaL programs what the language lacks: running a process, environment variables, temporary directories, atomic file replacement.
+Try the recommended route first: `vizforge` as a host built on X_eTaL-extensions' crates (as xetal-x is), with a VizForge extension beside its image, clock and digest extensions. Record the decision and what was rejected in docs/design.md.
+Processes: an executable and an array of argument texts (never a shell string), working directory, environment changes, standard input, a timeout; back come the exit status or signal, standard output and error, and the elapsed time. Both streams are drained at once, output is bounded, children are reaped, and a timeout or an interrupt stops them. Several processes can run at once and be waited on.
+Typed X_eTaL facades with doc examples (names underlined on the first letter), errors as located X_eTaL errors.
+Tests: empty and Unicode arguments, a missing program, large output on both streams, a timeout, 1000 launches with no growth in memory, open files or children.
+Done when `vizforge doctor` reports the platform, FFmpeg, fonts and GPU devices on macOS and Linux.

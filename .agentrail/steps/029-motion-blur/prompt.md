@@ -1,0 +1,4 @@
+A shutter. For traced scenes each path gets its own time in the shutter interval; objects, cameras, bending meshes and lights all blur. Moving bounds in the hierarchy keep this fast. Shutter angle and phase are camera settings; the default suits 24 to 60 frames a second.
+2D layers and simulations blur by several samples of the film function, weighted, in linear light.
+The film stays a pure function: the shutter samples other times of the same function, nothing is remembered.
+Tests: a moving light leaves a streak of the computed length and brightness, a spinning wheel is symmetric, no blur when nothing moves (equal to a still), CPU and GPU agree. Record the cost. Example: the flywheel or fan, looked at frame by frame.

@@ -1,0 +1,4 @@
+Library Sdf: solids as distance functions over batches of points.
+Primitives, union, cut and intersection both sharp and with a smooth radius, repetition, bend and twist, displacement by noise, extrusion and revolution of 2D fields, and a field made from a closed mesh. A small seeded noise library (value, gradient, cellular, fractal sums) goes with it.
+Meshing: a method that keeps sharp edges where asked and always gives a closed mesh; sparse blocks so that empty space costs nothing. State the resolution reached and its cost; if the evaluator is too slow for useful sizes, use the route step 5 chose.
+Tests: the mesh of a sphere converges to the formula, distance is never overstated, every result passes Check3D, the same seed gives the same bytes. Examples: a sculpted character head or a goblin body, and a part joined with smooth fillets.

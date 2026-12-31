@@ -1,0 +1,8 @@
+number = 8
+slug = "mesh-check"
+status = "pending"
+description = "The feedback that makes agents able to model: `vizforge check` and `vizforge ..."
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

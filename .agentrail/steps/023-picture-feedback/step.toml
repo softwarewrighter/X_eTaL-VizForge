@@ -1,0 +1,8 @@
+number = 23
+slug = "picture-feedback"
+status = "pending"
+description = "Let an agent see and judge. `vizforge sheet`: views (front, side, top, three-..."
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

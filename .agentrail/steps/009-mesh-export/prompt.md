@@ -1,0 +1,4 @@
+`vizforge export`: GLB, OBJ with MTL, and STL (binary and text), written in X_eTaL with []B_PUT.
+GLB: named nodes for parts, instances sharing a mesh, normals, UVs, vertex colors, metallic-roughness materials with emission and alpha, camera and lights (KHR_lights_punctual), correct alignment, bounds in accessors. A small JSON writer in X_eTaL as its own library, reused by every --json output.
+Same input, same bytes. Units and the y-up axis are explicit; STL takes a unit option for printing.
+Tests: the Khronos glTF validator passes with no errors or warnings (as try-3D-modelling-engines runs it), files are read back by an independent tool with the same counts, bounds and volume, and a 100,000 triangle export meets a time budget written in docs/speed.md.

@@ -1,0 +1,5 @@
+Library Sim: state that depends on its past, kept out of the film function.
+A simulation is a start state and a step; `bake` runs it in order at a fixed step to a cache keyed by content, with checkpoints; the film reads it at any time, interpolated. A film that needs an unbaked simulation bakes it first; the frame runner knows this.
+Particles as arrays of position, velocity, mass, age: emitters from points, surfaces and volumes with a seed, gravity, drag, wind, noise and vortex fields, springs, collisions with meshes and distance fields, near neighbors by a grid. Drawn as spheres, instances, streaks or points of light.
+Usable alone: `vizforge simulate FILE --json` gives numbers without pictures.
+Tests: a projectile against the formula, momentum and energy within stated bounds, the order of the integrator measured, two bakes byte equal, resume from a checkpoint equal to a full run. Example: 100,000 sparks; time recorded.

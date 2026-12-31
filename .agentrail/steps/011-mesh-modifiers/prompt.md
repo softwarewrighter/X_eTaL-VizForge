@@ -1,0 +1,4 @@
+Operations on a finished mesh, each keeping a solid a solid or refusing with a reason.
+Bevel and round edges chosen by meaning (rim, vertical, all convex, by angle), inset and extrude faces, shell and offset, mirror, linear and radial arrays, scatter over a surface with a seed; bend, twist, taper, follow a curve, lattice; subdivision surfaces with creases, smoothing, decimation to a count, even remeshing.
+Write each as whole-array work over edges and corners. Note in docs/findings.md which were natural in X_eTaL and which were not.
+Tests: closed before and after, volume bounds, known vertex counts for subdivision, a limit surface for the cube, decimation keeps bounds within a stated error. Example: a beveled table and a monitor case.

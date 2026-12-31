@@ -1,0 +1,5 @@
+What no general tool does: animate the arrays of an X_eTaL program. This library is for the user's teaching videos.
+Show an array as cells with values, shape and axis labels, up to rank 3; animate reshape, transpose, take and drop, select, reductions and scans along an axis, outer and inner products, sorting, grouping, joining, broadcasting, ranks, and a small neural network's layers. Each animation is computed from the actual input and result, so it cannot show a wrong answer.
+Source beside it: a line of X_eTaL drawn with its decoration (X_eTaL's own render output), the running part highlighted; use xetal_play's trace of operations if step 2 found it reachable, to drive the highlights.
+Good defaults: readable at phone size, colors that survive color blindness, calm timing.
+Tests: final cells equal the evaluator's result for random arrays; labels do not overlap (layout lint). Example: matrix transpose and an inner product, 20 seconds each, looked at.

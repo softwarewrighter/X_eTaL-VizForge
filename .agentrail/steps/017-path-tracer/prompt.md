@@ -1,0 +1,5 @@
+Library Trace, part two: light. The CPU reference backend and `vizforge render`.
+Wavefront form: arrays of paths advanced one bounce at a time, finished paths removed. Area, point, spot, sun and constant environment lights, direct light combined with material sampling by multiple importance, Russian roulette, a bounce limit. A diffuse and a mirror material are enough here.
+Sampling is counter-based: pixel, sample and dimension give the number (Random's Philox, or a scrambled Sobol sequence), so tiles, resumption and process count never change the picture.
+Tests with known answers: a furnace (a white object in a white world disappears), light on a plane by the inverse square, a shadow's penumbra, both sampling strategies converging to one mean. Error falls as the square root of samples.
+Same seed, same bytes, whatever the tile size or number of processes. Example: the Cornell box, looked at.

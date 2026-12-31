@@ -1,0 +1,5 @@
+A principled surface for both backends, and recipes on top of it.
+Base color, metallic, roughness, specular, clear coat, sheen, anisotropy, transmission with refraction and absorption by thickness (build on the Glass library), nested media, dispersion, thin film, subsurface scattering, emission, alpha. Follow the published OpenPBR or Disney descriptions and cite them.
+Recipes by name in X_eTaL: steels, brass, copper, gold, glasses, water, plastics, rubber, glazed and raw ceramic, woods, stone, concrete, fabric, leather, skin, wax, neon; and wear, dirt and wetness as functions applied to any of them.
+Tests: no material returns more light than it receives, sampling matches its density, light paths are symmetric where they should be, Snell and Fresnel values against the formulas, CPU and GPU agree.
+A material sheet (`vizforge sheet --materials`): every recipe on the same object, looked at one by one beside Bob's presets.

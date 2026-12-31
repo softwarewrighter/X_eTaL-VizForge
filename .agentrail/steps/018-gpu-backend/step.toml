@@ -1,0 +1,10 @@
+number = 18
+slug = "gpu-backend"
+status = "pending"
+description = """
+The same tracer on the GPU, `--backend gpu`; settles O3.
+Translate step 16 an..."""
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

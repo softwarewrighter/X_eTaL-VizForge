@@ -1,0 +1,5 @@
+Make the repository build, test and run an empty vizforge.
+Pins and scripts as in ../X_eTaL/docs/vendoring.md: XETAL_COMMIT, LIBRARIES_COMMIT, EXTENSIONS_COMMIT, GPU_COMMIT at the set step 2 proposed; scripts/xetal.sh and its like clone into work/ and link bin/xetal. rust-toolchain.toml with X_eTaL's version. Layout from docs/plan.md, "Architecture": xtl/, cli/, host/, examples/, tests/, reg/.
+A justfile whose recipes call scripts/*.sh: build, warnings, test, reg, gate, run. The gate runs the list in CLAUDE.md and says plainly when a tool is missing. host/ holds a minimal binary `vizforge` with --help and --version (copyright, MIT, repository, build host, commit, time, as `xetal --version` prints), pinned by goldens. One tiny library in xtl/ with doc examples and one X_eTaL test show the test path works.
+README.md: what VizForge is, how to build it, what works today; no plans.
+Done when a fresh clone in a new directory builds and passes `just gate`, and a deliberately broken test fails it.

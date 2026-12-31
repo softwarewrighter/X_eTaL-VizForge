@@ -1,0 +1,4 @@
+Finishing. Color: lift, gamma, gain, curves, hue and saturation by range, matching two shots, LUTs read and written (.cube), named looks; film effects: halation, bloom, lens distortion and fringes, gate weave, grain that suits the exposure. Scopes as pictures and JSON (histogram, waveform, vectorscope).
+Working with footage: feature points followed over frames, planar tracking to pin a picture onto a surface, stabilizing, removing lens distortion, matching grain, a clean plate from several frames. Camera solving in 3D only if docs/parity.md lists it.
+Tests: a neutral grade changes nothing, LUT round trips, tracking error against synthetic motion with known answers under noise and blur, pinned pictures do not swim.
+Example: a rendered object placed in real footage the user supplies, or in a rendered stand-in with grain, and say which.

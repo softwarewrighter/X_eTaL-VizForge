@@ -1,0 +1,4 @@
+Things that flow. One particle and grid method for sand, snow, mud and jelly (MLS-MPM), and a liquid (APIC or FLIP) with solid boundaries and moving bodies; the surface meshed smoothly from particles (step 12), with foam and spray as particles. An ocean from a wave spectrum, a ripple solver for ponds, drops and wet rims where docs/parity.md lists them.
+Large sizes need the GPU: scatter from particles to grid is the hard part for the translation; try it early, file asks, and state the size each backend reaches.
+Tests: a column of water settles level and keeps its volume, a dam break front against published measurements, sand rests at its angle, momentum kept, ocean statistics against the spectrum, the same bake twice.
+Examples: water poured into the glass; a sand castle hit by a wave; look for flicker and lumpy surfaces.

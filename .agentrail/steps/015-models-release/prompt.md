@@ -1,0 +1,4 @@
+The first usable release: replace Sculta and Bob for the user's own models.
+Gallery in examples/models/: flange, mug, meshing gears, a table, a sculpted figure, a rigged-ready robot arm, a castle (the ideas in try-3D-modelling-engines' xtl/Castle.xtl), and an IBM 3279 style terminal with several materials and named parts. Each is short, idiomatic, has parameters, passes `vizforge check`, and its picture has been looked at (draw previews with X_eTaL-graphics or a simple shaded view until phase 2).
+Compare the shared models with Bob and Sculta by running those programs: source size, build time, triangles, volume, checks. Publish the numbers as they are in docs/compare-models.md.
+A modeling guide whose every example is tested. Update docs/parity.md with proofs, docs/findings.md with what X_eTaL made easy and hard, README. Decide O5: list what should move to X_eTaL-libraries and file it as an ask. Ask the user to try it before tagging anything.

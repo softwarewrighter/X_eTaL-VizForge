@@ -1,0 +1,5 @@
+Clean pictures at an affordable cost.
+Adaptive sampling by estimated error with a target, a firefly limit that is reported, and a denoiser that uses albedo, normals and depth: an edge-aware filter written in X_eTaL first; Open Image Denoise only as an optional extension if the comparison shows it is needed, after checking its license.
+For film, denoising must not flicker: use neighboring frames only through recorded motion so that a frame still depends on nothing but its time (it may render what it needs from its neighbors).
+Presets draft, preview and final, with their time and error on the example scenes in docs/speed.md.
+Tests: the denoised picture is closer to a long reference than the noisy one on every example, fine texture survives (measured), flicker between frames is below a stated limit.

@@ -1,0 +1,10 @@
+number = 16
+slug = "rays-and-bvh"
+status = "pending"
+description = """
+Library Trace, part one: finding what rays hit.
+A bounding volume hierarchy b..."""
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

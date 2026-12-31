@@ -1,0 +1,4 @@
+From light to a file. Camera: field of view or focal length and sensor, thin lens with f-stop and focus on a point or part, aperture shape, orthographic, framing helpers (fit a part, orbit, rule of thirds).
+Image pipeline in linear light: exposure (stops or automatic, reported), white balance, tone mapping (AgX, ACES-like and none), bloom, vignette, grain by seed; then sRGB with dither.
+Files: PNG 8 and 16 bit with alpha and embedded settings (parameters, seed, versions), EXR with extra layers (depth, normals, ids, albedo), JPEG or WebP through the image extension. Write PNG in X_eTaL if step 5's numbers allow, else use the extension.
+Tests: known colors through the whole pipeline, blur size against the lens formula, files opened by an independent reader, transparent pictures composite without fringes.

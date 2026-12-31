@@ -1,0 +1,5 @@
+Editing. A timeline is a value: tracks of clips with start, trim and speed; nested timelines; so an edited film is still a function of time and any frame can be asked for alone.
+Sequences with overlap, transitions (cut, dissolve, wipe, slide, push, zoom, and custom ones as functions of two frames and progress), speed ramps with frame blending, holds, markers, scenes placed by the length of their narration or by cue names.
+Existing video as a clip: frames read through FFmpeg, exact and cached. Captions from SRT or VTT, with styles and word timing, burned in or as a file.
+`vizforge beats FILE`: the timeline as a readable table and a strip of pictures. Lint: gaps, a flash of one frame, text on screen too short to read, captions that overlap.
+Tests: frame-exact cuts, a nested timeline equals its flattened form, ramps keep their total length, sound cues stay in step.

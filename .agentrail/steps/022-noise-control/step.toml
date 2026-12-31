@@ -1,0 +1,10 @@
+number = 22
+slug = "noise-control"
+status = "pending"
+description = """
+Clean pictures at an affordable cost.
+Adaptive sampling by estimated error wi..."""
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

@@ -1,0 +1,4 @@
+Air that can be seen. Tracing: uniform and layered fog, density and emission from functions or grids, scattering with a direction preference, unbiased free paths, light shafts, shadows inside; on both backends.
+Simulating: smoke and fire on a grid (advection that keeps detail, buoyancy, cooling, vorticity, pressure solved to a stated error), obstacles and moving sources, sparse blocks. Procedural clouds without simulation. Electrical arcs and glows if docs/parity.md lists them.
+Tests: light through uniform fog against the exponential formula, a furnace test with scattering, zero density equals no volume, pressure leaves no divergence above the limit, CPU and GPU agree, no banding or flicker.
+Examples: a street lamp in mist, a candle, a smoke plume around a sphere; times recorded.

@@ -1,0 +1,4 @@
+Time. A film file exports its scene as a function of time, with duration, frame rate and size; `vizforge render FILE --at 1.5s` or `--at f45` or a list renders any frames alone.
+Split the work as docs/plan.md says: prepare(params) once, scene_at(assets, t) for each frame, render last. Assets are cached by the content of their inputs; a changed parameter rebuilds only what depends on it; the cache can be inspected and cleared, and deleting it never changes a picture.
+Purity is checked, not hoped for: `vizforge verify` renders chosen frames twice, in another order and in a new process, and compares bytes; lint flags use of the clock, unseeded random numbers and mutable globals in a film.
+`--set name=value`, `--params --json`. Example: the weather vane or logo scene from the RayTrace libraries turning, any frame on demand.

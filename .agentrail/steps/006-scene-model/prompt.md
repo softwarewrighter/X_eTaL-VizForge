@@ -1,0 +1,7 @@
+Design the value everything shares, in docs/design.md with a decisions register, and build it test-first in xtl/.
+Contents: geometry (vertices, triangles, optional normals, UVs, colors), parts with names, instances with transforms, materials by index, lights, camera, environment; as tuples and parallel arrays, extending X_eTaL-libraries' Scene rather than competing with it, and extendable later by curves, volumes, layers and rigs without breaking programs.
+Conventions as in docs/plan.md (right-handed, y up, meters, linear color). Validation gives located errors that name the part.
+How a user's file says what it is: which exported names make a model, a scene or a film (proposed: `l:s_cene := { t -> ... }`), and how it declares parameters with name, default, range and help so that --set and --json can use them. Write three sample programs and judge how they read before settling.
+Text form: a scene writes and reads as .xtln, exactly, for tests, caches and VizStudio.
+The CLI contract: commands, settings order, exit statuses, JSON output with a schema version. Build the command skeleton with argument parsing in X_eTaL (the Args library), each unbuilt command saying so.
+Show the user the three samples and the CLI contract before completing.

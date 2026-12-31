@@ -1,0 +1,8 @@
+number = 4
+slug = "host-services"
+status = "pending"
+description = "Decide O1 and give X_eTaL programs what the language lacks: running a process..."
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

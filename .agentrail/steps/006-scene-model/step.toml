@@ -1,0 +1,8 @@
+number = 6
+slug = "scene-model"
+status = "pending"
+description = "Design the value everything shares, in docs/design.md with a decisions regist..."
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

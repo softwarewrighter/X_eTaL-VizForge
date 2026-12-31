@@ -1,0 +1,5 @@
+Library Rig, usable without a renderer; begin from try-3D-modelling-engines' Kinematics.xtl and Rig.xtl.
+Skeletons as arrays (parents, rest pose, limits), forward kinematics for all bones and many frames at once, two-bone and general inverse kinematics with limits and a hint for the knee, look-at, foot planting, blending and layering of poses, retargeting a clip by proportions, secondary motion baked over time.
+Skinning with automatic weights and with given ones; shape keys for faces. Walk, run, idle and turn cycles for two and four legs, along a path without sliding feet.
+GLB export and import of skins, clips and shape keys (import kept them as data in step 14).
+Tests: the reached point against the target, limits never broken, planted feet do not move, weights add to one, volume loss at a bent elbow stays under a limit, exported clips play in an independent viewer. Example: a robot arm solving a pick and place and printing its joint angles with no picture at all; a goblin on patrol.

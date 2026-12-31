@@ -1,0 +1,3 @@
+The fifth release: one film for each solver, 5 to 10 seconds, 1080p: particles, rigid bodies with fracture, cloth and hair, a liquid, grains, smoke or fire. Prefer scenes where several meet (a ball through a curtain into water).
+Watch each at full speed; fix jitter, passing through, flicker, popping. Record bake time, render time, sizes and memory on Mac and NVIDIA in docs/speed.md.
+A simulation guide with tested examples, saying what each solver cannot do. Compare with Bloodshot's own examples of the same kind from the pinned commit where they run. Update docs/parity.md with proofs, docs/findings.md with how array code suited each solver, README. Show the user the films before completing.

@@ -1,0 +1,5 @@
+The end of the saga: parity shown, not claimed.
+Run every proof in docs/parity.md from a fresh clone on macOS arm64 and Linux x86_64; fix or reopen what fails. Remake the two flagship equivalents and compare them with Bloodshot's at the pinned commit side by side: look, source size, render time, on the same machine.
+docs/report.md: what was built, how much is X_eTaL and how much Rust (counted by a script), speed against Bloodshot, Bob and Sculta including where VizForge loses, what X_eTaL made easy and hard, which language and library asks came of it and what they changed, how agents fared (step 46).
+README, guides, gallery and license notices (docs/third-party.md) checked; long-run resource tests pass; the version set. Tagging, publishing pages and announcing are the user's: prepare them and ask.
+Then `agentrail complete --done`, and propose the first saga of X_eTaL-VizStudio in docs/for-vizstudio.md.

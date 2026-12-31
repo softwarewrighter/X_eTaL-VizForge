@@ -1,0 +1,5 @@
+Union, cut and intersection of closed meshes, keeping sharp edges, names and materials. Decides O4.
+First collect the test set, before any code: overlapping boxes, faces that coincide, edges that touch, a cutter through a thin wall, many holes at once, nested shells, near-parallel planes, two dense spheres, and the models of try-3D-modelling-engines that Sculta found hard (mirrored unions).
+Then the X_eTaL implementation: intersect triangles in batches (reuse a bounding hierarchy), split, classify inside and outside, join. Decide exactly where rounding matters and how it is handled, and write that in docs/design.md.
+If it cannot pass the test set at reasonable speed, compare permissively licensed Rust kernels (never GPL), bring the measurements to the user, and keep the X_eTaL version as the reference for the cases it handles.
+Every result passes Check3D and the volumes satisfy |A|+|B| = |A or B| + |A and B|. A failure is an error, never a leaky mesh. Example: the flange and pick-and-place parts.

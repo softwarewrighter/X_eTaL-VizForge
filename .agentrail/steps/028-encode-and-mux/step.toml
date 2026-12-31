@@ -1,0 +1,8 @@
+number = 28
+slug = "encode-and-mux"
+status = "pending"
+description = "`vizforge encode`, and film straight to a video file. FFmpeg is run as a proc..."
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

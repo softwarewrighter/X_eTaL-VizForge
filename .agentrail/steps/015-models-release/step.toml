@@ -1,0 +1,10 @@
+number = 15
+slug = "models-release"
+status = "pending"
+description = """
+The first usable release: replace Sculta and Bob for the user's own models.
+G..."""
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

@@ -1,0 +1,8 @@
+number = 7
+slug = "mesh-core"
+status = "pending"
+description = "xtl/ library Mesh: a mesh as vertices (N by 3) and triangles (M by 3, one-bas..."
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

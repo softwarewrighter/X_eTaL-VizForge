@@ -1,0 +1,4 @@
+The feedback that makes agents able to model: `vizforge check` and `vizforge inspect`.
+Library Check3D, as array computations over sorted edges: closed or not, boundary and non-manifold edges, degenerate and duplicate triangles, facing, connected pieces, genus, self-intersection, volume, area, bounds, thin walls. Between parts: overlaps, gaps, parts that almost touch, parts resting on nothing.
+Reports: a short text for people, `--json` with a schema for agents. Every finding says which part, where in space, what is wrong and what usually fixes it. `check` exits nonzero on errors; warnings are separate; a program may state promises of its own (dimensions, clearances) that check runs.
+Tests: a deliberately broken mesh for each finding, and the clean one beside it that must stay silent. Compare counts with `bob inspect --json` on shared files where both report the same thing.

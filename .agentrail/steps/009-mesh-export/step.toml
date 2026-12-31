@@ -1,0 +1,8 @@
+number = 9
+slug = "mesh-export"
+status = "pending"
+description = "`vizforge export`: GLB, OBJ with MTL, and STL (binary and text), written in X..."
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

@@ -1,0 +1,8 @@
+number = 2
+slug = "ecosystem-audit"
+status = "pending"
+description = "Write docs/ecosystem.md: what the sibling repositories already give VizForge,..."
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

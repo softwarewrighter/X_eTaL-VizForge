@@ -1,0 +1,10 @@
+number = 36
+slug = "motion-release"
+status = "pending"
+description = """
+The fourth release: motion graphics without Remotion.
+1. A Copper Relay equiv..."""
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

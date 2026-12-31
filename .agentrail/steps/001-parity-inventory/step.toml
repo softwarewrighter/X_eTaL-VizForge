@@ -1,0 +1,8 @@
+number = 1
+slug = "parity-inventory"
+status = "pending"
+description = 'Write docs/parity.md, the list that defines parity (docs/plan.md, "What parit...'
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

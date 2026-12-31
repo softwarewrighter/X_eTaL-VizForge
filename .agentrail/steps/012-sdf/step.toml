@@ -1,0 +1,10 @@
+number = 12
+slug = "sdf"
+status = "pending"
+description = """
+Library Sdf: solids as distance functions over batches of points.
+Primitives,..."""
+role = "production"
+context_files = []
+created_at = "2026-12-31T14:42:32"
+commits = []

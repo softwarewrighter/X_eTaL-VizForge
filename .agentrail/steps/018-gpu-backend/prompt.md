@@ -1,0 +1,5 @@
+The same tracer on the GPU, `--backend gpu`; settles O3.
+Translate step 16 and 17's X_eTaL source through X_eTaL-gpu, called from the host; geometry and path state stay on the device, one readback per frame, several frames per session without recompiling. If an ask to X_eTaL-gpu is still open, use the alternative step 5 recorded and say so in docs/design.md. Hand-written kernels only with the user's agreement.
+`vizforge verify --cpu-vs-gpu`: hits, linear pixels and means compared with a tolerance that is derived (32 against 64 bit floats) and written down, not tuned until it passes.
+A missing device, too little memory or a failed build is a clear error or, when asked for with `--backend auto`, a reported fallback; never a silent one.
+Measure on the machines the user has (Apple silicon and NVIDIA): first frame, later frames, samples per second, memory; compare with the budget for a 1080p frame in docs/speed.md. If the budget is missed by far, stop and tell the user what that means for phase 3.
