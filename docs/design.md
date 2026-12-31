@@ -174,3 +174,14 @@ that path, in our clone under `work/`, to our clone of X_eTaL, and the
 host names X_eTaL's crates through the same path, so cargo sees one
 copy of each crate. Both pins must name the same X_eTaL commit, which
 `XETAL_COMMIT` here and in X_eTaL-extensions do.
+
+### D5 (step 4): what was run on Linux
+
+The host was built from a fresh clone in a Debian 13 container
+(aarch64, Rust 1.100.1) on the Apple M1 Max: no compiler or clippy
+warnings, every test of `just test` passed, and `vizforge doctor`
+reported `linux aarch64`, FFmpeg missing (status 1) and, once FFmpeg
+was installed, its version (status 0). The container has no GPU, so
+the Linux GPU rows (`nvidia-smi`, `lspci`) are tested only on stored
+output (`tests/checks.xtl`); they are to be looked at on the first
+Linux machine with a GPU.
