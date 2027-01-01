@@ -13,7 +13,7 @@ static MADE: Mutex<BTreeSet<PathBuf>> = Mutex::new(BTreeSet::new());
 static COUNT: AtomicU64 = AtomicU64::new(0);
 
 fn failure(code: &str, path: &str, e: &std::io::Error) -> OwnedError {
-    OwnedError::failure(format!("{code}: {path}: {e}"))
+    crate::errors::failure(format!("{code}: {path}: {e}"))
 }
 
 /// A name no other call or process has: the process, a count, the clock.
@@ -29,7 +29,7 @@ pub fn temp(a: &[Value]) -> Result<Value, OwnedError> {
     let prefix = text(&a[0])?;
     let plain = |c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_';
     if prefix.is_empty() || !prefix.chars().all(plain) {
-        return Err(OwnedError::invalid_argument(format!(
+        return Err(crate::errors::bad(format!(
             "bad-prefix: {prefix:?}: a prefix is letters, digits, - and _"
         )));
     }
@@ -48,7 +48,7 @@ pub fn temp(a: &[Value]) -> Result<Value, OwnedError> {
             Err(e) => return Err(failure("temp", &root.display().to_string(), &e)),
         }
     }
-    Err(OwnedError::failure(
+    Err(crate::errors::failure(
         "temp: no free name for a temporary directory",
     ))
 }
@@ -61,7 +61,7 @@ pub fn clear(a: &[Value]) -> Result<Value, OwnedError> {
         .unwrap_or_else(PoisonError::into_inner)
         .remove(&dir)
     {
-        return Err(OwnedError::invalid_argument(format!(
+        return Err(crate::errors::bad(format!(
             "not-temp: {path} is not a temporary directory this process made"
         )));
     }
@@ -73,9 +73,9 @@ pub fn clear(a: &[Value]) -> Result<Value, OwnedError> {
 pub fn write(a: &[Value]) -> Result<Value, OwnedError> {
     let (content, path) = (text(&a[0])?, text(&a[1])?);
     let target = Path::new(&path);
-    let name = target.file_name().ok_or_else(|| {
-        OwnedError::invalid_argument(format!("bad-path: {path:?} does not name a file"))
-    })?;
+    let name = target
+        .file_name()
+        .ok_or_else(|| crate::errors::bad(format!("bad-path: {path:?} does not name a file")))?;
     let beside = target.with_file_name(format!(".{}.{}.part", name.to_string_lossy(), unique()));
     let written = std::fs::File::create(&beside).and_then(|mut f| {
         f.write_all(content.as_bytes())?;
@@ -92,7 +92,9 @@ pub fn write(a: &[Value]) -> Result<Value, OwnedError> {
 pub fn replace(a: &[Value]) -> Result<Value, OwnedError> {
     let (from, to) = (text(&a[0])?, text(&a[1])?);
     if !Path::new(&from).is_file() {
-        return Err(OwnedError::failure(format!("replace: {from}: not a file")));
+        return Err(crate::errors::failure(format!(
+            "replace: {from}: not a file"
+        )));
     }
     std::fs::rename(&from, &to).map_err(|e| failure("replace", &format!("{from} -> {to}"), &e))?;
     Ok(Value::Int(1))

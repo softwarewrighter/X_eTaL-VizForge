@@ -16,25 +16,11 @@
 ## signal's number negated; out and err are what it wrote, as text.
 ## A program that cannot be started is an error (error[no-program],
 ## error[no-directory]); one that ran and failed is a result.
+## An error of the host has a code of its own, which a program traps
+## by name, and its message starts with the native function's name
+## (host/start: cannot run ...).
 
 "n:" u_se< "HostNative"
-
-## The (code, message) of a native failure. Its text is
-## "[]N_GET: ext:host/NAME: CODE: MESSAGE"; one not of that form keeps
-## its whole text under the code "host".
-h:p_arts := { msg ->
-  at := w_here (msg = f_irst ":") & (1 o_- msg) = f_irst " "
-  (t_ally at) < 3 ? ("host", msg)
-  a := 2 s_elect at
-  b := 3 s_elect at
-  ((b - a + 2) t_ake (a + 1) d_rop msg, (b + 1) d_rop msg)
-}
-
-## Raises a native failure again under its own code.
-h:r_aise := { e ->
-  (code, msg) := h:p_arts []E_MESSAGE e
-  code []S_IGNAL msg
-}
 
 ## ho:c_ommand (program, args): a spec for a program (a path, or a name
 ## found on PATH) and its arguments, a list of texts. No arguments is
@@ -48,11 +34,9 @@ h:r_aise := { e ->
 ## >> status
 ## 0
 l:c_ommand := { (program, args) ->
-  '{ @ ->
-    s := n:s_pec program
-    _ := s n:a_rgs e_nlist args
-    s n:l_engths f_loat '[t_ally d_isclose] e_ach args
-  } []T_RAP 'h:r_aise
+  s := n:s_pec program
+  _ := s n:a_rgs e_nlist args
+  s n:l_engths f_loat '[t_ally d_isclose] e_ach args
 }
 
 ## dir ho:i_n spec: the program runs in this directory.
@@ -60,7 +44,7 @@ l:c_ommand := { (program, args) ->
 ## >> (why, status, out, err, secs) := ho:r_un "/usr" ho:i_n ho:c_ommand ("/bin/pwd", 0 t_ake e_nclose "")
 ## >> out m_atch "/usr" c_at []U_CHAR 10
 ## 1
-l:i_n := { dir s -> '{ @ -> s n:d_ir dir } []T_RAP 'h:r_aise }
+l:i_n := { dir s -> s n:d_ir dir }
 
 ## (name, value) ho:s_et spec: the program sees this environment
 ## variable with this value; the rest it inherits.
@@ -68,10 +52,10 @@ l:i_n := { dir s -> '{ @ -> s n:d_ir dir } []T_RAP 'h:r_aise }
 ## >> (why, status, out, err, secs) := ho:r_un ("VF_DOC", "yes") ho:s_et ho:c_ommand ("/usr/bin/printenv", e_nclose "VF_DOC")
 ## >> out m_atch "yes" c_at []U_CHAR 10
 ## 1
-l:s_et := { (name, value) s -> '{ @ -> s n:s_et name c_at "=" c_at value } []T_RAP 'h:r_aise }
+l:s_et := { (name, value) s -> s n:s_et name c_at "=" c_at value }
 
 ## name ho:u_nset spec: the program does not see this variable.
-l:u_nset := { name s -> '{ @ -> s n:u_nset name } []T_RAP 'h:r_aise }
+l:u_nset := { name s -> s n:u_nset name }
 
 ## text ho:i_nput spec: the program reads this text from its standard
 ## input. Without it the input is empty.
@@ -79,7 +63,7 @@ l:u_nset := { name s -> '{ @ -> s n:u_nset name } []T_RAP 'h:r_aise }
 ## >> (why, status, out, err, secs) := ho:r_un "one two" ho:i_nput ho:c_ommand ("/bin/cat", 0 t_ake e_nclose "")
 ## >> out
 ## one two
-l:i_nput := { text s -> '{ @ -> s n:i_nput text } []T_RAP 'h:r_aise }
+l:i_nput := { text s -> s n:i_nput text }
 
 ## seconds ho:t_imeout spec: the program, and what it started, is ended
 ## when it has run this long; the run's why is then "timeout".
@@ -89,12 +73,12 @@ l:i_nput := { text s -> '{ @ -> s n:i_nput text } []T_RAP 'h:r_aise }
 ## timeout
 ## >> secs < 5.0
 ## 1
-l:t_imeout := { seconds s -> '{ @ -> s n:t_imeout f_loat seconds } []T_RAP 'h:r_aise }
+l:t_imeout := { seconds s -> s n:t_imeout f_loat seconds }
 
 ## bytes ho:b_ound spec: how much of each output stream is kept (16 MiB
 ## unless set). The program may write more: the rest is read and
 ## dropped, and ho:r_un fails with error[cut] rather than give a part.
-l:b_ound := { bytes s -> '{ @ -> s n:b_ound f_loat bytes } []T_RAP 'h:r_aise }
+l:b_ound := { bytes s -> s n:b_ound f_loat bytes }
 
 ## ho:s_tart spec: starts the program and gives the run's handle at
 ## once; several may run together. Its timeout holds whether or not it
@@ -111,30 +95,27 @@ l:b_ound := { bytes s -> '{ @ -> s n:b_ound f_loat bytes } []T_RAP 'h:r_aise }
 ## >> (why2, status2, out2, err2, secs2) := ho:w_ait a
 ## >> why2
 ## exit
-l:s_tart := { s -> '{ @ -> n:s_tart s } []T_RAP 'h:r_aise }
+l:s_tart := { s -> n:s_tart s }
 
 ## ho:d_one? run: 1 when the run has finished; it never waits.
-l:d_one? := { r -> '{ @ -> n:d_one r } []T_RAP 'h:r_aise }
+l:d_one? := { r -> n:d_one r }
 
 ## ho:a_ny runs: waits until one of these runs has finished and gives
 ## its handle.
-l:a_ny := { runs -> '{ @ -> n:a_ny f_loat r_avel runs } []T_RAP 'h:r_aise }
+l:a_ny := { runs -> n:a_ny f_loat r_avel runs }
 
 ## ho:s_top run: asks the run to end (SIGTERM, then SIGKILL) and gives
 ## the handle back; ho:w_ait then tells how it ended.
-l:s_top := { r -> '{ @ -> n:s_top r } []T_RAP 'h:r_aise }
+l:s_top := { r -> n:s_top r }
 
 ## ho:w_ait run: waits until the run has finished and gives
 ## (why, status, out, err, seconds). The handle is used up. Output
 ## beyond the bound is error[cut].
 l:w_ait := { r ->
-  (lost, result) := '{ @ ->
-    status := n:w_ait r
-    lost := n:c_ut r
-    result := (n:w_hy r, status, n:o_ut r, n:e_rr r, n:s_econds r)
-    _ := n:d_rop r
-    (lost, result)
-  } []T_RAP 'h:r_aise
+  status := n:w_ait r
+  lost := n:c_ut r
+  result := (n:w_hy r, status, n:o_ut r, n:e_rr r, n:s_econds r)
+  _ := n:d_rop r
   lost > 0 ? "cut" []S_IGNAL (f_ormat lost) c_at " bytes of the program's output are beyond the bound (h:b_ound)"
   result
 }
@@ -171,12 +152,12 @@ l:l_ive := { @ -> 3 s_elect n:u_sage @ }
 ## 1
 ## >> ho:e_nv? "VIZFORGE_NO_SUCH_VARIABLE"
 ## 0
-l:e_nv? := { name -> '{ @ -> n:h_as name } []T_RAP 'h:r_aise }
+l:e_nv? := { name -> n:h_as name }
 
 ## ho:e_nv name: the variable's value; error[no-env] when it is not set.
 l:e_nv := { name ->
   n_ot l:e_nv? name ? "no-env" []S_IGNAL "the environment variable " c_at name c_at " is not set"
-  '{ @ -> n:e_nv name } []T_RAP 'h:r_aise
+  n:e_nv name
 }
 
 ## default ho:e_nvOr name: the variable's value, or the default when it
@@ -194,7 +175,7 @@ l:e_nvOr := { default name ->
 ## >> "ho:" u_se< "Host"
 ## >> t_ally ho:f_ind "vizforge-no-such-program"
 ## 0
-l:f_ind := { program -> '{ @ -> n:w_hich program } []T_RAP 'h:r_aise }
+l:f_ind := { program -> n:w_hich program }
 
 ## ho:p_latform @: the operating system and the processor, two words:
 ## "macos aarch64", "linux x86_64".
@@ -215,18 +196,18 @@ l:u_sage := { @ -> n:u_sage @ }
 ## new
 ## >> ho:c_lear d
 ## 1
-l:t_emp := { prefix -> '{ @ -> n:t_emp prefix } []T_RAP 'h:r_aise }
+l:t_emp := { prefix -> n:t_emp prefix }
 
 ## ho:c_lear dir: removes a directory ho:t_emp made in this run, with
 ## everything in it. Any other directory is error[not-temp].
-l:c_lear := { dir -> '{ @ -> n:c_lear dir } []T_RAP 'h:r_aise }
+l:c_lear := { dir -> n:c_lear dir }
 
 ## text ho:w_rite path: writes the file so that a reader, or a crash,
 ## finds the old file or the new one, never a part: the text goes to a
 ## file beside it, which is then moved over it. Gives the bytes written.
-l:w_rite := { text path -> '{ @ -> text n:w_rite path } []T_RAP 'h:r_aise }
+l:w_rite := { text path -> text n:w_rite path }
 
 ## from ho:r_eplace to: moves the file `from` over `to` in one step, for
 ## files written by other means (bytes with []B_PUT, another program).
 ## Both must be on one file system.
-l:r_eplace := { from to -> '{ @ -> from n:r_eplace to } []T_RAP 'h:r_aise }
+l:r_eplace := { from to -> from n:r_eplace to }

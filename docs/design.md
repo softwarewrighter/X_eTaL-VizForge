@@ -97,11 +97,13 @@ doc examples are the reference for its use.
 
 ### Errors
 
-A native failure reaches X_eTaL as `error[io]` with the bridge's
-prefix. Each native message starts with a short code and a colon
-(`no-program: cannot run ...`); `Host.xtl` raises it again under that
-code, so a program traps `error[no-program]`, and the located message
-shows the program's own line as "called from the program here".
+Each native failure carries a short code of its own (`no-program`,
+`bad-timeout`), which the bridge makes the X_eTaL error's code: a
+program traps `error[no-program]`. The message starts with the native
+function's name (`host/start: cannot run ...`), and the located
+message shows the program's own line as "called from the program
+here". The facade binds each function with `ffi:c_oded<`; it reads no
+message.
 
 ### Files and the environment
 
@@ -261,3 +263,8 @@ With X_eTaL at `e1570044` and X_eTaL-extensions at `1796fb9c`:
   each crate says `[lints] workspace = true`. This replaces D2.
 - VE6: the bridge's store passes files of bytes on, so the host's
   wrapper (`store.rs`) is gone; its test stays.
+- VE4: the native functions give their failures a code
+  (`OwnedError::coded`) and `xtl/HostNative.xtl` binds them with
+  `ffi:c_oded<`; the two private functions of `xtl/Host.xtl` that read
+  the code out of the message are gone. A message now starts with the
+  native function's name.

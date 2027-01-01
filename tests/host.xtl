@@ -15,6 +15,9 @@ u:s_ame := { (what, got, want) ->
 ## The code of the error a function of @ raises.
 u:c_ode := { f_n -> 'f_n []T_RAP '{ e -> []R_ECOVER []E_CODE e } }
 
+## The message of the error a function of @ raises.
+u:m_essage := { f_n -> 'f_n []T_RAP '{ e -> []R_ECOVER []E_MESSAGE e } }
+
 nl := r_avel []U_CHAR 10
 none := 0 t_ake e_nclose ""
 u:s_h := { script -> ho:c_ommand ("/bin/sh", (e_nclose "-c") c_at e_nclose script) }
@@ -41,6 +44,7 @@ u:s_ame ("standard input, two lines with Unicode", out7, "line 1" c_at nl c_at c
 
 ## Failures to start are errors with their own codes.
 u:s_ame ("a missing program is error[no-program]", u:c_ode '{ @ -> ho:o_utput ho:c_ommand ("vizforge-no-such-program", none) }, "no-program")
+u:s_ame ("its message names the native function", u:m_essage '{ @ -> ho:o_utput ho:c_ommand ("vizforge-no-such-program", none) }, "host/start: cannot run `vizforge-no-such-program`: no such program")
 u:s_ame ("a missing directory is error[no-directory]", u:c_ode '{ @ -> ho:o_utput "/vizforge/no/such" ho:i_n ho:c_ommand ("/bin/echo", none) }, "no-directory")
 u:s_ame ("an empty program name is error[bad-program]", u:c_ode '{ @ -> ho:o_utput ho:c_ommand ("", none) }, "bad-program")
 u:s_ame ("a failed run is error[failed] for ho:o_utput", u:c_ode '{ @ -> ho:o_utput u:s_h "exit 2" }, "failed")

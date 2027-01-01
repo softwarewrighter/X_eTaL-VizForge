@@ -2,9 +2,7 @@
 
 use xetal_ext_sdk::{OwnedError, Value, text};
 
-fn bad(m: impl Into<String>) -> OwnedError {
-    OwnedError::invalid_argument(m)
-}
+use crate::errors::{bad, failure};
 
 /// A variable's name: not empty, no `=`, no NUL.
 fn name(v: &Value) -> Result<String, OwnedError> {
@@ -22,7 +20,7 @@ pub fn env(a: &[Value]) -> Result<Value, OwnedError> {
     match std::env::var(&name) {
         Ok(value) => Ok(Value::Text(value)),
         Err(std::env::VarError::NotPresent) => Ok(Value::Text(String::new())),
-        Err(std::env::VarError::NotUnicode(_)) => Err(OwnedError::failure(format!(
+        Err(std::env::VarError::NotUnicode(_)) => Err(failure(format!(
             "not-text: the value of {name} is not UTF-8"
         ))),
     }

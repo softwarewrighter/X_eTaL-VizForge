@@ -6,9 +6,9 @@
 //! built in steps: `spec` gives a handle, the setters fill it, `start`
 //! runs it and gives the handle of the run, and the readers (`why`,
 //! `status`, `out`, ...) say how it ended. Handles are whole numbers.
-//! A failure's message starts with a short code and a colon
-//! (`no-program: ...`), which the X_eTaL face turns into the error's
-//! code.
+//! A failure is written with a short code and a colon
+//! (`no-program: ...`); the code becomes the error's own, which a
+//! program traps by name.
 
 mod args;
 mod changes;

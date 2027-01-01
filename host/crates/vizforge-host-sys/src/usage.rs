@@ -12,7 +12,7 @@ pub fn usage(_: &[Value]) -> Result<Value, OwnedError> {
     let numbers = [memory_kib(), open_files(), children].map(u64::cast_signed);
     Array::vector(ArrayData::Int(numbers.to_vec()))
         .map(Value::Array)
-        .map_err(|e| OwnedError::failure(e.to_string()))
+        .map_err(|e| crate::errors::failure(format!("usage: {e}")))
 }
 
 /// Open descriptors: the entries of /dev/fd, less the one the listing
