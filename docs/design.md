@@ -117,9 +117,9 @@ shows the program's own line as "called from the program here".
 ### Files of bytes
 
 `[]B_PUT`, `[]B_GET`, `[]B_GETR` and `[]B_SIZE` read and write the
-disk's files as they are, as under plain `xetal`. The bridge's store
-does not pass bytes on (ask VE6), so the host wraps it
-(`host/crates/vizforge/src/store.rs`) and sends them to the disk.
+disk's files as they are, as under plain `xetal`: the bridge's store
+passes bytes on to the disk. A test of the host holds that
+(`bytes_reach_the_disk_as_bytes_and_come_back`).
 
 ### What `doctor` reports
 
@@ -259,3 +259,5 @@ With X_eTaL at `e1570044` and X_eTaL-extensions at `1796fb9c`:
   serves as well: it is set once, before anything runs.
 - VX2: `host/Cargo.toml` has its `[workspace.lints]` table again and
   each crate says `[lints] workspace = true`. This replaces D2.
+- VE6: the bridge's store passes files of bytes on, so the host's
+  wrapper (`store.rs`) is gone; its test stays.

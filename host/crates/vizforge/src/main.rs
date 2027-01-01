@@ -7,7 +7,6 @@
 
 mod args;
 mod home;
-mod store;
 mod text;
 mod xetal;
 
