@@ -12,6 +12,7 @@ bookkeeping (step complete, saga archive).
 
 ## 2026-12-31
 
+- 19:59 `build` Step 51 (extensions-repin), VE7 and VE5 taken up: `scripts/siblings.sh` has X_eTaL-extensions' own `scripts/link-xetal.sh` make the link to our X_eTaL clone, which checks that both pin one commit, in place of making the link itself. VE7 is marked landed (`e818ab8a`); no ask is open. `docs/design.md` D10, `docs/plan.md`.
 - 19:58 `build` Step 51 (extensions-repin), added to the saga out of order: `EXTENSIONS_COMMIT` moved from `1796fb9c` to `e818ab8a`, where X_eTaL-extensions pins X_eTaL `e1570044`, the same as ours (ask VE7 landed). On its own; the gate passes on Linux x86_64 with nothing else changed.
 - 19:30 `chore` Step 50 (asks-landed) closed with `agentrail close`, its nine commits recorded; step 5 stays in progress and its prompt says the pins moved.
 - 19:29 `docs` Step 50 (asks-landed): every ask in `docs/asks/` has its state, the commit it landed at and what differs from what was asked (VX1 is a setting of the process, not a field of `Host`; VL1 leaves the rigid-matrix checks at 1e-10; VG2 is a table and an add, not an iota operation; VE1 leaves out the platform, usage and writing a file in one step, which the `host` extension keeps). One new ask, VE7: X_eTaL-extensions pins X_eTaL three commits before ours, so its `scripts/link-xetal.sh` refuses VizForge and `scripts/siblings.sh` still makes the link. `docs/ecosystem.md` gains "Since the audit", and `docs/plan.md`, `docs/xetal-notes.md`, `docs/speed.md` (how X_eTaL-gpu is built now) and the README follow.

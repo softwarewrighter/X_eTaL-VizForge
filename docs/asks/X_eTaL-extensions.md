@@ -10,9 +10,9 @@ ledger is `docs/xetal-asks.md`; none of these is in it.
 | VE2 | landed at `1796fb9c`; used through Process | Bytes across ABI V1 |
 | VE3 | landed at `1796fb9c`; not used yet | The image extension: alpha, 16 bits a channel, and a float format |
 | VE4 | landed at `1796fb9c`; taken up | An error code an extension chooses |
-| VE5 | landed at `1796fb9c`; its script waits on VE7 | A documented way for a host to share X_eTaL's crates with the bridge |
+| VE5 | landed at `1796fb9c`; taken up with VE7 | A documented way for a host to share X_eTaL's crates with the bridge |
 | VE6 | landed at `1796fb9c`; taken up | Files of bytes through the bridge's store |
-| VE7 | open | Move `XETAL_COMMIT` to X_eTaL `e1570044` or later |
+| VE7 | landed at X_eTaL-extensions `e818ab8a`; taken up | Move `XETAL_COMMIT` to X_eTaL `e1570044` or later |
 
 ## VE1: a general process extension
 
@@ -173,3 +173,10 @@ the two agree and the script can be used.
 
 Meanwhile: `scripts/siblings.sh` makes the link itself, as before
 VE5, and the gate is the check that the two build together.
+
+Landed at X_eTaL-extensions `e818ab8a` (its pin moved in `590851c4`):
+it pins X_eTaL `e1570044`. `EXTENSIONS_COMMIT` is `e818ab8a` here, and
+`scripts/siblings.sh` calls its `scripts/link-xetal.sh` in place of
+making the link itself, so a disagreement between the two X_eTaL pins
+stops the gate with that script's message (VE5 taken up too). When
+either pin moves, both move together.

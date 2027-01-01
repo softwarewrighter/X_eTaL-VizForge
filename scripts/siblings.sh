@@ -39,10 +39,12 @@ fetch_one() { # name pinfile repository
     fi
     if [ "$name" = extensions ]; then
         # The extensions clone names X_eTaL's crates through its own
-        # work/xetal; ours is one directory up. The link is made in our
-        # clone, under work/, and nothing of the sibling is edited.
-        mkdir -p "$clone/work"
-        ln -sfn ../../xetal "$clone/work/xetal"
+        # work/xetal, which its own script makes a link to ours after
+        # checking that both repositories pin one X_eTaL commit
+        # (its docs/hosts.md). Nothing of the sibling is edited.
+        [ -d "$root/work/xetal/.git" ] ||
+            { echo "siblings: work/xetal is missing: run scripts/xetal.sh (just xetal) first" >&2; exit 1; }
+        "$clone/scripts/link-xetal.sh" "$root/work/xetal" >&2
     fi
     echo "siblings: work/$name at ${commit:0:8} ($pin)"
 }

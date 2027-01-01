@@ -407,8 +407,9 @@ Next is an Arch Linux machine with a GPU, which finishes step 5.
 The asks of steps 2 to 5 landed in the siblings on 2026-12-31 and were
 taken up in step 50 (asks-landed, worked out of order beside step 5):
 the four pins moved, each in its own commit with the gate passing, and
-the workarounds went (`docs/design.md`, D10; `docs/asks/`). One ask is
-open, VE7.
+the workarounds went (`docs/design.md`, D10; `docs/asks/`). The one
+ask that followed, VE7, landed too and was taken up in step 51
+(extensions-repin): no ask is open.
 
 ## Testing
 

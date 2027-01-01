@@ -19,6 +19,6 @@ Before adding one, read X_eTaL's `docs/asks.md` and the repository's own
 | File | Repository | Open asks |
 | ---- | ---------- | --------- |
 | `X_eTaL.md` | the language | none: VX1 and VX2 landed; existing ones depended on |
-| `X_eTaL-extensions.md` | native extensions and `xetal-x` | VE7; VE1 to VE6 landed |
+| `X_eTaL-extensions.md` | native extensions and `xetal-x` | none: VE1 to VE7 landed |
 | `X_eTaL-gpu.md` | the GPU translation | none: VG1 to VG3 landed |
 | `X_eTaL-libraries.md` | libraries | none: VL1 and VL2 landed |

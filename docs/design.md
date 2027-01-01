@@ -289,3 +289,7 @@ With X_eTaL at `e1570044` and X_eTaL-extensions at `1796fb9c`:
   `xtl/Png.xtl` (D8); whether the image extension, which now keeps
   alpha and writes 16 bits, takes over is step 20's and 21's decision,
   with the timings of `docs/speed.md`.
+- VE5 and VE7 (step 51): X_eTaL-extensions pins the X_eTaL this
+  repository pins, and `scripts/siblings.sh` has its
+  `scripts/link-xetal.sh` make and check the link of D4. The two pins
+  move together from now on.
