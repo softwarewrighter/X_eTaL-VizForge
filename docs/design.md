@@ -293,3 +293,61 @@ With X_eTaL at `e1570044` and X_eTaL-extensions at `1796fb9c`:
   repository pins, and `scripts/siblings.sh` has its
   `scripts/link-xetal.sh` make and check the link of D4. The two pins
   move together from now on.
+
+### D11 (step 5, 2026-12-31): the GPU half, on real hardware
+
+Run on the Arch Linux machine (Linux x86_64, 12 cores, an NVIDIA RTX
+5060 Ti with 16 GB; OpenCL 3.0, driver 620.70.06, fp64). `just tools`,
+`just xetal` and the whole gate pass from a fresh clone. `vizforge
+doctor` exits 0 and prints, beside platform, FFmpeg n9.0.2 and 99 font
+files:
+
+    gpu       ok       NVIDIA GeForce RTX 5060 Ti, 16311 MiB
+
+That is the `nvidia-smi` row of the Linux GPU checks running on real
+output for the first time (D5, D6 tested it on stored output only).
+The evaluator's tables of `docs/speed.md` were measured again on this
+machine, quiet, and replaced; the GPU tables are new there. X_eTaL-gpu
+builds at its pin `362f0b6` with its own scripts against its own
+X_eTaL (`d1360677`), and `xetal-gpu devices` finds `opencl:0`.
+
+### D12 (step 5): O2 -- which kernels leave the interpreter
+
+Decided as the evaluator half proposed, now with the GPU half's
+figures (`docs/speed.md`, "Which kernels must leave the interpreter"):
+only tracing (ray generation, intersection, traversal, shading) must
+leave the evaluator, to the GPU as the same X_eTaL source, translated
+by X_eTaL-gpu -- never rewritten in Rust. Building the hierarchy,
+layers and blends at 1080p, conversion to bytes, and the PNG writer
+all stay in the evaluator: each is seconds a frame or less, beside
+minutes for tracing. Nothing a call a pixel; running Float sums are
+written another way (X_eTaL's D15). A second candidate for the GPU,
+not a commitment: wide blurs and deep layer stacks, with the tracer,
+when step 18 lands.
+
+### D13 (step 5): O3 -- the GPU route is X_eTaL-gpu's translation
+
+Step 5's trial settles the central question in the affirmative: a
+bounding volume hierarchy stored in arrays, built by the evaluator,
+is walked per ray by a bounded X_eTaL loop (`bench/bvh.xtl`) that
+X_eTaL-gpu lowers to code whose size does not grow with the scene --
+65 to 77 KB of OpenCL C from 1e2 to 1e5 triangles, where the old path
+was 258,581 IR lines for 322 triangles -- and the device's answers
+are the evaluator's (f64 bit-equal to 15 digits). No subset widening
+was needed: the walk is arithmetic, comparisons, gathers (`s_elect`),
+axis reductions and one retained `p_ower`, and the one `g_rade` falls
+back to the evaluator by design.
+
+So O3 stands as planned: the same X_eTaL source, translated; no
+hand-written kernels. What is missing is execution, not translation:
+the current retained loop runs on one work-item (serial, and NVIDIA's
+OpenCL build fails past about 50 rays), filed as ask VG4 with the
+measurements (`docs/asks/X_eTaL-gpu.md`). Until VG4 lands, traced
+pictures stay on the CPU reference at the sizes D9's budgets allow,
+phases 2 to 4 proceed (modeling, stills at reference sizes, motion in
+the evaluator), and step 18 (`gpu-backend`) begins by re-running
+`just bvh-gpu` against the pin that answers VG4. If VG4 is refused or
+stalls, the fallback to discuss with the user at step 18 is wavefront
+execution: one whole-array kernel per walk round driven by the
+evaluator, which the unrolled path already approximates at 2 launches
+a round.

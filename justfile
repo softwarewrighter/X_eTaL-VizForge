@@ -51,3 +51,7 @@ vizforge *args: build
 # The evaluator's measurements for docs/speed.md (runs a kernel, then programs: rays sorting composite png bridge image-ext glass)
 speed *args:
     scripts/speed.sh {{args}}
+
+# The hierarchy walk on the GPU (docs/speed.md): bench/bvh.xtl at 1e2, 1e4 and 1e5 triangles
+bvh-gpu *args:
+    scripts/bvh-gpu.sh {{args}}

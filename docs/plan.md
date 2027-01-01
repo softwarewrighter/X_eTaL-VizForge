@@ -224,8 +224,8 @@ measurements or with the user:
 | # | Question | Recommendation | Step |
 | - | -------- | -------------- | ---- |
 | O1 | How native code is reached | decided in step 4 as recommended (`docs/design.md`, D1): `vizforge` is a host built on the crates `xetal-x` is built on, with VizForge's own extension linked in; move to `[]S_VO` when it lands | 4 |
-| O2 | Which kernels leave the interpreter | only those the baseline shows are too slow; the evaluator's side is measured and a position written (`docs/speed.md`, "Which kernels must leave the interpreter"): tracing goes to the GPU as translated X_eTaL, the rest stays. Decided when the GPU half of step 5 is in | 5 |
-| O3 | GPU route | X_eTaL-gpu's translation of the same X_eTaL source, with asks for what it lacks; hand-written kernels only if the user agrees after step 5's result | 5, 18 |
+| O2 | Which kernels leave the interpreter | decided in step 5 as recommended (`docs/design.md`, D12): only tracing leaves, to the GPU as translated X_eTaL, never to Rust; everything else measured fits the evaluator | 5 |
+| O3 | GPU route | decided in step 5 as recommended (`docs/design.md`, D13): X_eTaL-gpu's translation of the same X_eTaL source, shown correct with code size flat in the scene; execution granularity is its ask VG4, and step 18 re-measures when it lands. Hand-written kernels only if the user agrees after that | 5, 18 |
 | O4 | Exact mesh booleans | attempt in X_eTaL; a permissively licensed Rust kernel only if robustness fails the test set | 13 |
 | O5 | Where general libraries end up | grow them here, offer them to X_eTaL-libraries once stable | 15 |
 | O6 | Bloodshot rows to decline | 19 rows asked in step 1: two kept, one declined, 16 set aside in `docs/future.md`; the rest proposed from the parity list | 1, 45 |
@@ -246,10 +246,10 @@ film model (step 26), so it may be moved ahead of phase 4.
 4. `host-services` -- processes, environment, temporary files; O1
 5. `speed-and-gpu-trial` -- kernels measured, a hierarchy walked on the
    GPU or shown impossible, frame budgets; O2, O3
-   (in progress: the evaluator half is measured, provisionally, on a
-   cloud host without a GPU; the GPU half waits for the Arch Linux
-   machine. `docs/speed.md`, "What remains for a machine with a GPU",
-   lists what is left and the commands)
+   (done: the evaluator measured on the Arch Linux machine, quiet; the
+   hierarchy walked on its RTX 5060 Ti with code size flat in the
+   scene and the evaluator's answers, but serially -- the
+   execution-granularity ask VG4 gates step 18. `docs/speed.md`)
 6. `scene-model` -- the scene value, conventions, parameters, the
    CLI contract; `docs/design.md`
 

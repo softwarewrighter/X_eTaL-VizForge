@@ -1,0 +1,193 @@
+## The hierarchy walk of bench/bvh.xtl against brute force: the same
+## scene, tree and walk at a smaller picture, then every ray against
+## every triangle; the nearest hits must agree exactly. Checks print
+## "ok" lines; a failure stops the run (docs/speed.md, step 5).
+## Run: just run tests/bvh.xtl
+##
+## It repeats bench/bvh.xtl rather than importing it: a benchmark and
+## its check are both programs, and a program cannot import a program.
+## A change to one is a change to both, reviewed together. The scene is a sphere band of t triangles (nu around, nv
+## up, poles open so no triangle is degenerate) in the unit cube;
+## the tree is complete and binary over leaves of 4 triangles in Morton
+## order, nodes numbered as a heap (node i's children are 2i and 2i+1,
+## leaves are nodes p to 2p-1); the walk is stackless, one node event a
+## round: first arrival tests the node's box, a hit descends or tests
+## the leaf's triangles, anything else moves to the sibling or back up.
+## The Morton sort (g_rade) is outside the device subset, so the
+## lowering hands that one statement to the pinned evaluator; the rest
+## of the build and the walk lower to device code, whose size must not
+## grow with t. A distance of 1e8 or more is a miss; padded leaves sit
+## at the point 1e9, whose box no ray comes near.
+## Run: scripts/bvh-gpu.sh, or
+##   work/gpu/target/release/xetal-gpu run FILE --device opencl:0 --regions
+
+## bench/bvh.xtl's sizes, at a smaller picture
+nu := 10
+nv := 5
+p := 32
+levels := 5
+rounds := 256
+w := 16
+
+k := 4
+t := 2 * nu * nv
+
+## u:w_ide v: each value of a vector beside its row, N to N by 3.
+u:w_ide := { v -> o_\ (3 c_at t_ally v) r_eshape v }
+
+## a u:d_ot b: the dot product of each row of a with the same row of b.
+u:d_ot := { a b -> '+ r_/_2 a * b }
+
+## a u:c_ross b: the cross product, row by row.
+u:c_ross := { a b -> ((1 o_-_2 a) * 2 o_-_2 b) - (2 o_-_2 a) * 1 o_-_2 b }
+
+## u:u_nit d: each row scaled to length 1.
+u:u_nit := { d -> d / u:w_ide s_qrt d u:d_ot d }
+
+## u:t_ri (o, d, v0, e1, e2): each ray against the triangle of the same
+## row (a corner and two edges), after Moller and Trumbore: the
+## distance, 1e30 for a miss (as bench/rays.xtl).
+u:t_ri := { (o, d, v0, e1, e2) ->
+  q0 := d u:c_ross e2
+  det := e1 u:d_ot q0
+  inv := 1.0 / det + 1e-30 * f_loat det = 0.0
+  tv := o - v0
+  uu := inv * tv u:d_ot q0
+  q1 := tv u:c_ross e1
+  vv := inv * d u:d_ot q1
+  tt := inv * e2 u:d_ot q1
+  hit := f_loat (uu >= 0.0) & (vv >= 0.0) & ((uu + vv) <= 1.0) & tt > 1e-9
+  (hit * tt) + 1e30 * 1.0 - hit
+}
+
+## u:m_orton g: the low five bits of g spread to places 0 2 4 6 8.
+u:m_orton := { g ->
+  (g m_od 2) + (4 * (g d_iv 2) m_od 2) + (16 * (g d_iv 4) m_od 2) + (64 * (g d_iv 8) m_od 2) + 256 * (g d_iv 16) m_od 2
+}
+
+## the scene: a sphere band, radius 0.4 at the cube's center, of
+## nu by nv quads (latitudes -80 to 80 degrees), each quad split in
+## two: t = 2 * nu * nv triangles as a corner and two edges
+u:p_oint := { lon lat ->
+  x := 0.5 + 0.4 * (c_os lat) * c_os lon
+  y := 0.5 + 0.4 * s_in lat
+  z := 0.5 + 0.4 * (c_os lat) * s_in lon
+  2 1 t_ranspose (3 c_at t_ally lon) r_eshape x c_at y c_at z
+}
+nq := nu * nv
+qi := f_loat ((r_ange nq) - 1) m_od nu
+qj := f_loat ((r_ange nq) - 1) d_iv nu
+lonA := qi * 6.283185307179586 / f_loat nu
+lonB := (qi + 1.0) * 6.283185307179586 / f_loat nu
+latA := ((qj * 2.7925268031909276 / f_loat nv)) - 1.3962634015954636
+latC := (((qj + 1.0) * 2.7925268031909276 / f_loat nv)) - 1.3962634015954636
+ca := lonA u:p_oint latA
+cb := lonB u:p_oint latA
+cc := lonA u:p_oint latC
+cd := lonB u:p_oint latC
+v0r := ca c_at cd
+e1r := (cb - ca) c_at cc - cd
+e2r := (cc - ca) c_at cb - cd
+
+## triangles in Morton order of their centroids, on a grid of 32 a side
+cent := v0r + (e1r + e2r) / 3.0
+grid := f_loor 32.0 * (cent m_ax 0.0) m_in 0.999
+code := (u:m_orton 1 s_elect_2 grid) + (2 * u:m_orton 2 s_elect_2 grid) + 4 * u:m_orton 3 s_elect_2 grid
+order := g_rade code
+v0s := order s_elect v0r
+e1s := order s_elect e1r
+e2s := order s_elect e2r
+
+## padded to p*k rows: degenerate triangles far away (never hit)
+pad := (p * k) - t
+tv0 := v0s c_at (pad c_at 3) r_eshape 1e9
+te1 := e1s c_at (pad c_at 3) r_eshape 0.0
+te2 := e2s c_at (pad c_at 3) r_eshape 0.0
+
+## leaf boxes (padded leaves are the point 1e9), then parents level by
+## level: node i's box is the union of its children's, heap order
+c2 := tv0 + te1
+c3 := tv0 + te2
+tlo := (tv0 m_in c2) m_in c3
+thi := (tv0 m_ax c2) m_ax c3
+llo := 'm_in r_/_2 (p c_at k c_at 3) r_eshape tlo
+lhi := 'm_ax r_/_2 (p c_at k c_at 3) r_eshape thi
+h:u_p := { f cur -> f r_/_2 (((t_ally cur) d_iv 2) c_at 2 c_at 3) r_eshape cur }
+(nlo, _) := levels '{ (acc, cur) -> par := 'm_in h:u_p cur
+  (par c_at acc, par) } p_ower (llo, llo)
+(nhi, _) := levels '{ (acc, cur) -> par := 'm_ax h:u_p cur
+  (par c_at acc, par) } p_ower (lhi, lhi)
+
+## rays: a w by w picture from (0.5, 0.5, -2) toward the unit cube
+r := w * w
+ix := ((r_ange r) - 1) m_od w
+iy := ((r_ange r) - 1) d_iv w
+sx := ((0.5 + f_loat ix) / f_loat w) - 0.5
+sy := ((0.5 + f_loat iy) / f_loat w) - 0.5
+o := (r c_at 3) r_eshape 0.5 0.5 -2.0
+d := u:u_nit 2 1 t_ranspose (3 c_at r) r_eshape sx c_at sy c_at r r_eshape 2.0
+
+## the walk. The state is one r by 3 matrix of Floats (the device loop
+## keeps a single array as it is; a tuple state is expanded once per
+## round): node, arrived-from (0 from the parent, 1 from a child) and
+## the nearest hit. A node id as a Float is exact far past 2p.
+u:w_alk := { (o, d) ->
+  dinv := 1.0 / d
+  s_tep := { s ->
+    cur := 1 s_elect_2 s
+    from := 2 s_elect_2 s
+    best := 3 s_elect_2 s
+    act := f_loat cur >= 1.0
+    g := f_loor cur m_ax 1.0
+    lo := g s_elect nlo
+    hi := g s_elect nhi
+    t1 := (lo - o) * dinv
+    t2 := (hi - o) * dinv
+    near := 0.0 m_ax 'm_ax r_/_2 t1 m_in t2
+    far := 'm_in r_/_2 t1 m_ax t2
+    hit := f_loat (far >= near) & near < best
+    first := f_loat from = 0.0
+    leaf := f_loat cur >= f_loat p
+    down := ((act * first) * hit) * 1.0 - leaf
+    atLeaf := ((act * first) * hit) * leaf
+    move := act * 1.0 - down
+    base := ((g - p) m_ax 0) * k
+    c1 := u:t_ri (o, d, (base + 1) s_elect tv0, (base + 1) s_elect te1, (base + 1) s_elect te2)
+    cc2 := u:t_ri (o, d, (base + 2) s_elect tv0, (base + 2) s_elect te1, (base + 2) s_elect te2)
+    cc3 := u:t_ri (o, d, (base + 3) s_elect tv0, (base + 3) s_elect te1, (base + 3) s_elect te2)
+    cc4 := u:t_ri (o, d, (base + 4) s_elect tv0, (base + 4) s_elect te1, (base + 4) s_elect te2)
+    cand := (c1 m_in cc2) m_in cc3 m_in cc4
+    best2 := best m_in (atLeaf * cand) + (1.0 - atLeaf) * 1e30
+    half := f_loat f_loor cur * 0.5
+    isL := 1.0 - cur - 2.0 * half
+    nextGo := (isL * cur + 1.0) + (1.0 - isL) * half
+    cur2 := ((down * 2.0) * cur) + move * nextGo
+    from2 := move * 1.0 - isL
+    2 1 t_ranspose (3 c_at t_ally cur) r_eshape cur2 c_at from2 c_at best2
+  }
+  z := 0.0 * '+ r_/_2 o
+  rounds 's_tep p_ower 2 1 t_ranspose (3 c_at t_ally z) r_eshape (z + 1.0) c_at z c_at z + 1e8
+}
+
+sN := u:w_alk (o, d)
+curN := 1 s_elect_2 sN
+bestN := 3 s_elect_2 sN
+
+## brute force: every ray against every triangle (as bench/rays.xtl)
+u:p_airs := { (a, b) rows -> ((a * b) c_at 3) r_eshape o_\_12 (b c_at a c_at 3) r_eshape rows }
+u:a_ll := { n v -> (n c_at 3) r_eshape v }
+u:n_ear := { (a, b) dist -> 'm_in r_/_2 (a c_at b) r_eshape dist }
+bf := (r, t) u:n_ear u:t_ri ((r, t) u:p_airs o, (r, t) u:p_airs d, (r * t) u:a_ll v0r, (r * t) u:a_ll e1r, (r * t) u:a_ll e2r)
+
+## (what, got, want) u:s_ame: ok when the two values match exactly.
+u:s_ame := { (what, got, want) ->
+  n_ot got m_atch want ? []P_ANIC "FAIL " c_at what c_at ": got " c_at (f_ormat got) c_at ", want " c_at f_ormat want
+  "ok   " c_at what
+}
+
+hits := '+ r_/ f_loor f_loat bestN < 1e8
+
+u:s_ame ("every ray's walk ends within the round cap", '+ r_/ f_loor f_loat curN >= 1, 0)
+u:s_ame ("the walk and brute force hit the same rays", hits, '+ r_/ f_loor f_loat bf < 1e8)
+u:s_ame ("some rays hit the sphere and some miss it", (0 < hits) & hits < r, 1)
+u:s_ame ("the walk's nearest distances are brute force's, exactly", 'm_ax r_/ a_bs (bestN m_in 1e8) - bf m_in 1e8, 0.0)

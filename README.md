@@ -41,6 +41,7 @@ just build      # the host: bin/vizforge (fetches the pinned sources it is built
 just test       # Rust tests, X_eTaL types, doc examples, tests and lints
 just gate       # everything: format, warnings, tests, goldens, checklist, markdown
 just speed      # the measurements of docs/speed.md, on this machine (a quarter of an hour)
+just bvh-gpu    # the hierarchy walk of docs/speed.md on a GPU (needs X_eTaL-gpu built in work/gpu)
 ```
 
 `just` alone lists every recipe. X_eTaL and the sibling repositories

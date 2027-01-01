@@ -10,13 +10,20 @@ already shows.
 | VG1 | landed at X_eTaL-gpu `362f0b6`; pin moved here | Move `XETAL_COMMIT` to the X_eTaL the libraries pin |
 | VG2 | landed at X_eTaL-gpu `362f0b6` | A range should not be written out as a constant |
 | VG3 | landed at X_eTaL-gpu `362f0b6` | Bring `components/lower/README.md` up to date |
+| VG4 | open; found at `362f0b6` (step 5's GPU half) | A retained loop should run its rays in parallel |
 
-Candidates that step 5 confirms or drops, not asks yet: a loop over
-primitives is unrolled, so program size grows with the scene
-(`docs/ray-performance.md`: 258,581 IR lines for one ray against 322
-triangles before regions); tuples as inputs and outputs, `w_here`,
-`s_\`, `g_rade` and a reshape whose shape comes from data are refused;
-Apple's OpenCL compiles a program again in every process (3 to 12 s).
+The candidates step 5 was to confirm or drop are settled by its GPU
+half (2026-12-31, X_eTaL-gpu `362f0b6`, an RTX 5060 Ti on Arch Linux;
+`docs/speed.md`, "The GPU"): a data-dependent gather now lowers and
+runs (`s_elect` of a table by device-computed indices, inside and
+outside a loop body), so that candidate is dropped. A `p_ower` whose
+state is one array is retained as a device loop under `--regions`, so
+code no longer grows with the scene or the round count -- but it runs
+on one work-item, which is ask VG4. A `p_ower` whose state is a tuple
+still expands per round, folded into VG4. `w_here`, `s_\`, `g_rade`
+and a data-shaped reshape remain refused as documented; the one
+`g_rade` of bench/bvh.xtl falls back to the evaluator by design, and
+costs nothing that matters.
 
 ## VG1: move the X_eTaL pin
 
@@ -67,3 +74,44 @@ GPU half measures a cost.
 to learn what may be written, so it should match the translator.
 
 Landed at X_eTaL-gpu `362f0b6`.
+
+## VG4: a retained loop should run its rays in parallel
+
+Found measuring step 5's hierarchy walk (`bench/bvh.xtl`: a bounding
+volume hierarchy in arrays, walked per ray by a bounded `p_ower` whose
+state is one rays-by-3 matrix; `docs/speed.md`, "The GPU"). With
+`--regions` the loop lowers exactly as hoped: the XIR is 273 to 338
+lines and the OpenCL C 65 to 77 KB from 1e2 to 1e5 triangles (code
+flat, data growing), against 63,755 XIR lines without `--regions` at
+256 rounds, and the device's answers equal the evaluator's (f64
+bit-equal to 15 digits, f32 within 1e-6 relative).
+
+But the generated `region_region` kernel begins `if (i>=1) return;`:
+one work-item walks every round for every ray, serially, holding some
+ninety private `float` arrays each sized rays-by-3. The consequences,
+on an RTX 5060 Ti (OpenCL 3.0, driver 620.70.06):
+
+- 36 rays run (20 ms warm at 256 rounds, 242 ms at 3,072 -- about 80
+  microseconds a round however many rays);
+- 64 rays hang NVIDIA's OpenCL build (killed after 6 minutes);
+- 256 and 1,024 rays fail it: `CL_OUT_OF_HOST_MEMORY` and
+  `CL_OUT_OF_RESOURCES`.
+
+Ask: execute a retained region one work-item per item along the
+state's first axis (the rays), each item's state in its registers, so
+a picture of rays is one launch. That is the execution-granularity fix
+X_eTaL-gpu's own `docs/ray-performance.md` names as primary. Two
+related costs, folded in rather than asked separately: a `p_ower`
+whose state is a tuple expands per round and its lowering crawls
+(killed at 11.5 minutes for 256 rounds of the same walk body that
+lowers in 0.17 s as a matrix), and the unrolled fallback emits a
+fresh kernel per round rather than reusing one.
+
+Repro: `scripts/bvh-gpu.sh opencl:0 8 1e2` (64 rays: the build hangs);
+`xetal-gpu kernel out/bvh/bvh-1e2.xtl --regions | grep -n -A3
+region_region` shows the single work-item.
+
+Meanwhile: the walk is measured at a 6 by 6 picture, which settles
+equivalence and code size but not picture-rate timing; VizForge's
+traced pictures stay on the CPU reference until this lands (decision
+O3, `docs/design.md`).
