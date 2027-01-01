@@ -40,6 +40,7 @@ just xetal      # X_eTaL at the commit in XETAL_COMMIT: work/xetal, bin/xetal (s
 just build      # the host: bin/vizforge (fetches the pinned sources it is built on)
 just test       # Rust tests, X_eTaL types, doc examples, tests and lints
 just gate       # everything: format, warnings, tests, goldens, checklist, markdown
+just speed      # the measurements of docs/speed.md, on this machine (a quarter of an hour)
 ```
 
 `just` alone lists every recipe. X_eTaL and the sibling repositories

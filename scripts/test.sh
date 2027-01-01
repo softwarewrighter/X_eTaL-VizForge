@@ -3,14 +3,22 @@
 # file, the doc examples of every library (xtl/, and the commands'
 # libraries in cli/, whose names start with a capital), the programs in tests/ (each
 # prints "ok" lines and fails with a non-zero status), and the lints on
-# every X_eTaL file. X_eTaL runs in bin/vizforge, which is the pinned
+# every X_eTaL file. The programs in bench/ are type-checked and linted,
+# not run: scripts/speed.sh runs them. X_eTaL runs in bin/vizforge, which is the pinned
 # X_eTaL with the host services (scripts/build.sh).
 #   scripts/test.sh
 set -uo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root" || exit 1
 scripts/build.sh || { echo "FAIL: the host does not build" >&2; exit 1; }
-xetal() { bin/vizforge xetal "$@"; }
+# bench/image-ext.xtl imports the image extension's library, which is
+# in the pinned X_eTaL-extensions clone.
+xetal() {
+    case "${*: -1}" in
+        bench/image-ext.xtl) XETAL_PATH=work/extensions/extensions/image/lib bin/vizforge xetal "$@" ;;
+        *) bin/vizforge xetal "$@" ;;
+    esac
+}
 failed=0
 fail() { echo "FAIL: $1" >&2; failed=1; }
 
@@ -21,7 +29,7 @@ else
 fi
 
 shopt -s nullglob
-for file in xtl/*.xtl cli/*.xtl examples/*.xtl tests/*.xtl reg/src/*.xtl; do
+for file in xtl/*.xtl cli/*.xtl examples/*.xtl tests/*.xtl bench/*.xtl reg/src/*.xtl; do
     if out="$(xetal type "$file" 2>&1)"; then :; else echo "$out" >&2; fail "$file does not type-check"; fi
 done
 [ "$failed" = 1 ] || echo "ok: xetal type"
@@ -44,7 +52,7 @@ for prog in tests/*.xtl; do
     fi
 done
 
-for file in xtl/*.xtl tests/*.xtl examples/*.xtl cli/*.xtl; do
+for file in xtl/*.xtl tests/*.xtl examples/*.xtl cli/*.xtl bench/*.xtl; do
     out="$(xetal lint "$file" 2>&1)" || true
     if [ -n "$out" ]; then echo "$out" >&2; fail "xetal lint $file"; fi
 done

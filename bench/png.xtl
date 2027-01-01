@@ -1,0 +1,41 @@
+## Writing a PNG in X_eTaL (docs/speed.md): a picture of Floats made
+## into 8 bits a channel, encoded by xtl/Png.xtl (stored, with its
+## checksums) and written, with the parts of the encoding on their own, at 270 by 480 and 1080 by 1920, RGB and
+## RGBA. bench/image-ext.xtl writes the same RGB pictures with the
+## image extension of X_eTaL-extensions, for comparison.
+## Run: bin/vizforge run bench/png.xtl DIR [RUNS]   (files go in DIR; 5 runs unless given)
+"tm:" u_se< "Timing"
+"pn:" u_se< "Png"
+
+## u:p_icture (h, w, c): a picture of Floats from 0 to 1, the same
+## every run.
+u:p_icture := { (h, w, c) ->
+  x := 43758.5453 * s_in 1.0 + 12.9898 * f_loat r_ange h * w * c
+  (h c_at w c_at c) r_eshape x - f_loat f_loor x
+}
+
+dir := d_isclose 1 s_elect []ARGS
+runs := f_loor f_irst (n_umbers e_nlist 1 d_rop []ARGS) c_at 5.0
+
+## u:s_ize! (h, w, c): the steps of writing one picture, each timed.
+u:s_ize! := { (h, w, c) ->
+  pic := u:p_icture (h, w, c)
+  size := (f_ormat w) c_at "x" c_at (f_ormat h) c_at "x" c_at f_ormat c
+  path := dir c_at "/png-" c_at size c_at ".png"
+  ints := pn:e_ight pic
+  bytes := pn:b_ytes ints
+  _ := ("png-floats-to-8-bits", size, runs) tm:t_ime! '{ @ -> pn:e_ight pic }
+  _ := ("png-encode", size, runs) tm:t_ime! '{ @ -> pn:b_ytes ints }
+  rows := (h c_at w * c) r_eshape ints
+  _ := ("png-crc-of-rows", size, runs) tm:t_ime! '{ @ -> pn:c_rcs rows }
+  _ := ("png-adler", size, runs) tm:t_ime! '{ @ -> pn:a_dler r_avel rows }
+  _ := ("png-ints-to-bytes", size, runs) tm:t_ime! '{ @ -> b_yte r_avel rows }
+  _ := ("png-write-file", size, runs) tm:t_ime! '{ @ -> bytes []B_PUT path }
+  _ := ("png-whole", size, runs) tm:t_ime! '{ @ -> (pn:e_ight pic) pn:w_rite path }
+  t_ally bytes
+}
+
+_ := u:s_ize! (270, 480, 3)
+_ := u:s_ize! (270, 480, 4)
+_ := u:s_ize! (1080, 1920, 3)
+_ := u:s_ize! (1080, 1920, 4)

@@ -47,3 +47,7 @@ run file *args:
 # Run vizforge with these arguments
 vizforge *args: build
     bin/vizforge {{args}}
+
+# The evaluator's measurements for docs/speed.md (runs a kernel, then programs: rays sorting composite png bridge image-ext glass)
+speed *args:
+    scripts/speed.sh {{args}}

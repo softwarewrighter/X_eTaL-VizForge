@@ -1,0 +1,31 @@
+## Timing: how long a kernel takes, for the measurements of
+## docs/speed.md. Import it beside a program in bench/:
+## "tm:" u_se< "Timing".
+## The clock is []TS, the local time to the millisecond, so a kernel is
+## sized to take tens of milliseconds at least. Each run of a kernel is
+## timed on its own and every time is printed, so the reader sees the
+## spread and scripts/speed.sh takes the median.
+
+## tm:n_ow @: seconds since local midnight, to the millisecond.
+l:n_ow := { @ ->
+  t := f_loat []TS
+  (3600.0 * 4 s_elect t) + (60.0 * 5 s_elect t) + (6 s_elect t) + 0.001 * 7 s_elect t
+}
+
+## One more timed run of a kernel: the times so far with one added.
+## A run across midnight still gives its true length.
+h:o_nce := { f_n times ->
+  began := l:n_ow @
+  _ := f_n @
+  took := (l:n_ow @) - began
+  times c_at took + 86400.0 * f_loat took < 0.0
+}
+
+## (name, size, runs) tm:t_ime! 'kernel: runs a function of @ that many
+## times and prints one line, "bench NAME SIZE" and the seconds of each
+## run. Gives the times.
+l:t_ime! := { (name, size, runs) f_n ->
+  times := runs '{ ts -> 'f_n h:o_nce ts } p_ower 0 t_ake 0.0
+  _ := p_rint! "bench " c_at name c_at " " c_at (f_ormat size) c_at " " c_at f_ormat times
+  times
+}

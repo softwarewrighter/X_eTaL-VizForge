@@ -223,7 +223,7 @@ measurements or with the user:
 | # | Question | Recommendation | Step |
 | - | -------- | -------------- | ---- |
 | O1 | How native code is reached | decided in step 4 as recommended (`docs/design.md`, D1): `vizforge` is a host built on the crates `xetal-x` is built on, with VizForge's own extension linked in; move to `[]S_VO` when it lands | 4 |
-| O2 | Which kernels leave the interpreter | only those the baseline shows are too slow | 5 |
+| O2 | Which kernels leave the interpreter | only those the baseline shows are too slow; the evaluator's side is measured and a position written (`docs/speed.md`, "Which kernels must leave the interpreter"): tracing goes to the GPU as translated X_eTaL, the rest stays. Decided when the GPU half of step 5 is in | 5 |
 | O3 | GPU route | X_eTaL-gpu's translation of the same X_eTaL source, with asks for what it lacks; hand-written kernels only if the user agrees after step 5's result | 5, 18 |
 | O4 | Exact mesh booleans | attempt in X_eTaL; a permissively licensed Rust kernel only if robustness fails the test set | 13 |
 | O5 | Where general libraries end up | grow them here, offer them to X_eTaL-libraries once stable | 15 |
@@ -245,6 +245,10 @@ film model (step 26), so it may be moved ahead of phase 4.
 4. `host-services` -- processes, environment, temporary files; O1
 5. `speed-and-gpu-trial` -- kernels measured, a hierarchy walked on the
    GPU or shown impossible, frame budgets; O2, O3
+   (in progress: the evaluator half is measured, provisionally, on a
+   cloud host without a GPU; the GPU half waits for the Arch Linux
+   machine. `docs/speed.md`, "What remains for a machine with a GPU",
+   lists what is left and the commands)
 6. `scene-model` -- the scene value, conventions, parameters, the
    CLI contract; `docs/design.md`
 
@@ -384,7 +388,7 @@ needed to resume may live outside the pushed repository:
   saga record with them. Session logs stay on the machine that made
   them (`~/.agentrail/sessions/`); carrying them is the user's choice.
 - Every measurement names its machine, and `docs/speed.md` is measured
-  again on the new one. A stored picture is compared within its
+  again on the new one (`just speed`). A stored picture is compared within its
   tolerance; the promise of equal bytes holds for one backend on one
   machine, so byte-exact picture goldens are made again there, and the
   commit says so.
@@ -392,6 +396,12 @@ needed to resume may live outside the pushed repository:
   are cloned by hand into `work/` when a step compares with them.
 - More cores and a larger GPU change the budgets of step 5, not the
   design: the CPU backend stays the tested reference.
+
+Where the work has run (2026-12-31): macOS arm64 (an Apple M1 Max,
+steps 1 to 4); Linux aarch64 in a container on it (step 4: build,
+warnings, tests); Linux x86_64 in a cloud container without a GPU (the
+whole gate, and the evaluator half of step 5: `docs/design.md`, D6).
+Next is an Arch Linux machine with a GPU, which finishes step 5.
 
 ## Testing
 
@@ -415,7 +425,7 @@ needed to resume may live outside the pushed repository:
 | ---- | ------ |
 | The interpreter is far too slow for films | known (see above); the CPU backend is the reference for small pictures, and the GPU backend comes straight after the tracer, before materials |
 | The GPU translation cannot walk a hierarchy | tried in step 5, with the asks to X_eTaL-gpu filed then; phases 1 and 4 do not depend on it, so they can go first |
-| Large 2D frames are slow in the evaluator too | step 5 measures a 1080p composite as well |
+| Large 2D frames are slow in the evaluator too | measured in step 5 (`docs/speed.md`): about 25 s for a 1080p frame of five layers and a blur on one core of a cloud host, so workable with frames in parallel; wide blurs and many layers want the GPU |
 | Booleans are not robust | distance fields come first and cover many models |
 | The scope is Bloodshot's, by a small team | phases useful on their own; 16 rows are set aside in `docs/future.md`; step 45 lets the user decline more |
 | Bloodshot changes monthly | parity is against the pinned commit |

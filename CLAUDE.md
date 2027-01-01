@@ -409,6 +409,8 @@ Read before working:
   `docs/asks/` -- what is asked of the sibling repositories
 - `docs/design.md` -- the host, host services, decisions register
   (started by step 4); scene model and conventions (step 6)
+- `docs/speed.md` -- what kernels cost, on which machine, and the
+  budgets (step 5); `just speed` measures again
 - `docs/future.md` -- rows set aside by the user, with the reason for each
 - `docs/research.pdf` -- the design conversation; archival, NOT
   normative. `docs/plan.md` governs where they differ

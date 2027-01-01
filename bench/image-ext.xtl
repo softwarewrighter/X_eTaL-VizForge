@@ -1,0 +1,33 @@
+## Writing a PNG with the image extension of X_eTaL-extensions, for
+## comparison with bench/png.xtl (docs/speed.md): the same RGB pictures
+## of Floats, handed across the extension bridge and encoded natively
+## (compressed). The extension takes gray or RGB only.
+## Run with xetal-x, built in the pinned X_eTaL-extensions clone
+## (scripts/speed.sh does both):
+##   xetal-x --ext work/extensions/extensions run bench/image-ext.xtl DIR [RUNS]
+## DIR is relative to the working directory, as the extension requires.
+"tm:" u_se< "Timing"
+"im:" u_se< "Image"
+
+## u:p_icture (h, w, c): a picture of Floats from 0 to 1, the same
+## every run.
+u:p_icture := { (h, w, c) ->
+  x := 43758.5453 * s_in 1.0 + 12.9898 * f_loat r_ange h * w * c
+  (h c_at w c_at c) r_eshape x - f_loat f_loor x
+}
+
+dir := d_isclose 1 s_elect []ARGS
+runs := f_loor f_irst (n_umbers e_nlist 1 d_rop []ARGS) c_at 5.0
+
+## u:s_ize! (h, w): one RGB picture written by the extension, and read.
+u:s_ize! := { (h, w) ->
+  pic := u:p_icture (h, w, 3)
+  size := (f_ormat w) c_at "x" c_at (f_ormat h) c_at "x3"
+  path := dir c_at "/ext-" c_at size c_at ".png"
+  _ := ("ext-png-write", size, runs) tm:t_ime! '{ @ -> path im:w_rite! pic }
+  _ := ("ext-png-read", size, runs) tm:t_ime! '{ @ -> im:r_ead path }
+  h * w
+}
+
+_ := u:s_ize! (270, 480)
+_ := u:s_ize! (1080, 1920)

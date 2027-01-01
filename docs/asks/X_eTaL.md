@@ -45,7 +45,8 @@ states its lints (`docs/design.md`, D2).
 | ------ | ---- | ----------- | ------------------ |
 | E1, GPU8 | X_eTaL code calling a native function, with arrays passed in binary | planned, Saga 23, not started | Every call to an extension crosses as text today. Writing a 270 by 480 color picture through the image extension took 160 ms and reading it 144 ms; a 1080p frame is 16 times that. Until it lands, pixels leave X_eTaL as bytes (`[]B_PUT`) or through a host that holds the evaluator's values |
 | D3, GPU5 | Binding host arrays into a run and reading results back without text | planned, Saga 23 | The same, for `vizforge` as a host |
-| E4 | A monotonic clock | partly landed (`[]TS`, `[]D_L`); no monotonic clock, not planned | Timing renders for `docs/speed.md`; the clock extension supplies it |
+| E4 | A monotonic clock | partly landed (`[]TS`, `[]D_L`); no monotonic clock, not planned | Timing renders for `docs/speed.md`. Step 5 times with `[]TS` (a millisecond, local time: `bench/Timing.xtl`), which is enough for kernels of tens of milliseconds |
+| D15 | A scan with a built-in operand is linear in the axis length | partly landed: Ints are linear, a Float `+` or `*` scan is still quadratic; a vector kernel for it is in Saga 22 | Measured in step 5 (`docs/speed.md`): `'+ s_\` of 8000 Floats takes 10 s on a cloud Xeon, of 8000 Ints 4 ms. Prefix sums for a blur of any width, cumulative distributions for sampling lights and environments, and arc length along a curve are Float scans over long axes. Until it lands they are built from `n_wise` windows, a scan of Ints, or blocks |
 | GPU11 | A promised crate API from source to Core | new, not planned | A host built on X_eTaL's crates breaks when they change |
 | E14 | A notice when the evaluator's public Rust types change | open again in X_eTaL-extensions' ledger | The same |
 

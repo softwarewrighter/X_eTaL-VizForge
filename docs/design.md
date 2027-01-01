@@ -216,3 +216,34 @@ none or Z as ended, on every platform. The host was not changed.
 
 Still not run on Linux: anything with a GPU. The rows of `doctor` for
 `nvidia-smi` and `lspci` remain tested on stored output only.
+
+### D7 (step 5, 2026-12-31): how speed is measured
+
+`bench/` holds the programs that measure, `bench/Timing.xtl` the
+timing, `scripts/speed.sh` (`just speed`) runs them and prints the
+tables of `docs/speed.md`. The clock is X_eTaL's `[]TS` (local time to
+the millisecond), read around each run of a kernel, so nothing was
+added to the host for it; a kernel is sized to take tens of
+milliseconds. A monotonic clock in the host would be finer and is not
+needed yet. The programs are type-checked and linted by `just test`
+and run only by `just speed`: timings are not tests.
+
+### D8 (step 5): a PNG is written in X_eTaL, stored
+
+`xtl/Png.xtl` writes 8 bits a channel without compression, one stored
+block and one chunk a row, so that both checksums are whole-array
+expressions (CRC-32 by its linearity: one lookup a byte in a table of
+places, one exclusive-or reduce a row). Measured: 16 s for a 1080p
+RGBA picture in the evaluator, against 9 s for the image extension
+across the text bridge (`docs/speed.md`). It is the tested reference
+for stills and needs no extension. Compression, 16 bits a channel and
+a native codec are step 20's to decide, with ask VE2 (bytes across the
+bridge); films pass raw frames to FFmpeg and never write PNGs.
+
+### D9 (step 5): step 5 is worked in two halves
+
+The evaluator half was measured on a cloud host without a GPU and is
+marked provisional in `docs/speed.md`; the GPU half (a hierarchy
+walked through X_eTaL-gpu, the Linux GPU rows of `doctor`) waits for a
+machine with a GPU. O2 and O3 are not decided by the first half. The
+step stays in progress in the saga until both are done.

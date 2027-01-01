@@ -1,0 +1,46 @@
+## Pictures of Floats in the evaluator (docs/speed.md): one RGBA layer
+## put over another, a 9 by 9 box blur, and the picture made into 8
+## bits a channel, at 270 by 480, 540 by 960 and 1080 by 1920. (A blur
+## from running sums is not here: a Float scan is quadratic in the
+## length of its axis, which bench/sorting.xtl measures.) A picture is h by w by 4 Floats, color already
+## multiplied by alpha.
+## Run: bin/vizforge run bench/composite.xtl [RUNS]   (5 runs unless given)
+"tm:" u_se< "Timing"
+"pn:" u_se< "Png"
+
+## u:l_ayer (h, w, k): a picture of Floats from 0 to 1, the same every
+## run; k picks which.
+u:l_ayer := { (h, w, k) ->
+  x := 43758.5453 * s_in k + 12.9898 * f_loat r_ange h * w * 4
+  (h c_at w c_at 4) r_eshape x - f_loat f_loor x
+}
+
+## top u:o_ver under: the top layer over the one under it: each channel
+## of the lower one is dimmed by what the top one covers.
+u:o_ver := { top under ->
+  h := 1 s_elect s_hape top
+  w := 2 s_elect s_hape top
+  top + under * 1.0 - 3 1 2 t_ranspose (4 c_at h c_at w) r_eshape 4 s_elect_3 top
+}
+
+## u:b_lur pic: the mean of each 9 by 9 block of pixels, by sums of
+## nine neighbors down and then across; the result is 8 smaller each
+## way.
+u:b_lur := { pic -> (9 '+ n_wise_2 9 '+ n_wise pic) / 81.0 }
+
+runs := f_loor f_irst (n_umbers e_nlist []ARGS) c_at 5.0
+
+## u:s_ize! (h, w): the kernels on pictures of h by w.
+u:s_ize! := { (h, w) ->
+  top := u:l_ayer (h, w, 1.0)
+  under := u:l_ayer (h, w, 2.0)
+  size := (f_ormat w) c_at "x" c_at f_ormat h
+  _ := ("over-rgba", size, runs) tm:t_ime! '{ @ -> top u:o_ver under }
+  _ := ("blur-9x9-windows", size, runs) tm:t_ime! '{ @ -> u:b_lur top }
+  _ := ("floats-to-8-bits", size, runs) tm:t_ime! '{ @ -> pn:e_ight top }
+  h * w
+}
+
+_ := u:s_ize! (270, 480)
+_ := u:s_ize! (540, 960)
+_ := u:s_ize! (1080, 1920)

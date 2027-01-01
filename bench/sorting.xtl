@@ -1,0 +1,61 @@
+## Sorting and grouping in the evaluator (docs/speed.md): what building
+## a grid or a hierarchy over N points is made of. Sorting Floats, the
+## order of Floats and of Int keys, the cell of each point, rows taken
+## in a new order, and the groups of equal keys (where each starts and
+## how many it holds), for N of ten thousand to a million; and running
+## sums, which for Floats are kept small.
+## Run: bin/vizforge run bench/sorting.xtl [RUNS]   (5 runs unless given)
+"tm:" u_se< "Timing"
+
+## u:n_oise (n, k): n Floats from 0 to 1, the same every run; k picks
+## the sequence.
+u:n_oise := { (n, k) ->
+  x := 43758.5453 * s_in k + 12.9898 * f_loat r_ange n
+  x - f_loat f_loor x
+}
+
+## u:c_ells pts: the cell of each point of the unit cube in a grid of
+## 32 a side, numbered from 1.
+u:c_ells := { pts -> 1 + '+ r_/_2 ((s_hape pts) r_eshape 1 32 1024) * f_loor 32.0 * pts }
+
+## u:g_roups keys: the keys in order, where each run of equal keys
+## starts and how many it holds.
+u:g_roups := { keys ->
+  sorted := (g_rade keys) s_elect keys
+  starts := w_here 1 c_at (1 d_rop sorted) != -1 d_rop sorted
+  (sorted, starts, (1 d_rop starts c_at 1 + t_ally keys) - starts)
+}
+
+runs := f_loor f_irst (n_umbers e_nlist []ARGS) c_at 5.0
+
+## u:s_ize! n: the kernels on n items.
+u:s_ize! := { n ->
+  x := u:n_oise (n, 1.0)
+  pts := (n c_at 3) r_eshape u:n_oise (3 * n, 2.0)
+  keys := u:c_ells pts
+  order := g_rade keys
+  _ := ("sort-floats", n, runs) tm:t_ime! '{ @ -> s_ort x }
+  _ := ("grade-floats", n, runs) tm:t_ime! '{ @ -> g_rade x }
+  _ := ("cell-keys", n, runs) tm:t_ime! '{ @ -> u:c_ells pts }
+  _ := ("grade-int-keys", n, runs) tm:t_ime! '{ @ -> g_rade keys }
+  _ := ("rows-in-order", n, runs) tm:t_ime! '{ @ -> order s_elect pts }
+  _ := ("group-by-key", n, runs) tm:t_ime! '{ @ -> u:g_roups keys }
+  n
+}
+
+## u:s_cans! n: running sums of n Floats and of n Ints. The Float scan
+## is quadratic in n (X_eTaL's ask D15), so it is kept small.
+u:s_cans! := { n ->
+  x := u:n_oise (n, 1.0)
+  k := f_loor 100.0 * x
+  _ := ("running-sum-floats", n, runs) tm:t_ime! '{ @ -> '+ s_\ x }
+  _ := ("running-sum-ints", n, runs) tm:t_ime! '{ @ -> '+ s_\ k }
+  n
+}
+
+_ := u:s_ize! 10000
+_ := u:s_ize! 100000
+_ := u:s_ize! 1000000
+_ := u:s_cans! 2000
+_ := u:s_cans! 4000
+_ := u:s_cans! 8000

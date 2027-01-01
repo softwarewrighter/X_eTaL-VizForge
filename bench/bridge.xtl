@@ -1,0 +1,32 @@
+## The cost of crossing from X_eTaL to the host's native functions
+## (docs/speed.md): a call that carries a name and gives a number, the
+## same through the typed face of xtl/Host.xtl (which traps and names
+## errors), a megabyte of text each way, and starting a program.
+## Run: bin/vizforge run bench/bridge.xtl DIR [RUNS]   (files go in DIR; 5 runs unless given)
+"tm:" u_se< "Timing"
+"ho:" u_se< "Host"
+"n:" u_se< "HostNative"
+
+dir := d_isclose 1 s_elect []ARGS
+runs := f_loor f_irst (n_umbers e_nlist 1 d_rop []ARGS) c_at 5.0
+none := 0 t_ake e_nclose ""
+
+## A megabyte of text: 16384 lines of 63 letters and a newline.
+line := (63 r_eshape "vizforge ") c_at r_avel []U_CHAR 10
+text := (16384 * 64) r_eshape line
+path := dir c_at "/bridge.txt"
+
+## One native call, and one through the typed face: the count goes on.
+u:n_ative := { k -> k + n:h_as "HOME" }
+u:t_yped := { k -> k + ho:e_nv? "HOME" }
+## One program started and waited for: its status added to the count.
+u:l_aunch := { k ->
+  (_, status, _, _, _) := ho:r_un ho:c_ommand ("/bin/sh", "-c" "exit 0")
+  k + 1 + status
+}
+
+_ := ("native-call", 10000, runs) tm:t_ime! '{ @ -> 10000 'u:n_ative p_ower 0 }
+_ := ("typed-call", 10000, runs) tm:t_ime! '{ @ -> 10000 'u:t_yped p_ower 0 }
+_ := ("text-to-host-1MiB", 1, runs) tm:t_ime! '{ @ -> text ho:w_rite path }
+_ := ("text-from-program-1MiB", 1, runs) tm:t_ime! '{ @ -> t_ally ho:o_utput ho:c_ommand ("/bin/cat", 1 r_eshape e_nclose path) }
+_ := ("run-a-program", 200, runs) tm:t_ime! '{ @ -> 200 'u:l_aunch p_ower 0 }

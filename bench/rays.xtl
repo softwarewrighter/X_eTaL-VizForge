@@ -1,0 +1,122 @@
+## Rays as whole arrays in the evaluator (docs/speed.md): arithmetic on
+## N by 3 rows, and N rays against a sphere, a box and a triangle, for
+## N of ten thousand to a million; then every pair of R rays and T
+## boxes or triangles with the nearest hit of each ray, which is what a
+## tracer without a hierarchy does.
+## Run: bin/vizforge run bench/rays.xtl [RUNS]   (5 runs unless given)
+"tm:" u_se< "Timing"
+
+## u:n_oise (n, k): n Floats from 0 to 1, the same every run; k picks
+## the sequence.
+u:n_oise := { (n, k) ->
+  x := 43758.5453 * s_in k + 12.9898 * f_loat r_ange n
+  x - f_loat f_loor x
+}
+
+## u:r_ows (n, k): n rows of three such Floats.
+u:r_ows := { (n, k) -> (n c_at 3) r_eshape u:n_oise (3 * n, k) }
+
+## u:w_ide v: each value of a vector beside its row, N to N by 3.
+u:w_ide := { v -> o_\ (3 c_at t_ally v) r_eshape v }
+
+## n u:a_ll v: one row of three for every one of n rows.
+u:a_ll := { n v -> (n c_at 3) r_eshape v }
+
+## a u:d_ot b: the dot product of each row of a with the same row of b.
+u:d_ot := { a b -> '+ r_/_2 a * b }
+
+## a u:c_ross b: the cross product, row by row.
+u:c_ross := { a b -> ((1 o_-_2 a) * 2 o_-_2 b) - (2 o_-_2 a) * 1 o_-_2 b }
+
+## u:u_nit d: each row scaled to length 1.
+u:u_nit := { d -> d / u:w_ide s_qrt d u:d_ot d }
+
+## u:s_phere (o, d): rays from o along unit d against a sphere of
+## radius 1 at 0 0 5: the distance to the near side, 1e30 for a miss.
+u:s_phere := { (o, d) ->
+  oc := o - (t_ally o) u:a_ll 0.0 0.0 5.0
+  b := oc u:d_ot d
+  disc := (b * b) - (oc u:d_ot oc) - 1.0
+  hit := f_loat disc >= 0.0
+  (hit * (n_eg b) - s_qrt 0.0 m_ax disc) + 1e30 * 1.0 - hit
+}
+
+## u:b_ox (o, d, lo, hi): the slab test of each ray against the box of
+## the same row: the distance where it enters, 1e30 for a miss.
+u:b_ox := { (o, d, lo, hi) ->
+  inv := 1.0 / d
+  t1 := (lo - o) * inv
+  t2 := (hi - o) * inv
+  near := 0.0 m_ax 'm_ax r_/_2 t1 m_in t2
+  far := 'm_in r_/_2 t1 m_ax t2
+  hit := f_loat far >= near
+  (hit * near) + 1e30 * 1.0 - hit
+}
+
+## u:t_ri (o, d, v0, e1, e2): each ray against the triangle of the same
+## row (a corner and two edges), after Moller and Trumbore: the
+## distance, 1e30 for a miss.
+u:t_ri := { (o, d, v0, e1, e2) ->
+  p := d u:c_ross e2
+  det := e1 u:d_ot p
+  inv := 1.0 / det + 1e-30 * f_loat det = 0.0
+  tv := o - v0
+  u := inv * tv u:d_ot p
+  q := tv u:c_ross e1
+  v := inv * d u:d_ot q
+  t := inv * e2 u:d_ot q
+  hit := f_loat (u >= 0.0) & (v >= 0.0) & ((u + v) <= 1.0) & t > 1e-9
+  (hit * t) + 1e30 * 1.0 - hit
+}
+
+## (r, t) u:p_airs rows: r rows set beside each of t things: r times t
+## rows, the first row t times, then the second.
+u:p_airs := { (r, t) rows -> ((r * t) c_at 3) r_eshape o_\_12 (t c_at r c_at 3) r_eshape rows }
+
+## (r, t) u:n_ear dist: the least of each ray's t distances.
+u:n_ear := { (r, t) dist -> 'm_in r_/_2 (r c_at t) r_eshape dist }
+
+runs := f_loor f_irst (n_umbers e_nlist []ARGS) c_at 5.0
+
+## u:s_ingle! n: the kernels on n rays.
+u:s_ingle! := { n ->
+  o := u:r_ows (n, 1.0)
+  d := u:u_nit (u:r_ows (n, 2.0)) - 0.5
+  t := u:n_oise (n, 3.0)
+  lo := n u:a_ll 0.2 0.2 0.2
+  hi := n u:a_ll 0.8 0.8 0.8
+  v0 := n u:a_ll 0.1 0.1 0.5
+  e1 := n u:a_ll 0.8 0.0 0.0
+  e2 := n u:a_ll 0.0 0.8 0.0
+  _ := ("scale-add", n, runs) tm:t_ime! '{ @ -> o + d * 2.5 }
+  _ := ("points-on-rays", n, runs) tm:t_ime! '{ @ -> o + d * u:w_ide t }
+  _ := ("dot", n, runs) tm:t_ime! '{ @ -> o u:d_ot d }
+  _ := ("normalize", n, runs) tm:t_ime! '{ @ -> u:u_nit o }
+  _ := ("cross", n, runs) tm:t_ime! '{ @ -> o u:c_ross d }
+  _ := ("ray-sphere", n, runs) tm:t_ime! '{ @ -> u:s_phere (o, d) }
+  _ := ("ray-box", n, runs) tm:t_ime! '{ @ -> u:b_ox (o, d, lo, hi) }
+  _ := ("ray-triangle", n, runs) tm:t_ime! '{ @ -> u:t_ri (o, d, v0, e1, e2) }
+  n
+}
+
+## u:b_atch! (r, t): r rays against each of t boxes and t triangles.
+u:b_atch! := { (r, t) ->
+  o := u:r_ows (r, 1.0)
+  d := u:u_nit (u:r_ows (r, 2.0)) - 0.5
+  lo := 0.9 * u:r_ows (t, 4.0)
+  hi := lo + 0.1
+  e1 := 0.2 * (u:r_ows (t, 5.0)) - 0.5
+  e2 := 0.2 * (u:r_ows (t, 6.0)) - 0.5
+  m := r * t
+  size := (f_ormat r) c_at "x" c_at f_ormat t
+  _ := ("rays-x-boxes", size, runs) tm:t_ime! '{ @ -> (r, t) u:n_ear u:b_ox ((r, t) u:p_airs o, (r, t) u:p_airs d, m u:a_ll lo, m u:a_ll hi) }
+  _ := ("rays-x-triangles", size, runs) tm:t_ime! '{ @ -> (r, t) u:n_ear u:t_ri ((r, t) u:p_airs o, (r, t) u:p_airs d, m u:a_ll lo, m u:a_ll e1, m u:a_ll e2) }
+  m
+}
+
+_ := u:s_ingle! 10000
+_ := u:s_ingle! 100000
+_ := u:s_ingle! 1000000
+_ := u:b_atch! (1000, 100)
+_ := u:b_atch! (10000, 100)
+_ := u:b_atch! (1000, 1000)
