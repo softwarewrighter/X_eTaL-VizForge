@@ -113,6 +113,13 @@ shows the program's own line as "called from the program here".
 - `ho:u_sage` gives memory, open files and running programs, for the
   long-run checks the plan asks of every repeated job.
 
+### Files of bytes
+
+`[]B_PUT`, `[]B_GET`, `[]B_GETR` and `[]B_SIZE` read and write the
+disk's files as they are, as under plain `xetal`. The bridge's store
+does not pass bytes on (ask VE6), so the host wraps it
+(`host/crates/vizforge/src/store.rs`) and sends them to the disk.
+
 ### What `doctor` reports
 
 The platform, `ffmpeg` and `ffprobe` (found on `PATH`, and their
@@ -186,7 +193,7 @@ the Linux GPU rows (`nvidia-smi`, `lspci`) are tested only on stored
 output (`tests/checks.xtl`); they are to be looked at on the first
 Linux machine with a GPU.
 
-### D6 (before step 5, 2027-01-01): what was run on Linux x86_64
+### D6 (before step 5, 2026-12-31): what was run on Linux x86_64
 
 The whole gate (`just tools`, `just xetal`, `just gate`) was run from a
 fresh clone in a cloud container: Ubuntu 24.04, x86_64, 4 cores of an

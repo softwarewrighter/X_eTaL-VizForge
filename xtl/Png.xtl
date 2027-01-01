@@ -1,0 +1,113 @@
+## Png: a picture of 8 bits a channel written as a PNG file, in X_eTaL:
+## gray, gray with alpha, RGB or RGBA. The pixels are stored, not
+## compressed: each row is one stored block of the zlib stream and one
+## IDAT chunk, so the checksums of all rows are computed together, as
+## whole arrays. Any PNG reader reads the file.
+## Import it with an alias of your choice: "pn:" u_se< "Png".
+## A picture is h by w by c Ints from 0 to 255, c being 1 (gray), 2
+## (gray, alpha), 3 (red, green, blue) or 4 (with alpha), rows from the
+## top. A row holds at most 65534 bytes (16383 RGBA pixels).
+## The checksums follow the PNG specification (its CRC appendix) and
+## RFC 1950 (Adler-32), written from their definitions.
+
+## The CRC-32 of each one-byte message from a register of 0: the
+## table of the PNG specification, all 256 at once.
+h:table := 8 '{ c -> (1 s_hiftRight c) b_itXor 3988292384 * c b_itAnd 1 } p_ower (r_ange 256) - 1
+
+## The register after one more byte of 0, for every register in s.
+h:s_tep := { s -> (8 s_hiftRight s) b_itXor (1 + s b_itAnd 255) s_elect h:table }
+
+## One round of building the table of places: the rows so far, the
+## registers of a byte k places from the end, and the register the
+## starting value has become.
+h:r_ound := { (rows, cur, start) -> (rows c_at cur, h:s_tep cur, h:s_tep start) }
+
+## pn:c_rcs m: the CRC-32 of each row of a matrix of byte values (Ints
+## from 0 to 255), as the PNG specification defines it. The CRC is
+## linear over the bits, so a message's CRC is the exclusive or of what
+## each byte gives at its place: one lookup a byte and one reduce a
+## row, with no loop over the bytes.
+## >> "pn:" u_se< "Png"
+## >> pn:c_rcs 2 4 r_eshape 73 69 78 68 73 68 65 84
+## 2923585666 900662814
+l:c_rcs := { m ->
+  n_ot 2 = t_ally s_hape m ? []P_ANIC "Png crcs: wants a matrix of byte values, got shape " c_at f_ormat s_hape m
+  n := 2 s_elect s_hape m
+  (places, _, start) := n 'h:r_ound p_ower (0 t_ake 0, h:table, 4294967295)
+  at := (s_hape m) r_eshape 256 * n - r_ange n
+  4294967295 b_itXor start b_itXor 'b_itXor r_/_2 (1 + m + at) s_elect places
+}
+
+## pn:c_rc v: the CRC-32 of one vector of byte values.
+## >> "pn:" u_se< "Png"
+## >> pn:c_rc []U_CS "123456789"
+## 3421780262
+l:c_rc := { v -> f_irst l:c_rcs (1 c_at t_ally v) r_eshape v }
+
+## pn:a_dler v: the Adler-32 checksum (RFC 1950) of a vector of byte
+## values: two sums, the second weighting each byte by how many bytes
+## follow it, so both are whole-array reductions.
+## >> "pn:" u_se< "Png"
+## >> pn:a_dler []U_CS "Wikipedia"
+## 300286872
+l:a_dler := { v ->
+  n := t_ally v
+  a := (1 + '+ r_/ 0 c_at v) m_od 65521
+  b := (n + '+ r_/ 0 c_at v * (n + 1) - r_ange n) m_od 65521
+  a + 65536 * b
+}
+
+## The four bytes of each Int in v, most significant first: a matrix of
+## one row an Int.
+h:f_our := { v -> o_\ 256 256 256 256 e_ncode v }
+
+## One chunk for each row of m, all of one kind: length, kind, data and
+## CRC, as a matrix of byte values.
+h:c_hunks := { kind m ->
+  rows := t_ally m
+  tagged := ((rows c_at 4) r_eshape []U_CS kind) c_at_2 m
+  ((rows c_at 4) r_eshape r_avel h:f_our 1 r_eshape 2 s_elect s_hape m) c_at_2 tagged c_at_2 h:f_our l:c_rcs tagged
+}
+
+## One chunk from a vector of byte values, as a vector.
+h:c_hunk := { kind v -> r_avel kind h:c_hunks (1 c_at t_ally v) r_eshape v }
+
+## The color type of the PNG header for 1 to 4 channels.
+h:k_ind := { c -> c s_elect 0 4 2 6 }
+
+## pn:b_ytes pic: the PNG file of a picture, as a Byte vector. The
+## picture is h by w by c Ints from 0 to 255 (see the header).
+## >> "pn:" u_se< "Png"
+## >> t_ally pn:b_ytes 2 3 3 r_eshape 0
+## 129
+## >> i_nt 8 t_ake pn:b_ytes 1 1 1 r_eshape 255
+## 137 80 78 71 13 10 26 10
+l:b_ytes := { pic ->
+  n_ot 3 = t_ally s_hape pic ? []P_ANIC "Png bytes: wants a picture h by w by c, got shape " c_at f_ormat s_hape pic
+  h := 1 s_elect s_hape pic
+  w := 2 s_elect s_hape pic
+  c := 3 s_elect s_hape pic
+  n_ot (c >= 1) & c <= 4 ? []P_ANIC "Png bytes: wants 1 to 4 channels, got " c_at f_ormat c
+  (h < 1) | w < 1 ? []P_ANIC "Png bytes: wants at least one pixel, got shape " c_at f_ormat s_hape pic
+  len := 1 + w * c
+  len > 65535 ? []P_ANIC "Png bytes: a row of " c_at (f_ormat len) c_at " bytes does not fit one stored block (65535)"
+  (('m_in r_/ r_avel pic) < 0) | ('m_ax r_/ r_avel pic) > 255 ? []P_ANIC "Png bytes: wants values from 0 to 255"
+  lines := ((h c_at 1) r_eshape 0) c_at_2 (h c_at w * c) r_eshape pic
+  last := (h c_at 1) r_eshape (r_ange h) = h
+  head := last c_at_2 (h c_at 4) r_eshape (r_ev 256 256 e_ncode len) c_at r_ev 256 256 e_ncode 65535 - len
+  sig := 137 80 78 71 13 10 26 10
+  ihdr := "IHDR" h:c_hunk (r_avel h:f_our w c_at h) c_at 8 c_at (h:k_ind c) c_at 0 0 0
+  sum := r_avel h:f_our 1 r_eshape l:a_dler r_avel lines
+  b_yte sig c_at ihdr c_at ("IDAT" h:c_hunk 120 1) c_at (r_avel "IDAT" h:c_hunks head c_at_2 lines) c_at ("IDAT" h:c_hunk sum) c_at "IEND" h:c_hunk 0 t_ake 0
+}
+
+## pic pn:w_rite path: writes the picture's PNG file, and gives how
+## many bytes it wrote.
+l:w_rite := { pic path -> (l:b_ytes pic) []B_PUT path }
+
+## pn:e_ight x: Floats from 0 to 1 as Ints from 0 to 255, rounded, with
+## values outside clamped: what a picture of Floats is written as.
+## >> "pn:" u_se< "Png"
+## >> pn:e_ight 0.0 0.5 1.0 1.5
+## 0 128 255 255
+l:e_ight := { x -> f_loor 0.5 + 255.0 * 0.0 m_ax 1.0 m_in x }

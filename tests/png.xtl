@@ -1,0 +1,58 @@
+## Tests of xtl/Png.xtl beyond its doc examples: the checksums against
+## published values, the layout of a file, and a picture read back by
+## FFmpeg, an independent decoder. Each check prints "ok" and what it
+## checked; a failure stops the run with []P_ANIC (exit status 1), so
+## scripts/test.sh fails. Files are written only in a temporary
+## directory this test makes.
+## Run: just run tests/png.xtl
+"pn:" u_se< "Png"
+"ho:" u_se< "Host"
+
+## (what, got, want) u:s_ame: ok when the two values match exactly.
+u:s_ame := { (what, got, want) ->
+  n_ot got m_atch want ? []P_ANIC "FAIL " c_at what c_at ": got " c_at (f_ormat got) c_at ", want " c_at f_ormat want
+  "ok   " c_at what
+}
+
+## The code of the error a function of @ raises.
+u:c_ode := { f_n -> 'f_n []T_RAP '{ e -> []R_ECOVER []E_CODE e } }
+
+## Checksums: the check values every CRC-32 and Adler-32 table lists.
+u:s_ame ("crc of 123456789 is cbf43926", pn:c_rc []U_CS "123456789", 3421780262)
+u:s_ame ("crc of IEND is ae426082", pn:c_rc []U_CS "IEND", 2923585666)
+u:s_ame ("crc of one byte", pn:c_rc 1 r_eshape 97, 3904355907)
+u:s_ame ("crcs of the rows of a matrix, each its own", pn:c_rcs 2 4 r_eshape ([]U_CS "IEND") c_at []U_CS "IDAT", 2923585666 900662814)
+u:s_ame ("adler of Wikipedia is 11e60398", pn:a_dler []U_CS "Wikipedia", 300286872)
+u:s_ame ("adler of nothing is 1", pn:a_dler 0 t_ake 0, 1)
+
+## The layout of a 3 by 2 RGB picture: signature, IHDR, four IDAT
+## chunks (the stream's head, a row each, its checksum), IEND.
+rgb := 2 3 3 r_eshape 255 0 0  0 255 0  0 0 255  10 20 30  40 50 60  70 80 90
+file := i_nt pn:b_ytes rgb
+u:s_ame ("the signature", 8 t_ake file, 137 80 78 71 13 10 26 10)
+u:s_ame ("IHDR: 3 wide, 2 high, 8 bits, color type 2", 17 t_ake 8 d_rop file, 0 0 0 13 73 72 68 82 0 0 0 3 0 0 0 2 8)
+u:s_ame ("color type, no interlace", 4 t_ake 25 d_rop file, 2 0 0 0)
+u:s_ame ("the file ends with IEND and its crc", -12 t_ake file, 0 0 0 0 73 69 78 68 174 66 96 130)
+u:s_ame ("its length: 8 + 25 + 14 + 2 rows of 27 + 16 + 12", t_ally file, 129)
+u:s_ame ("RGBA is color type 6", 1 t_ake 25 d_rop i_nt pn:b_ytes 1 1 4 r_eshape 1 2 3 4, 1 r_eshape 6)
+u:s_ame ("gray is color type 0", 1 t_ake 25 d_rop i_nt pn:b_ytes 1 1 1 r_eshape 7, 1 r_eshape 0)
+
+## Bad pictures fail with a message, never a wrong file.
+u:s_ame ("a matrix is refused", u:c_ode '{ @ -> f_ormat t_ally pn:b_ytes 2 3 r_eshape 0 }, "panic")
+u:s_ame ("five channels are refused", u:c_ode '{ @ -> f_ormat t_ally pn:b_ytes 1 1 5 r_eshape 0 }, "panic")
+u:s_ame ("a value above 255 is refused", u:c_ode '{ @ -> f_ormat t_ally pn:b_ytes 1 1 3 r_eshape 256 }, "panic")
+u:s_ame ("a negative value is refused", u:c_ode '{ @ -> f_ormat t_ally pn:b_ytes 1 1 3 r_eshape -1 }, "panic")
+
+## Floats from 0 to 1 become 0 to 255, rounded and clamped.
+u:s_ame ("eight bits of a Float", pn:e_ight -0.5 0.0 0.5 1.0 2.0, 0 0 128 255 255)
+
+## Read back by FFmpeg as raw bytes: the very numbers written.
+dir := ho:t_emp "vizforge-png"
+rgba := 5 7 4 r_eshape (37 * r_ange 5 * 7 * 4) m_od 256
+_ := rgba pn:w_rite dir c_at "/a.png"
+_ := ho:o_utput ho:c_ommand ("ffmpeg", "-v" "error" "-y" "-i" c_at (e_nclose dir c_at "/a.png") c_at "-f" "rawvideo" "-pix_fmt" "rgba" c_at e_nclose dir c_at "/a.raw")
+u:s_ame ("FFmpeg reads a 7 by 5 RGBA picture back exactly", i_nt []B_GET dir c_at "/a.raw", r_avel rgba)
+_ := (2 3 1 r_eshape 0 50 100 150 200 250) pn:w_rite dir c_at "/g.png"
+_ := ho:o_utput ho:c_ommand ("ffmpeg", "-v" "error" "-y" "-i" c_at (e_nclose dir c_at "/g.png") c_at "-f" "rawvideo" "-pix_fmt" "gray" c_at e_nclose dir c_at "/g.raw")
+u:s_ame ("and a gray one", i_nt []B_GET dir c_at "/g.raw", 0 50 100 150 200 250)
+_ := ho:c_lear dir

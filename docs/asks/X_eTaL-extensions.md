@@ -11,6 +11,7 @@ ledger is `docs/xetal-asks.md`; none of these is in it.
 | VE3 | open | The image extension: alpha, 16 bits a channel, and a float format |
 | VE4 | open | An error code an extension chooses |
 | VE5 | open | A documented way for a host to share X_eTaL's crates with the bridge |
+| VE6 | open; worked around in the host | Files of bytes through the bridge's store |
 
 ## VE1: a general process extension
 
@@ -86,3 +87,33 @@ the crates in a way that a dependent can override (a `[patch]` table
 is one).
 
 Meanwhile: the link, made in VizForge's own clone under `work/`.
+
+## VE6: files of bytes through the bridge's store
+
+Found in step 5, at X_eTaL-extensions `4eeba00` and X_eTaL `23c71ea3`,
+on Linux x86_64. `ExtStore` (`crates/xetal-ext-bridge/src/lib.rs`)
+implements `get`, `put`, `line`, `show` and `take_shown` of X_eTaL's
+`Store` and passes each on to the store it wraps, but not `get_bytes`
+and `put_bytes`. Those fall back on the trait's defaults, which are
+for a store that keeps text. So under any host built on the bridge
+(`xetal-x`, `vizforge`) a program that is right under plain `xetal`
+writes a wrong file and cannot read a right one:
+
+```
+(b_yte 0 1 127 128 200 255) []B_PUT "o.bin"
+i_nt []B_GET "o.bin"
+```
+
+Plain `xetal` writes six bytes and reads them back. Through the bridge
+the file holds 21 bytes of text (U+FFFF, `bytes:`, then
+`00017f80c8ff`), and `[]B_GET` of a file of bytes that are not UTF-8
+fails with `error[io]: ... stream did not contain valid UTF-8`. No
+error is raised on writing: the count returned is 6.
+
+Ask: `ExtStore` passes `get_bytes` and `put_bytes` to the store it
+wraps for a path that is not `ext:`, as it does the other five.
+
+Meanwhile: `host/crates/vizforge/src/store.rs` wraps the bridge's store
+and sends bytes to the disk; a test of the host
+(`bytes_reach_the_disk_as_bytes_and_come_back`) holds it. When VE6
+lands the wrapper goes and the test stays.

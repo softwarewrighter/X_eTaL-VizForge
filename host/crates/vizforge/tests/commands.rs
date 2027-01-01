@@ -113,3 +113,29 @@ fn doctor_reports_platform_ffmpeg_fonts_and_gpu() {
         .any(|r| r.contains(" missing ") || r.contains(" broken "));
     assert_eq!(run.status.code(), Some(i32::from(lacking)), "{said}");
 }
+
+#[test]
+fn bytes_reach_the_disk_as_bytes_and_come_back() {
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("commands");
+    let data = dir.join("bytes.bin");
+    let given = dir.join("given.bin");
+    std::fs::create_dir_all(&dir).expect("a directory for the test's files");
+    std::fs::write(&given, [0xff_u8, 0x00, 0x80]).expect("bytes are written");
+    let file = program(
+        "bytes.xtl",
+        &format!(
+            "(b_yte 0 1 127 128 200 255) []B_PUT \"{}\"\ni_nt []B_GET \"{}\"\ni_nt []B_GETR (\"{}\", 1, 2)\n[]B_SIZE \"{}\"\n",
+            data.display(),
+            given.display(),
+            given.display(),
+            data.display()
+        ),
+    );
+    let run = vizforge(&["run", &file]);
+    assert_eq!(text(&run.stderr), "");
+    assert_eq!(text(&run.stdout), "6\n255 0 128\n0 128\n6\n");
+    assert_eq!(
+        std::fs::read(&data).expect("the file is there"),
+        [0, 1, 127, 128, 200, 255]
+    );
+}

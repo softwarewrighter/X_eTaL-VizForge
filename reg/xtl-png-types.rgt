@@ -1,0 +1,2 @@
+command = 'bin/vizforge xetal type xtl/Png.xtl; echo "status $?"'
+exit_code = 0

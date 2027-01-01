@@ -1,6 +1,6 @@
 number = 5
 slug = "speed-and-gpu-trial"
-status = "pending"
+status = "in-progress"
 description = "Measure before the design depends on it; decide O2 and take a position on O3...."
 role = "production"
 context_files = []

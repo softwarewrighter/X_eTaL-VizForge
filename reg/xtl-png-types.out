@@ -1,0 +1,7 @@
+l:c_rcs : Int -> Int
+l:c_rc : Int -> Int
+l:a_dler : Int -> Int
+l:b_ytes : Int -> Byte
+l:w_rite : Int -> Char -> Int
+l:e_ight : Float -> Int
+status 0

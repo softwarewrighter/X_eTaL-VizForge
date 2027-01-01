@@ -87,7 +87,8 @@ fn placed(d: Diagnostic, command: &Command, host: &Host) -> Diagnostic {
 }
 
 /// X_eTaL's drawing store (pictures as numbered SVG files), wrapped so
-/// `ext:` paths reach the extension.
+/// `ext:` paths reach the extension, and again so files of bytes reach
+/// the disk (`store.rs`).
 fn install_store(draw: Option<String>, command: &Command, registry: xetal_ext_loader::Registry) {
     let dir = draw
         .or_else(|| std::env::var("XETAL_DRAW").ok())
@@ -101,7 +102,7 @@ fn install_store(draw: Option<String>, command: &Command, registry: xetal_ext_lo
     .unwrap_or_else(|| command.stage().to_string());
     let notify = |path: &std::path::Path| eprintln!("drawn {}", path.display());
     let inner = xetal_store::Drawing::new(dir, &stem, notify, None);
-    let store = xetal_ext_bridge::ExtStore::new(inner, registry);
+    let store = crate::store::DiskBytes(xetal_ext_bridge::ExtStore::new(inner, registry));
     xetal_store::install(Arc::new(store));
 }
 

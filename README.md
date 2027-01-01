@@ -15,9 +15,11 @@ algorithms are X_eTaL; Rust supplies only what X_eTaL cannot do
   devices of this machine.
 - `vizforge xetal ...` is X_eTaL's own command line in the same host
   (`type`, `lint`, `doc --test`, `eval`).
-- Two libraries: `xtl/Host.xtl` (running other programs, environment
-  variables, temporary directories, replacing a file in one step) and
-  `xtl/Approx.xtl` (comparing arrays of numbers within a tolerance).
+- Three libraries: `xtl/Host.xtl` (running other programs, environment
+  variables, temporary directories, replacing a file in one step),
+  `xtl/Approx.xtl` (comparing arrays of numbers within a tolerance) and
+  `xtl/Png.xtl` (a picture of 8 bits a channel written as a PNG file,
+  stored without compression).
 - The build and the checks below.
 
 There is no modeling or rendering yet.
