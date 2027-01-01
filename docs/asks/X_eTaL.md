@@ -6,8 +6,8 @@ an extension; two asks are its own.
 
 | Id | State | Ask |
 | -- | ----- | --- |
-| VX1 | open | The library path as a value a host gives, not only `XETAL_PATH` |
-| VX2 | open | An empty `[lints]` table in each crate's manifest |
+| VX1 | landed at X_eTaL `e1570044`; taken up | The library path as a value a host gives, not only `XETAL_PATH` |
+| VX2 | landed at X_eTaL `e1570044`; taken up | An empty `[lints]` table in each crate's manifest |
 
 ## VX1: the library path as a value a host gives
 
@@ -22,6 +22,14 @@ lists directories searched after `XETAL_PATH`.
 
 Meanwhile: the second run costs a few milliseconds and is invisible to
 the user; `host/crates/vizforge/src/xetal.rs` holds it.
+
+Landed at X_eTaL `e1570044` (its D268), as
+`xetal_command::set_library_path(dirs)`, called once before
+`xetal_command::run`: a setting of the process, not the field of
+`Host` that was asked, because libraries are found in crates below the
+command line. It serves VizForge as well; nothing more is asked.
+`vizforge` calls it and no longer runs itself again
+(`docs/design.md`, D10).
 
 ## VX2: an empty `[lints]` table in each crate's manifest
 
@@ -38,6 +46,10 @@ or at least in those a host names (`xetal-command`, `xetal-base`,
 
 Meanwhile: `host/Cargo.toml` has no `[workspace.lints]` and each crate
 states its lints (`docs/design.md`, D2).
+
+Landed at X_eTaL `e1570044` as asked. `host/Cargo.toml` has its
+`[workspace.lints]` table again and no warning (`docs/design.md`,
+D10).
 
 ## Depends on (asked by others; not asked again)
 

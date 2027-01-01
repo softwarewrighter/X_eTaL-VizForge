@@ -58,7 +58,8 @@ published beside Bloodshot's.
 
 ## What exists already
 
-Read for this plan: X_eTaL, X_eTaL-libraries (8c04068),
+Read for this plan (the pins have moved since: `docs/ecosystem.md`,
+"Since the audit"): X_eTaL, X_eTaL-libraries (8c04068),
 X_eTaL-extensions (4eeba00), X_eTaL-gpu (2b2ab94), X_eTaL-graphics
 (6611d8d), X_eTaL-shaders (06c14f4), try-3D-modelling-engines, and the
 Bob (1.1.1) and Sculta (0.4.8-dev) clones: their documents and exports,
@@ -402,6 +403,12 @@ steps 1 to 4); Linux aarch64 in a container on it (step 4: build,
 warnings, tests); Linux x86_64 in a cloud container without a GPU (the
 whole gate, and the evaluator half of step 5: `docs/design.md`, D6).
 Next is an Arch Linux machine with a GPU, which finishes step 5.
+
+The asks of steps 2 to 5 landed in the siblings on 2026-12-31 and were
+taken up in step 50 (asks-landed, worked out of order beside step 5):
+the four pins moved, each in its own commit with the gate passing, and
+the workarounds went (`docs/design.md`, D10; `docs/asks/`). One ask is
+open, VE7.
 
 ## Testing
 

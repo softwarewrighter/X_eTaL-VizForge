@@ -7,9 +7,9 @@ already shows.
 
 | Id | State | Ask |
 | -- | ----- | --- |
-| VG1 | open | Move `XETAL_COMMIT` to the X_eTaL the libraries pin |
-| VG2 | open | A range should not be written out as a constant |
-| VG3 | open | Bring `components/lower/README.md` up to date |
+| VG1 | landed at X_eTaL-gpu `362f0b6`; pin moved here | Move `XETAL_COMMIT` to the X_eTaL the libraries pin |
+| VG2 | landed at X_eTaL-gpu `362f0b6` | A range should not be written out as a constant |
+| VG3 | landed at X_eTaL-gpu `362f0b6` | Bring `components/lower/README.md` up to date |
 
 Candidates that step 5 confirms or drops, not asks yet: a loop over
 primitives is unrolled, so program size grows with the scene
@@ -31,6 +31,15 @@ repository's own gate was not run.
 Meanwhile: VizForge pins X_eTaL-gpu at `2b2ab94` and builds it against
 `23c71ea3` itself (step 3).
 
+Landed at X_eTaL-gpu `362f0b6`: its pin is X_eTaL `d1360677`.
+`GPU_COMMIT` is `362f0b6` here. VizForge's X_eTaL has moved on since
+(`e1570044`, nine commits later, for ask VX1), so X_eTaL-gpu is built
+with its own scripts against its own pin, in its clone, and no longer
+against VizForge's X_eTaL: the lowering reads X_eTaL's Core and must
+be built with the X_eTaL it names. Built so on Linux x86_64 without a
+GPU (`docs/speed.md`). The two pins will drift apart again whenever
+either moves; no ask, since the programs cross as source text.
+
 ## VG2: a range written out as a constant
 
 `r_ange n` is built as data when the program is lowered, so
@@ -42,8 +51,19 @@ the device.
 Meanwhile: pixel numbers are bound as an input, or built from a smaller
 range by `t_able`.
 
+Landed at X_eTaL-gpu `362f0b6`, differently from the ask: there is no
+iota operation in the IR. A static range of 4096 or more consecutive
+Ints lowers to a small table and an add, when it is written
+`r_ange n`. Tried here: `(r_ange 1000000) - 1` summed lowers to 11 KB
+of IR and gives the right answer on the CPU interpreter. Shorter
+ranges and ranges written another way are still constants; VizForge
+writes pixel numbers as `r_ange n`, and asks no more unless step 5's
+GPU half measures a cost.
+
 ## VG3: the lowering's README
 
 `components/lower/README.md` says `^` is refused; `(x) ^ 0.5` lowers to
 `map pow` and runs on the device (tried). A contributor reads this list
 to learn what may be written, so it should match the translator.
+
+Landed at X_eTaL-gpu `362f0b6`.

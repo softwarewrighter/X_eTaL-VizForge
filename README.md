@@ -106,7 +106,9 @@ a timeout and a bound on the output, and several programs can run at
 once. A program that cannot be started is a located error
 (`error[no-program]`); one that ran and failed is a result. The
 header of `xtl/Host.xtl` is the reference, and `docs/design.md` says
-how it works.
+how it works. The Process library of X_eTaL-extensions, which runs the
+programs underneath, can be imported too (`"pr:" u_se< "Process"`): it
+also passes bytes to a program and takes bytes back.
 
 Every `## >>` example in a library is run by `just test`, and each
 example program by a golden in `reg/`.

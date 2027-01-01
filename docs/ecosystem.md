@@ -178,3 +178,23 @@ but never a result.
   hierarchy, f32, compile time, and glass.
 - Two conventions for points exist among the things we use; step 6
   picks one.
+
+## Since the audit: the asks landed
+
+The tables above are the audit as it was made and are kept as its
+record. Every ask it led to has landed, and the pins moved on
+2026-12-31 (`docs/asks/`, `docs/design.md` D10):
+
+| File | Commit | What it brought |
+| ---- | ------ | --------------- |
+| `XETAL_COMMIT` | `e1570044` | a host gives the library path (VX1); `[lints]` in every crate (VX2) |
+| `EXTENSIONS_COMMIT` | `1796fb9c` | the Process extension (VE1), Byte arrays across ABI V1 (VE2), alpha, 16 bits and EXR in image (VE3), error codes (VE4), `docs/hosts.md` (VE5), bytes through the bridge's store (VE6). Its own X_eTaL pin is `b5587e34`, three commits before ours (ask VE7) |
+| `LIBRARIES_COMMIT` | `44702df` | `Within` exports in Glass, Scene and RayTrace (VL1); `v:r_ows` and `v:c_olumns` (VL2) |
+| `GPU_COMMIT` | `362f0b6` | its X_eTaL pin at `d1360677` (VG1), a long range as a table and an add (VG2), the lowering's README (VG3) |
+
+What this changes in the rows above: ABI V1 carries bytes; the image
+extension keeps alpha and writes 16 bits; a general process extension
+exists and `vizforge` links it; Glass can be asked for tolerances that
+single precision meets (its rigid-matrix checks stay at 1e-10).
+Checked on Linux x86_64 without a GPU: the gate passes at these four
+pins, and X_eTaL-gpu builds with its own scripts.

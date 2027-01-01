@@ -70,7 +70,9 @@ was run for `docs/ecosystem.md`.
 ## Files and programs
 
 - `[]ARGS` are the program's arguments. Libraries are found beside the
-  importing file, in `userlibs/`, or on `XETAL_PATH`. Data files are
+  importing file, in `userlibs/`, on `XETAL_PATH`, or in the
+  directories a host gives (`xetal_command::set_library_path`; `vizforge`
+  gives its own). Data files are
   found beside the program that names them.
 - `.xtln` is the typed data format, read without running anything
   (`d_ata<`, `[]X_GET`, `[]X_READ`).

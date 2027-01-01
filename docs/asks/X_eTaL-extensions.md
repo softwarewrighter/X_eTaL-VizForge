@@ -6,12 +6,13 @@ ledger is `docs/xetal-asks.md`; none of these is in it.
 
 | Id | State | Ask |
 | -- | ----- | --- |
-| VE1 | open; built here in step 4, offered | A general process extension |
-| VE2 | open | Bytes across ABI V1 |
-| VE3 | open | The image extension: alpha, 16 bits a channel, and a float format |
-| VE4 | open | An error code an extension chooses |
-| VE5 | open | A documented way for a host to share X_eTaL's crates with the bridge |
-| VE6 | open; worked around in the host | Files of bytes through the bridge's store |
+| VE1 | landed at X_eTaL-extensions `1796fb9c`; taken up | A general process extension |
+| VE2 | landed at `1796fb9c`; used through Process | Bytes across ABI V1 |
+| VE3 | landed at `1796fb9c`; not used yet | The image extension: alpha, 16 bits a channel, and a float format |
+| VE4 | landed at `1796fb9c`; taken up | An error code an extension chooses |
+| VE5 | landed at `1796fb9c`; its script waits on VE7 | A documented way for a host to share X_eTaL's crates with the bridge |
+| VE6 | landed at `1796fb9c`; taken up | Files of bytes through the bridge's store |
+| VE7 | open | Move `XETAL_COMMIT` to X_eTaL `e1570044` or later |
 
 ## VE1: a general process extension
 
@@ -34,6 +35,17 @@ calls an outside tool needs the same. Two limits come from ABI V1: a
 function takes two arguments at most, so a program is described in
 several calls on a handle, and output crosses as text (VE2).
 
+Landed at X_eTaL-extensions `1796fb9c` as the Process extension
+(`"pr:" u_se< "Process"`), made from the crates offered, with bytes
+for standard input and both outputs and an error code for every
+failure. It leaves out three things VizForge's extension had: what the
+platform is, this process's use of the system, and writing or
+replacing a file in one step. Those stay in VizForge's `host`
+extension and are not asked of Process: they serve `doctor` and the
+tests, not running programs. Taken up: `vizforge` links Process, the
+crates `vizforge-proc` and `vizforge-host-proc` are removed, and
+`xtl/Host.xtl` binds Process's functions (`docs/design.md`, D10).
+
 ## VE2: bytes across ABI V1
 
 ABI V1's array dtypes are Bool, Int, Float and Char; tag 5 (bytes) is
@@ -47,6 +59,10 @@ number for each one.
 This is separate from the native hook (X_eTaL's E1): it is needed on
 the typed host path (`xetal-ext-values`) that works today.
 
+Landed at `1796fb9c` as dtype 6 of ABI V1 (`ArrayData::Byte`). Used
+here through the Process library (`pr:i_nputBytes`, `pr:r_unBytes`);
+a check in `tests/host.xtl` sends bytes through a program and back.
+
 ## VE3: the image extension
 
 `im:r_ead` and `im:w_rite!` drop alpha, and write 8 bits a channel
@@ -58,6 +74,11 @@ by 4), a 16-bit PNG path, and one float format (EXR or float TIFF).
 Meanwhile: VizForge writes PNG from X_eTaL with `[]B_PUT` (step 5
 measures it against this extension) and decides in step 21 where
 decoding compressed pictures lives.
+
+Landed at `1796fb9c`: `im:r_eadAlpha`, `im:w_rite16!`, `.exr`, and
+`im:d_epth`. Not used yet: pictures are still written by
+`xtl/Png.xtl`, and steps 20 and 21 decide, with measurements, where
+encoding and decoding live.
 
 ## VE4: an error code an extension chooses
 
@@ -73,6 +94,11 @@ message as now.
 Meanwhile: the convention above, in two private functions of
 `xtl/Host.xtl`.
 
+Landed at `1796fb9c` (`OwnedError::coded`, `ffi:c_oded<`). Taken up:
+the `host` extension's failures are coded and the two private
+functions of `xtl/Host.xtl` are gone. A message now starts with the
+native function's name (`process/start: cannot run ...`).
+
 ## VE5: a documented way for a host to share X_eTaL's crates with the bridge
 
 Found in step 4. `xetal-ext-bridge` names X_eTaL's crates by the path
@@ -87,6 +113,11 @@ the crates in a way that a dependent can override (a `[patch]` table
 is one).
 
 Meanwhile: the link, made in VizForge's own clone under `work/`.
+
+Landed at `1796fb9c`: `docs/hosts.md` and `scripts/link-xetal.sh`.
+The script refuses a host whose X_eTaL is not at X_eTaL-extensions'
+own pin, and VizForge's is three commits later (VE7), so
+`scripts/siblings.sh` still makes the link itself.
 
 ## VE6: files of bytes through the bridge's store
 
@@ -117,3 +148,28 @@ Meanwhile: `host/crates/vizforge/src/store.rs` wraps the bridge's store
 and sends bytes to the disk; a test of the host
 (`bytes_reach_the_disk_as_bytes_and_come_back`) holds it. When VE6
 lands the wrapper goes and the test stays.
+
+Landed at `1796fb9c`: `ExtStore` passes `get_bytes` and `put_bytes`
+on. The host's wrapper is removed; its test stays.
+
+## VE7: move the X_eTaL pin to `e1570044` or later
+
+X_eTaL-extensions `1796fb9c` pins X_eTaL `b5587e34`. VizForge needs
+`e1570044`, three commits later, where its ask VX1 landed
+(`xetal_command::set_library_path`). `docs/hosts.md` says a host and
+X_eTaL-extensions name one X_eTaL commit, and `scripts/link-xetal.sh`
+refuses otherwise:
+
+```
+$ work/extensions/scripts/link-xetal.sh --check
+link-xetal: work/xetal is at e1570044..., XETAL_COMMIT is b5587e34...:
+pin the host's X_eTaL and this repository to one commit
+```
+
+Tried on Linux x86_64 (2026-12-31): the bridge, the SDK, the loader
+and the Process extension at `1796fb9c` build against `e1570044`
+without a warning and VizForge's gate passes. Ask: move the pin, so
+the two agree and the script can be used.
+
+Meanwhile: `scripts/siblings.sh` makes the link itself, as before
+VE5, and the gate is the check that the two build together.

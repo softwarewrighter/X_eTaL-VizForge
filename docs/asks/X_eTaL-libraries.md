@@ -4,8 +4,8 @@ Found at X_eTaL-libraries `8c04068` (2026-12-28), X_eTaL `23c71ea3`.
 
 | Id | State | Ask |
 | -- | ----- | --- |
-| VL1 | open | Glass: tolerances that single precision can meet (X_eTaL-gpu's RL11) |
-| VL2 | open | One convention for points, or converters between the two |
+| VL1 | landed at X_eTaL-libraries `44702df` | Glass: tolerances that single precision can meet (X_eTaL-gpu's RL11) |
+| VL2 | landed at X_eTaL-libraries `44702df` | One convention for points, or converters between the two |
 
 ## VL1: Glass in single precision
 
@@ -20,6 +20,21 @@ parameter.
 Meanwhile: VizForge's own transport (step 17 on) takes its tolerances
 as parameters.
 
+Landed at X_eTaL-libraries `44702df` (its steps 052 and 054) as a
+second set of exports that take the tolerance first, a scalar in
+(0, 0.001]: nine in Glass, and `sc:c_losedWithin`, `sc:e_mittersWithin`,
+`sc:e_mitterAreasWithin`, `sc:e_mitterNormalsWithin`,
+`sc:e_mitterPointsWithin`, `sc:t_ransformEmittersWithin`,
+`rt:r_eflectWithin`, `rt:s_phereNormalsWithin` and `rt:l_ensRaysWithin`.
+What differs from the ask: the checks of a rigid matrix
+(`v:t_ransform`, Scene's transforms) stay at 1e-10, so a scene whose
+transforms are made in single precision still stops there. VizForge
+makes its transforms in the evaluator, in double precision, and hands
+the GPU points already transformed, so nothing more is asked now; if
+step 5's GPU half or step 17 finds a transform that must be built on
+the GPU, that is a new ask then. Nothing here used Glass's old
+tolerances, so nothing is removed.
+
 ## VL2: two conventions for points
 
 Vector3, Scene and RayTrace hold points as N by 3, one row a point.
@@ -29,3 +44,8 @@ point, and Kinematics takes degrees where Trig takes radians. A program
 that poses a rig and renders it converts at every call. VizForge will
 pick one in `docs/design.md` (step 6). Ask: say in each library's
 README which it uses, and give Vector3 a converter both ways.
+
+Landed at X_eTaL-libraries `44702df` (its step 052): `v:r_ows` and
+`v:c_olumns` convert between the two layouts, and each library's
+README states which it takes. Step 6 still chooses VizForge's own
+layout; it now has the converters to meet the libraries with.
