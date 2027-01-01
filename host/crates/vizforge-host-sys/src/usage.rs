@@ -8,7 +8,7 @@ use xetal_ext_sdk::{Array, ArrayData, OwnedError, Value};
 /// be read), open file descriptors, and started programs not yet
 /// reaped.
 pub fn usage(_: &[Value]) -> Result<Value, OwnedError> {
-    let children = vizforge_proc::live() as u64;
+    let children = xetal_ext_process::live() as u64;
     let numbers = [memory_kib(), open_files(), children].map(u64::cast_signed);
     Array::vector(ArrayData::Int(numbers.to_vec()))
         .map(Value::Array)

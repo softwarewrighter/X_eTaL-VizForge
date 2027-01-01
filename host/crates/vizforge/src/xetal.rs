@@ -1,6 +1,7 @@
 //! X_eTaL's own command line (`xetal-command`, from X_eTaL's clone)
 //! run in this process, with one difference: its store sends paths
-//! starting `ext:` to the `host` extension, linked into this binary,
+//! starting `ext:` to the extensions linked into this binary (`host`,
+//! VizForge's own, and `process` of X_eTaL-extensions),
 //! and everything else where `xetal` sends it. Every subcommand, flag
 //! and message is X_eTaL's.
 
@@ -21,15 +22,21 @@ pub fn run(words: Vec<String>) -> u8 {
     }
     // An interrupt ends the programs this one started, then this one.
     let interrupted = ctrlc::set_handler(|| {
-        vizforge_proc::stop_all();
+        xetal_ext_process::stop_all();
         std::process::exit(130);
     });
     if let Err(e) = interrupted {
         return failed("signal", &e.to_string());
     }
     let mut registry = xetal_ext_loader::Registry::new();
-    if let Err(e) = registry.load_static(vizforge_ext_host::__xetal_extension::descriptor) {
-        return failed("ext", &e.to_string());
+    let extensions = [
+        vizforge_ext_host::__xetal_extension::descriptor,
+        xetal_ext_process::__xetal_extension::descriptor,
+    ];
+    for descriptor in extensions {
+        if let Err(e) = registry.load_static(descriptor) {
+            return failed("ext", &e.to_string());
+        }
     }
     xetal_tty::install(Arc::new(xetal_line::Terminal));
     let argv = std::iter::once("vizforge xetal".to_string()).chain(words);

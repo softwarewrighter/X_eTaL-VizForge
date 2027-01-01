@@ -1,6 +1,6 @@
 [package]
 name = "vizforge-host-sys"
-description = "The functions of the VizForge host extension for the environment, the platform and files"
+description = "The functions of the VizForge host extension: the platform, usage and replacing a file"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,7 +10,7 @@ repository.workspace = true
 
 [dependencies]
 xetal-ext-sdk = { path = "../../../work/extensions/crates/xetal-ext-sdk" }
-vizforge-proc = { path = "../vizforge-proc" }
+xetal-ext-process = { path = "../../../work/extensions/extensions/process/rust", features = ["static"] }
 
 [lints]
 workspace = true

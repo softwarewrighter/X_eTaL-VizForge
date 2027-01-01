@@ -52,15 +52,18 @@ The Rust is mechanism only (rule 1): what to run and why is X_eTaL.
 
 | Crate | What it is |
 | ----- | ---------- |
-| `vizforge-proc` | the process engine, plain Rust with no X_eTaL in it |
-| `vizforge-host-proc` | the extension's functions that run programs |
-| `vizforge-host-sys` | the extension's functions for the environment, the platform and files |
+| `xetal-ext-process` (X_eTaL-extensions, at its pin) | the Process extension: the process engine and the functions that run programs, read the environment and make temporary directories. It began here and was offered (ask VE1) |
+| `vizforge-host-sys` | the `host` extension's functions: the platform, this process's use of the system, replacing a file in one step |
 | `vizforge-ext-host` | the `host` extension: the list of those functions for the loader |
-| `vizforge` | the binary |
+| `vizforge` | the binary, with both extensions linked in |
 
-`xtl/HostNative.xtl` binds each native function in one line;
-`xtl/Host.xtl` is the typed face programs import, and its header and
-doc examples are the reference for its use.
+`xtl/HostNative.xtl` binds each native function of `host` in one line
+and the Process extension's `ProcessNative.xtl` binds its own;
+`xtl/Host.xtl` is the typed face programs import, over both, and its
+header and doc examples are the reference for its use. The Process
+library itself (`"pr:" u_se< "Process"`) is on the library path too:
+it has what `Host.xtl` has not yet, standard input and both outputs as
+bytes.
 
 ### Running a program
 
@@ -91,8 +94,8 @@ doc examples are the reference for its use.
   one that could not be started is an error (`no-program`,
   `no-directory`).
 - Output is text: bytes that are not UTF-8 are replaced. Standard input
-  is text. Bytes go through files until the bridge carries them (ask
-  VE2).
+  is text. Bytes cross too, through the Process library
+  (`pr:i_nputBytes`, `pr:r_unBytes`; ask VE2, landed).
 - Unix only (macOS and Linux), as the plan's platforms are.
 
 ### Errors
@@ -100,7 +103,7 @@ doc examples are the reference for its use.
 Each native failure carries a short code of its own (`no-program`,
 `bad-timeout`), which the bridge makes the X_eTaL error's code: a
 program traps `error[no-program]`. The message starts with the native
-function's name (`host/start: cannot run ...`), and the located
+function's name (`process/start: cannot run ...`), and the located
 message shows the program's own line as "called from the program
 here". The facade binds each function with `ffi:c_oded<`; it reads no
 message.
@@ -268,3 +271,21 @@ With X_eTaL at `e1570044` and X_eTaL-extensions at `1796fb9c`:
   `ffi:c_oded<`; the two private functions of `xtl/Host.xtl` that read
   the code out of the message are gone. A message now starts with the
   native function's name.
+- VE1: the process engine and the functions that run programs, read
+  the environment and make temporary directories are no longer kept
+  here: `vizforge` links the Process extension of X_eTaL-extensions
+  (the same code, taken there from here) beside its own `host`
+  extension, which keeps what Process leaves out: the platform, this
+  process's use of the system, and writing or replacing a file in one
+  step. `xtl/Host.xtl` keeps its face and binds Process's native
+  functions. The crates `vizforge-proc` and `vizforge-host-proc` are
+  removed; their tests live with the Process extension, and
+  `tests/host.xtl` and the host's own tests run here as before.
+- VE2: bytes cross the bridge, so a program hands bytes to another
+  program and takes bytes back with the Process library; a check in
+  `tests/host.xtl` holds that. `Host.xtl` gains no bytes functions
+  until a step needs them (step 20 decides the pictures' path).
+- VE3: nothing changes here. Pictures are still written by
+  `xtl/Png.xtl` (D8); whether the image extension, which now keeps
+  alpha and writes 16 bits, takes over is step 20's and 21's decision,
+  with the timings of `docs/speed.md`.

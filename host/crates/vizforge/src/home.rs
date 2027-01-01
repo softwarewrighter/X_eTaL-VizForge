@@ -51,7 +51,8 @@ pub fn command(name: &str) -> Result<String, String> {
 
 /// VizForge's library directories, which X_eTaL searches after the
 /// user's own (`XETAL_PATH`): the libraries, the commands' libraries,
-/// the binding macro the facades are written with, and the
+/// the binding macro the facades are written with, the Process
+/// library, and the
 /// X_eTaL-libraries the commands use.
 pub fn libraries() -> Result<Vec<PathBuf>, String> {
     let home = home()?;
@@ -59,6 +60,7 @@ pub fn libraries() -> Result<Vec<PathBuf>, String> {
         "xtl",
         "cli",
         "work/extensions/lib",
+        "work/extensions/extensions/process/lib",
         "work/libraries/libs/Strings/src",
     ];
     Ok(dirs.iter().map(|d| home.join(d)).collect())

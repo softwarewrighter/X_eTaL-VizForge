@@ -5,7 +5,7 @@
 ## Run: bin/vizforge run bench/bridge.xtl DIR [RUNS]   (files go in DIR; 5 runs unless given)
 "tm:" u_se< "Timing"
 "ho:" u_se< "Host"
-"n:" u_se< "HostNative"
+"pn:" u_se< "ProcessNative"
 
 dir := d_isclose 1 s_elect []ARGS
 runs := f_loor f_irst (n_umbers e_nlist 1 d_rop []ARGS) c_at 5.0
@@ -17,7 +17,7 @@ text := (16384 * 64) r_eshape line
 path := dir c_at "/bridge.txt"
 
 ## One native call, and one through the typed face: the count goes on.
-u:n_ative := { k -> k + n:h_as "HOME" }
+u:n_ative := { k -> k + pn:h_as "HOME" }
 u:t_yped := { k -> k + ho:e_nv? "HOME" }
 ## One program started and waited for: its status added to the count.
 u:l_aunch := { k ->

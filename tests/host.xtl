@@ -44,7 +44,7 @@ u:s_ame ("standard input, two lines with Unicode", out7, "line 1" c_at nl c_at c
 
 ## Failures to start are errors with their own codes.
 u:s_ame ("a missing program is error[no-program]", u:c_ode '{ @ -> ho:o_utput ho:c_ommand ("vizforge-no-such-program", none) }, "no-program")
-u:s_ame ("its message names the native function", u:m_essage '{ @ -> ho:o_utput ho:c_ommand ("vizforge-no-such-program", none) }, "host/start: cannot run `vizforge-no-such-program`: no such program")
+u:s_ame ("its message names the native function", u:m_essage '{ @ -> ho:o_utput ho:c_ommand ("vizforge-no-such-program", none) }, "process/start: cannot run `vizforge-no-such-program`: no such program")
 u:s_ame ("a missing directory is error[no-directory]", u:c_ode '{ @ -> ho:o_utput "/vizforge/no/such" ho:i_n ho:c_ommand ("/bin/echo", none) }, "no-directory")
 u:s_ame ("an empty program name is error[bad-program]", u:c_ode '{ @ -> ho:o_utput ho:c_ommand ("", none) }, "bad-program")
 u:s_ame ("a failed run is error[failed] for ho:o_utput", u:c_ode '{ @ -> ho:o_utput u:s_h "exit 2" }, "failed")
@@ -120,3 +120,8 @@ u:s_ame ("1000 launches all exit 0", bad, 0)
 u:s_ame ("1000 launches: no more open files", (2 s_elect after) <= 2 s_elect before, 1)
 u:s_ame ("1000 launches: no programs left", ho:l_ive @, 0)
 u:s_ame ("1000 launches: memory grows by less than 8 MiB", ((1 s_elect after) - 1 s_elect before) < 8192, 1)
+
+## The Process library of X_eTaL-extensions is here too, with bytes.
+"pr:" u_se< "Process"
+(bwhy, bstatus, bout, berr, bsecs) := pr:r_unBytes (b_yte 0 255 10) pr:i_nputBytes pr:c_ommand ("/bin/cat", none)
+u:s_ame ("bytes go into a program and come back as they are", i_nt bout, 0 255 10)

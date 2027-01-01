@@ -1,8 +1,8 @@
-error[no-program]: host/start: cannot run `vizforge-no-such-program`: no such program
-  --> xtl/HostNative.xtl:19:1
+error[no-program]: process/start: cannot run `vizforge-no-such-program`: no such program
+  --> work/extensions/extensions/process/lib/ProcessNative.xtl:34:1
    |
-19 | "s_tart : int -> int"            ffi:c_oded< "host/start"
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+34 | "s_tart : int -> int"            ffi:c_oded< "process/start"
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   ::: reg/src/no-program.xtl:4:1
    |
  4 | ho:o_utput ho:c_ommand ("vizforge-no-such-program", e_nclose "--version")

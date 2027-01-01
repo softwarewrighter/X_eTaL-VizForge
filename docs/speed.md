@@ -24,7 +24,7 @@ measured again (`docs/plan.md`, "Moving to another machine").
 | | |
 | - | - |
 | Machine | a cloud container: Linux x86_64 (Ubuntu 24.04), Intel Xeon at 2.3 GHz, 4 cores, 15 GB, no GPU |
-| X_eTaL | `23c71ea3` (`XETAL_COMMIT`), one thread: the evaluator uses one core |
+| X_eTaL | `23c71ea3` (`XETAL_COMMIT` then; it is `e1570044` since, and only the bridge's tables were taken again), one thread: the evaluator uses one core |
 | VizForge | `44e380b` and the programs in `bench/` as committed with this document |
 | Command | `just speed` (`scripts/speed.sh 5`): every program in `bench/`, 5 runs a kernel |
 | Clock | `[]TS`, the local time to the millisecond, read before and after each run of a kernel (`bench/Timing.xtl`); times of a few milliseconds are therefore coarse |
@@ -258,27 +258,34 @@ typed face of `xtl/Host.xtl`, and a program started and waited for
 
 | Kernel | Size | Median (s) | Least | Most | Microseconds a call |
 | ------ | ---- | ---------- | ----- | ---- | ----- |
-| `native-call` | 10000 | 0.135 | 0.133 | 0.135 | 13.50 |
-| `typed-call` | 10000 | 0.143 | 0.143 | 0.144 | 14.30 |
-| `run-a-program` | 200 | 0.269 | 0.265 | 0.277 | 1345 |
+| `native-call` | 10000 | 0.149 | 0.148 | 0.152 | 14.90 |
+| `typed-call` | 10000 | 0.151 | 0.151 | 0.152 | 15.10 |
+| `run-a-program` | 200 | 0.354 | 0.313 | 0.371 | 1770 |
 
 A megabyte of text to the host (written to a file) and back from a
 program (`/bin/cat` of that file):
 
 | Kernel | Size | Median (s) | Least | Most |
 | ------ | ---- | ---------- | ----- | ---- |
-| `text-to-host-1MiB` | 1 | 0.006 | 0.004 | 0.007 |
-| `text-from-program-1MiB` | 1 | 0.020 | 0.018 | 0.021 |
+| `text-to-host-1MiB` | 1 | 0.007 | 0.007 | 0.009 |
+| `text-from-program-1MiB` | 1 | 0.022 | 0.022 | 0.023 |
 
-- A call costs about 14 microseconds, and the typed face, which traps
-  and renames errors, adds under one. Seventy thousand calls a second
+These two tables alone were taken again after the pins moved (X_eTaL
+`e1570044`, X_eTaL-extensions `1796fb9c`, the load average 0.6),
+because the calls now go through the Process extension and carry
+their error codes (`ffi:c_oded<`). Before, at the pins above: 13.5 and
+14.3 microseconds a call, 1.35 ms a program.
+
+- A call costs about 15 microseconds, whether bound directly or
+  through the typed face. Seventy thousand calls a second
   is ample for control (start FFmpeg, ask for a variable) and wrong
-  for data: a call a pixel would cost 29 s a 1080p frame.
+  for data: a call a pixel would cost 31 s a 1080p frame.
 - Text crosses fast: a megabyte in 6 ms. Numbers cross as text (the
   extension's own figure is 2.6 million Floats a second; the PNG rows
-  above agree), so pictures leave X_eTaL as files of bytes (`[]B_PUT`),
-  not across the bridge, until bytes can cross it (ask VE2).
-- Starting a program costs 1.3 ms.
+  above agree), so pictures leave X_eTaL as files of bytes (`[]B_PUT`).
+  Bytes can cross the bridge now (ask VE2, landed: `pr:i_nputBytes`,
+  `pr:r_unBytes`); that path is not measured yet.
+- Starting a program costs 1.3 to 1.8 ms.
 
 ### A path tracer in the evaluator
 
@@ -355,7 +362,7 @@ is in, and recorded in `docs/design.md` then.
 | Building a grid or hierarchy (sort, group, gather) | under a second a million items | stays |
 | Layers: over, blends, small blurs at 1080p | 2.5 s an over, 9 s a blur | stays for now (frames in parallel); a candidate for the GPU with the tracer, not for Rust |
 | Floats to 8 bits and bytes | 3.7 s a 1080p frame | stays; cheap beside a traced frame |
-| PNG (and later EXR, compressed) | 16 s a 1080p RGBA picture, stored | stays for stills as the tested reference (`xtl/Png.xtl`); a codec is one of the mechanisms Rust may provide (rule 1), and a native writer becomes worth having once bytes cross the bridge (ask VE2). Films pass raw frames to FFmpeg |
+| PNG (and later EXR, compressed) | 16 s a 1080p RGBA picture, stored | stays for stills as the tested reference (`xtl/Png.xtl`); a codec is one of the mechanisms Rust may provide (rule 1), and a native writer is possible now that bytes cross the bridge (ask VE2, landed); it is to be measured before it is chosen. Films pass raw frames to FFmpeg |
 | Anything a call a pixel or a call a ray | 14 microseconds a call | never: data crosses as files of bytes |
 | Running sums of Floats | quadratic | written another way until X_eTaL's D15 |
 
@@ -372,22 +379,24 @@ were not attempted here. On the Arch Linux machine:
 2. Measure the evaluator again on that machine, quiet: `just speed`,
    and replace the tables above with its output (the script prints the
    machine line and the table; the prose figures follow from it).
-3. Get and build X_eTaL-gpu at its pin against this repository's
-   X_eTaL. Until ask VG1 has landed its own pin is older, so build in a
-   scratch copy, never in the clone under `work/`:
+3. Get and build X_eTaL-gpu at its pin (`GPU_COMMIT`, `362f0b6`, where
+   asks VG1 to VG3 landed) with its own scripts. It builds against its
+   own X_eTaL pin (`d1360677`, nine commits before this repository's
+   `e1570044`: the lowering reads X_eTaL's Core, so it is built with
+   the X_eTaL it names):
 
    ```sh
    just siblings gpu
-   cp -R work/gpu out/gpu-trial
-   cp XETAL_COMMIT out/gpu-trial/XETAL_COMMIT
-   (cd out/gpu-trial && scripts/xetal.sh && cd components && cargo build --release -p xetal-gpu-cli)
-   out/gpu-trial/target/release/xetal-gpu devices
+   (cd work/gpu && scripts/xetal.sh && cd components && cargo build --release -p xetal-gpu-cli)
+   work/gpu/target/release/xetal-gpu devices
    ```
 
-   (The binary is where that repository's `just build` puts it; its
-   README says `target/release/xetal-gpu`.) If VG1 has landed and
-   `GPU_COMMIT` was moved by the main session, build in `work/gpu`
-   with its own `just build` instead.
+   Done once on the machine without a GPU (2026-12-31, Linux x86_64):
+   it builds, `devices` finds no OpenCL device, a demo of its Accel
+   library runs on its CPU interpreter, and a range of a million
+   lowers to 11 KB of IR, not a million constants (VG2). X_eTaL-gpu's
+   `main` has moved past the pin; move the pin at the step's start if
+   a later commit is wanted, in its own commit.
 4. The central question of the step prompt: a bounding volume
    hierarchy stored in arrays (for each node its box, its two children
    or its range of triangles), built in the evaluator with the pieces

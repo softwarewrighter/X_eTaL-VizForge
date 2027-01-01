@@ -10,7 +10,6 @@ repository.workspace = true
 
 [dependencies]
 xetal-ext-sdk = { path = "../../../work/extensions/crates/xetal-ext-sdk" }
-vizforge-host-proc = { path = "../vizforge-host-proc" }
 vizforge-host-sys = { path = "../vizforge-host-sys" }
 
 [features]

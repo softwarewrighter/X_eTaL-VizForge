@@ -1938,11 +1938,11 @@ dependencies = [
  "ctrlc",
  "sigpipe",
  "vizforge-ext-host",
- "vizforge-proc",
  "xetal-base",
  "xetal-command",
  "xetal-ext-bridge",
  "xetal-ext-loader",
+ "xetal-ext-process",
  "xetal-grid",
  "xetal-line",
  "xetal-store",
@@ -1954,16 +1954,7 @@ dependencies = [
 name = "vizforge-ext-host"
 version = "0.1.0"
 dependencies = [
- "vizforge-host-proc",
  "vizforge-host-sys",
- "xetal-ext-sdk",
-]
-
-[[package]]
-name = "vizforge-host-proc"
-version = "0.1.0"
-dependencies = [
- "vizforge-proc",
  "xetal-ext-sdk",
 ]
 
@@ -1971,15 +1962,8 @@ dependencies = [
 name = "vizforge-host-sys"
 version = "0.1.0"
 dependencies = [
- "vizforge-proc",
+ "xetal-ext-process",
  "xetal-ext-sdk",
-]
-
-[[package]]
-name = "vizforge-proc"
-version = "0.1.0"
-dependencies = [
- "nix 0.30.1",
 ]
 
 [[package]]
@@ -2630,6 +2614,14 @@ dependencies = [
  "serde",
  "toml",
  "xetal-ext-abi",
+]
+
+[[package]]
+name = "xetal-ext-process"
+version = "0.1.0"
+dependencies = [
+ "nix 0.30.1",
+ "xetal-ext-sdk",
 ]
 
 [[package]]
