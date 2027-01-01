@@ -139,3 +139,31 @@ fn bytes_reach_the_disk_as_bytes_and_come_back() {
         [0, 1, 127, 128, 200, 255]
     );
 }
+
+#[test]
+fn the_libraries_are_found_without_changing_the_environment() {
+    // vizforge gives X_eTaL its library directories itself: it does not
+    // set XETAL_PATH, so a program it starts sees the user's own or none.
+    let file = program(
+        "environment.xtl",
+        "\"ho:\" u_se< \"Host\"\nho:e_nv? \"XETAL_PATH\"\n",
+    );
+    let run = Command::new(env!("CARGO_BIN_EXE_vizforge"))
+        .args(["run", &file])
+        .env_remove("XETAL_PATH")
+        .output()
+        .expect("the vizforge binary runs");
+    assert_eq!(text(&run.stderr), "");
+    assert_eq!(text(&run.stdout), "0\n");
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("commands/mine");
+    std::fs::create_dir_all(&dir).expect("a directory of the user's libraries");
+    std::fs::write(dir.join("Approx.xtl"), "l:m_ine := { x -> x + 1 }\n").expect("a library");
+    let user = program("mine.xtl", "\"ap:\" u_se< \"Approx\"\nap:m_ine 41\n");
+    let run = Command::new(env!("CARGO_BIN_EXE_vizforge"))
+        .args(["run", &user])
+        .env("XETAL_PATH", &dir)
+        .output()
+        .expect("the vizforge binary runs");
+    assert_eq!(text(&run.stderr), "");
+    assert_eq!(text(&run.stdout), "42\n", "the user's own path comes first");
+}

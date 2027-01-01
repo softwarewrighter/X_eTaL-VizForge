@@ -4,7 +4,6 @@
 //! and everything else where `xetal` sends it. Every subcommand, flag
 //! and message is X_eTaL's.
 
-use std::process::Command as Process;
 use std::sync::Arc;
 
 use xetal_base::Diagnostic;
@@ -16,9 +15,8 @@ use crate::{FAILED, OK};
 /// status.
 pub fn run(words: Vec<String>) -> u8 {
     sigpipe::reset();
-    match crate::home::library_path() {
-        Ok(Some(path)) => return again(&path),
-        Ok(None) => {}
+    match crate::home::libraries() {
+        Ok(dirs) => xetal_command::set_library_path(dirs),
         Err(why) => return failed("home", &why),
     }
     // An interrupt ends the programs this one started, then this one.
@@ -104,21 +102,6 @@ fn install_store(draw: Option<String>, command: &Command, registry: xetal_ext_lo
     let inner = xetal_store::Drawing::new(dir, &stem, notify, None);
     let store = crate::store::DiskBytes(xetal_ext_bridge::ExtStore::new(inner, registry));
     xetal_store::install(Arc::new(store));
-}
-
-/// Runs this program again with `XETAL_PATH` set: X_eTaL reads it from
-/// the environment, and a process may not change its own once threads
-/// may exist.
-fn again(path: &std::ffi::OsStr) -> u8 {
-    use std::os::unix::process::CommandExt;
-    let Ok(exe) = std::env::current_exe() else {
-        return failed("home", "cannot find this executable to run it again");
-    };
-    let e = Process::new(exe)
-        .args(std::env::args_os().skip(1))
-        .env("XETAL_PATH", path)
-        .exec();
-    failed("home", &format!("cannot run this executable again: {e}"))
 }
 
 /// Prints an error of the host's own and gives the failure status.

@@ -17,8 +17,5 @@ vizforge-host-sys = { path = "../vizforge-host-sys" }
 # Linked into the vizforge binary: no unmangled entry point.
 static = []
 
-[lints.rust]
-unsafe_code = "deny"
-
-[lints.clippy]
-all = { level = "deny", priority = -1 }
+[lints]
+workspace = true

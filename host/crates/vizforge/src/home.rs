@@ -2,7 +2,6 @@
 //! libraries) and `cli/` (the commands). `VIZFORGE_HOME` names it;
 //! without that it is the repository this binary was built in.
 
-use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 /// The repository this binary was built in.
@@ -50,28 +49,17 @@ pub fn command(name: &str) -> Result<String, String> {
     }
 }
 
-/// `XETAL_PATH` with VizForge's directories after the user's own: the
-/// libraries, the commands' libraries, the binding macro the facades
-/// are written with, and the X_eTaL-libraries the commands use. None when the path already holds them.
-pub fn library_path() -> Result<Option<OsString>, String> {
+/// VizForge's library directories, which X_eTaL searches after the
+/// user's own (`XETAL_PATH`): the libraries, the commands' libraries,
+/// the binding macro the facades are written with, and the
+/// X_eTaL-libraries the commands use.
+pub fn libraries() -> Result<Vec<PathBuf>, String> {
     let home = home()?;
-    let before = std::env::var_os("XETAL_PATH");
-    let mut dirs: Vec<PathBuf> = before
-        .as_ref()
-        .map(|p| std::env::split_paths(p).collect())
-        .unwrap_or_default();
-    let ours = [
+    let dirs = [
         "xtl",
         "cli",
         "work/extensions/lib",
         "work/libraries/libs/Strings/src",
-    ]
-    .map(|d| home.join(d));
-    for dir in ours {
-        if !dirs.contains(&dir) {
-            dirs.push(dir);
-        }
-    }
-    let path = std::env::join_paths(dirs).map_err(|e| e.to_string())?;
-    Ok(Some(path).filter(|p| before.as_ref() != Some(p)))
+    ];
+    Ok(dirs.iter().map(|d| home.join(d)).collect())
 }

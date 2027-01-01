@@ -11,8 +11,5 @@ repository.workspace = true
 [dependencies]
 nix = { version = "0.30", features = ["signal"] }
 
-[lints.rust]
-unsafe_code = "deny"
-
-[lints.clippy]
-all = { level = "deny", priority = -1 }
+[lints]
+workspace = true

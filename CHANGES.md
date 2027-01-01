@@ -12,6 +12,7 @@ bookkeeping (step complete, saga archive).
 
 ## 2026-12-31
 
+- 19:16 `refactor` Step 50 (asks-landed), VX1 and VX2 taken up: `vizforge` gives X_eTaL its library directories with `xetal_command::set_library_path` and no longer runs itself again with `XETAL_PATH` set, so the environment of the programs it starts is the user's own (a new host test holds that, and that the user's path still comes first); `host/Cargo.toml` has `[workspace.lints]` again and each crate inherits it, with no warning (`docs/design.md`, D10, which replaces D2).
 - 19:14 `build` Step 50 (asks-landed): `LIBRARIES_COMMIT` moved from `8c04068` to `44702df` (VL1 and VL2 landed there), on its own. The gate passes on Linux x86_64 with nothing else changed, and the Glass example that `just speed` times still runs.
 - 19:13 `build` Step 50 (asks-landed): `EXTENSIONS_COMMIT` moved from `4eeba00` to `1796fb9c` (VE1 to VE6 landed there), on its own. The gate passes on Linux x86_64 with nothing else changed. X_eTaL-extensions itself pins X_eTaL `b5587e34`; VizForge builds its bridge against `e1570044`, through the link of D4, and every test passes so.
 - 19:11 `build` Step 50 (asks-landed), added to the saga out of order while step 5 waits for a GPU: `XETAL_COMMIT` moved from `23c71ea3` to `e1570044` (11 commits; VX1 and VX2 landed there), on its own. The gate passes on Linux x86_64 with nothing else changed; no golden moved. The workarounds go in later commits.

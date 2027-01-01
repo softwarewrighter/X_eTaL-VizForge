@@ -12,9 +12,13 @@ rust-version = "1.100"
 authors = ["Michael A Wright"]
 repository = "https://github.com/softwarewrighter/X_eTaL-VizForge"
 
-# No [workspace.lints] here: with one, cargo warns that each X_eTaL
-# crate named by path does not inherit it, and those are not ours to
-# change. Every crate of this workspace states the same lints itself.
+# The lints of every crate of this workspace (each says
+# `[lints] workspace = true`).
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
 
 # X_eTaL's evaluator runs every VizForge program: it and every other
 # dependency are optimized in development builds too, so one build

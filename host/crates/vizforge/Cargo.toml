@@ -13,11 +13,8 @@ build = "build.rs"
 name = "vizforge"
 path = "src/main.rs"
 
-[lints.rust]
-unsafe_code = "deny"
-
-[lints.clippy]
-all = { level = "deny", priority = -1 }
+[lints]
+workspace = true
 
 # X_eTaL's command line as a library and the extension bridge, from the
 # clones at XETAL_COMMIT and EXTENSIONS_COMMIT (work/, never edited).

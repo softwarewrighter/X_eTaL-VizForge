@@ -58,7 +58,6 @@ fn a_terminated_vizforge_takes_its_programs_with_it() {
             .filter(|t| !t.is_empty())
     });
     assert!(alive(&child), "the program vizforge started is running");
-    // The process is the one exec made of the first: same id.
     let ended = Command::new("/bin/kill")
         .args(["-TERM", &vizforge.id().to_string()])
         .status()

@@ -25,12 +25,13 @@ A command is an X_eTaL program in `cli/`; its pure parts are a library
 beside it (`cli/Checks.xtl` for `doctor`), tested without running any
 tool.
 
-The libraries are found through `XETAL_PATH`, which X_eTaL reads from
-the environment. `vizforge` adds its directories after the user's own
-(`xtl/`, `cli/`, the binding macro of X_eTaL-extensions, the `Strings`
-library of X_eTaL-libraries) and, since a process may not change its
-own environment once threads exist, runs itself again with the path
-set. Its home, the directory that holds `xtl/` and `cli/`, is
+X_eTaL finds libraries in the directories of `XETAL_PATH`, the
+user's own, and then in those its host gives it. `vizforge` gives its
+own before it runs X_eTaL (`xetal_command::set_library_path`): `xtl/`,
+`cli/`, the binding macro of X_eTaL-extensions and the `Strings`
+library of X_eTaL-libraries. The environment is left as it was found,
+so a program that `vizforge` starts sees the user's `XETAL_PATH` or
+none. Its home, the directory that holds `xtl/` and `cli/`, is
 `VIZFORGE_HOME`, or else the repository it was built in. Messages show
 the home relative to the current directory when it is inside it.
 
@@ -247,3 +248,14 @@ marked provisional in `docs/speed.md`; the GPU half (a hierarchy
 walked through X_eTaL-gpu, the Linux GPU rows of `doctor`) waits for a
 machine with a GPU. O2 and O3 are not decided by the first half. The
 step stays in progress in the saga until both are done.
+
+### D10 (step 50, 2026-12-31): the landed asks taken up in the host
+
+With X_eTaL at `e1570044` and X_eTaL-extensions at `1796fb9c`:
+
+- VX1: `vizforge` no longer runs itself again to set `XETAL_PATH`; it
+  calls `xetal_command::set_library_path` with its directories. What
+  landed is a setting of the process, not a field of `Host`, which
+  serves as well: it is set once, before anything runs.
+- VX2: `host/Cargo.toml` has its `[workspace.lints]` table again and
+  each crate says `[lints] workspace = true`. This replaces D2.
