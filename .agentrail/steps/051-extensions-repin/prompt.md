@@ -1,0 +1,1 @@
+Ask VE7 landed (X_eTaL-extensions e818ab8a pins X_eTaL e1570044): move EXTENSIONS_COMMIT there in its own commit with the gate passing, let scripts/siblings.sh use the extensions' scripts/link-xetal.sh in place of its own link, and mark VE7 landed. Worked out of order beside step 5; closed with agentrail close.

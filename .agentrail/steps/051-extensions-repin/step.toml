@@ -1,0 +1,8 @@
+number = 51
+slug = "extensions-repin"
+status = "pending"
+description = "Ask VE7 landed (X_eTaL-extensions e818ab8a pins X_eTaL e1570044): move EXTENS..."
+role = "production"
+context_files = []
+created_at = "2027-01-01T03:58:28"
+commits = []
