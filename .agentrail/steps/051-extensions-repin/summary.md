@@ -1,0 +1,1 @@
+VE7 landed and was taken up: EXTENSIONS_COMMIT e818ab8a in its own commit (gate ok), then scripts/siblings.sh uses the extensions' link-xetal.sh in place of its own link and VE7, VE5 are marked (gate ok). No ask is open. Step 5 stays in progress.

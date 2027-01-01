@@ -1,8 +1,12 @@
 number = 51
 slug = "extensions-repin"
-status = "pending"
+status = "completed"
 description = "Ask VE7 landed (X_eTaL-extensions e818ab8a pins X_eTaL e1570044): move EXTENS..."
 role = "production"
 context_files = []
 created_at = "2027-01-01T03:58:28"
-commits = []
+completed_at = "2027-01-01T03:59:19"
+commits = [
+    "1be54e1c3e02dab71bd1c18f79fce4af3fd40b27",
+    "24413a2d3dfa4ae54e4fadd4c93c134392ecab15",
+]
