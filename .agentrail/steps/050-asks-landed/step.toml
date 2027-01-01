@@ -1,8 +1,19 @@
 number = 50
 slug = "asks-landed"
-status = "pending"
+status = "completed"
 description = "Take up the asks the siblings landed (decided with the user 2026-12-31, while..."
 role = "production"
 context_files = []
 created_at = "2027-01-01T03:09:42"
-commits = []
+completed_at = "2027-01-01T03:30:06"
+commits = [
+    "f74828db926eb9e25a77992e18db824c436115f8",
+    "e7e7c06bd4bb2497d394444b178cc8524fe276d5",
+    "0c530dc9ffbc404ac998f935d82eda6c2ef1e92b",
+    "39287fd6e5d6b5310025c279b0db03d3a9d62be1",
+    "7a43d96cb82f1517a120cced1170b3acb9163f35",
+    "4074894a38ec1baeaeb82a6b956b9fffe4666c52",
+    "f586bb913d9c2efc8e031c556cabde9bc059c3fb",
+    "99b91c36ccc1dac03c16d69786a4afe528003f22",
+    "26362e222b5d2cf3f9286afb7e3fc6534c274f16",
+]
