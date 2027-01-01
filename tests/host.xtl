@@ -58,8 +58,15 @@ u:s_ame ("output beyond the bound is error[cut]", u:c_ode '{ @ -> ho:o_utput 100
 (why9, st9, out9, _, secs9) := ho:r_un 0.3 ho:t_imeout u:s_h "sleep 30 & echo $!; wait"
 u:s_ame ("a timeout", (why9, st9 < 0, secs9 < 5.0) m_atch ("timeout", 1, 1), 1)
 started := (n_ot out9 = f_irst nl) r_eplicate out9
-(_, _, out10, _, _) := ho:r_un ho:c_ommand ("/bin/ps", "-o" "pid=" "-p" c_at e_nclose started)
-u:s_ame ("what the program started is gone too", t_ally out10, 0)
+## ps gives the state of a process, or nothing for one that is gone.
+## One that ended and waits to be reaped by whoever inherited it (state
+## Z) has ended: how soon it is reaped is the init process's business.
+u:r_unning := { state ->
+  0 = t_ally state ? 0
+  n_ot (f_irst "Z") = f_irst state
+}
+(_, _, out10, _, _) := ho:r_un ho:c_ommand ("/bin/ps", "-o" "stat=" "-p" c_at e_nclose started)
+u:s_ame ("what the program started is gone too", u:r_unning out10, 0)
 
 ## Several at once, waited on in the order they finish.
 slow := ho:s_tart u:s_h "sleep 0.6; echo slow"

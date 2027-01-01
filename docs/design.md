@@ -185,3 +185,27 @@ was installed, its version (status 0). The container has no GPU, so
 the Linux GPU rows (`nvidia-smi`, `lspci`) are tested only on stored
 output (`tests/checks.xtl`); they are to be looked at on the first
 Linux machine with a GPU.
+
+### D6 (before step 5, 2027-01-01): what was run on Linux x86_64
+
+The whole gate (`just tools`, `just xetal`, `just gate`) was run from a
+fresh clone in a cloud container: Ubuntu 24.04, x86_64, 4 cores of an
+Intel Xeon at 2.3 GHz, 15 GB, no GPU, Rust 1.100.1. Format, no compiler
+or clippy warnings, the Rust tests, the types, doc examples, tests and
+lints of every X_eTaL file, the 17 goldens (their first run on Linux,
+unchanged), sw-checklist (its first run on Linux, 0 failed) and the
+markdown check all pass. `vizforge doctor` reports `linux x86_64`,
+FFmpeg 6.1.1, 108 font files and no GPU (status 0).
+
+One thing failed first, in the tests and not in the host: "a timeout
+ends the program and what it started" asked whether the started
+process still had an entry in the process table (`kill -0`, `ps -o
+pid=`). Here process 1 is the container's own supervisor, which reaps
+an orphan a second or two after it ends, so the killed process was
+still listed, in state Z. A process in state Z has ended; when it is
+reaped is the init process's business. The tests (`limits.rs`,
+`interrupt.rs`, `tests/host.xtl`) now ask `ps` for the state and take
+none or Z as ended, on every platform. The host was not changed.
+
+Still not run on Linux: anything with a GPU. The rows of `doctor` for
+`nvidia-smi` and `lspci` remain tested on stored output only.

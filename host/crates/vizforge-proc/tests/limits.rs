@@ -4,6 +4,19 @@ use std::time::{Duration, Instant};
 
 use vizforge_proc::{Spec, Why, start};
 
+/// Whether a process with this id is still running. One that has ended
+/// and waits to be reaped by whoever inherited it (state Z) has ended:
+/// how soon it is reaped is the init process's business, not ours.
+fn running(pid: &str) -> bool {
+    let out = std::process::Command::new("/bin/ps")
+        .args(["-o", "stat=", "-p", pid])
+        .output()
+        .expect("ps runs");
+    let state = String::from_utf8_lossy(&out.stdout);
+    let state = state.trim();
+    !state.is_empty() && !state.starts_with('Z')
+}
+
 fn sh(script: &str) -> Spec {
     let mut spec = Spec::new("/bin/sh");
     spec.args = vec!["-c".into(), script.into()];
@@ -19,12 +32,8 @@ fn a_timeout_ends_the_program_and_what_it_started() {
     assert_eq!(o.why, Why::Timeout);
     assert!(o.status < 0, "status {}", o.status);
     let child = o.out.text();
-    let alive = std::process::Command::new("/bin/kill")
-        .args(["-0", child.trim()])
-        .output()
-        .expect("kill runs");
     assert!(
-        !alive.status.success(),
+        !running(child.trim()),
         "the program it started, {child}, is still running"
     );
     assert!(

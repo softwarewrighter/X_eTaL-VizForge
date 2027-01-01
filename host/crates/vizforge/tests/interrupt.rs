@@ -4,13 +4,17 @@ use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-/// Whether a process with this id exists.
+/// Whether a process with this id is running. One that has ended and
+/// waits to be reaped by whoever inherited it (state Z) has ended.
 fn alive(pid: &str) -> bool {
-    Command::new("/bin/kill")
-        .args(["-0", pid])
+    let out = Command::new("/bin/ps")
+        .args(["-o", "stat=", "-p", pid])
         .stderr(Stdio::null())
-        .status()
-        .is_ok_and(|s| s.success())
+        .output()
+        .expect("ps runs");
+    let state = String::from_utf8_lossy(&out.stdout);
+    let state = state.trim();
+    !state.is_empty() && !state.starts_with('Z')
 }
 
 /// Waits until `ready` gives a value, for at most ten seconds.
