@@ -1,8 +1,9 @@
 number = 5
 slug = "speed-and-gpu-trial"
-status = "in-progress"
+status = "completed"
 description = "Measure before the design depends on it; decide O2 and take a position on O3...."
 role = "production"
 context_files = []
 created_at = "2026-12-31T14:42:32"
-commits = []
+completed_at = "2026-12-31T20:47:48"
+commits = ["23b4f4e7bfbc76a678757aad8a30de17c05711ab"]
