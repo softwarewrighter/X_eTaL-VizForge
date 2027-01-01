@@ -61,7 +61,7 @@ glass() { # the whole program, start to end, at three sizes
             began="$(now)"
             XETAL_PATH="$path" XETAL_DRAW="$out" bin/xetal run "$file" > /dev/null 2> "$out/glass.err" ||
                 { cat "$out/glass.err" >&2; echo "speed: the Glass example failed" >&2; exit 1; }
-            times="$times $(echo "$(now) - $began" | bc -l)"
+            times="$times $(awk -v a="$began" -v b="$(now)" 'BEGIN { printf "%.3f", b - a }')"
         done
         echo "bench glass-example-whole-program ${size/ /x}$times" >> "$results"
     done

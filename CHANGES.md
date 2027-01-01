@@ -12,6 +12,7 @@ bookkeeping (step complete, saga archive).
 
 ## 2026-12-31
 
+- 20:46 `fix` `scripts/speed.sh` times the Glass example with awk, not bc, which Arch does not install by default; three decimals as before.
 - 19:59 `chore` Step 51 (extensions-repin) closed with `agentrail close`; step 5 stays in progress.
 - 19:59 `build` Step 51 (extensions-repin), VE7 and VE5 taken up: `scripts/siblings.sh` has X_eTaL-extensions' own `scripts/link-xetal.sh` make the link to our X_eTaL clone, which checks that both pin one commit, in place of making the link itself. VE7 is marked landed (`e818ab8a`); no ask is open. `docs/design.md` D10, `docs/plan.md`.
 - 19:58 `build` Step 51 (extensions-repin), added to the saga out of order: `EXTENSIONS_COMMIT` moved from `1796fb9c` to `e818ab8a`, where X_eTaL-extensions pins X_eTaL `e1570044`, the same as ours (ask VE7 landed). On its own; the gate passes on Linux x86_64 with nothing else changed.
