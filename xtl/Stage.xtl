@@ -520,3 +520,49 @@ l:f_ilm := { (seconds, rate, size) ->
 
 ## st:f_rames film: how many frames the film has.
 l:f_rames := { ((_, seconds), (_, rate), _) -> f_loor 0.5 + seconds * f_loat rate }
+
+### One scene placed in another
+
+## Names with "prefix/" put before each.
+h:u_nder := { prefix names ->
+  0 = t_ally names ? names
+  '{ b -> prefix c_at "/" c_at d_isclose b } m_ap names
+}
+
+## (name, model, transform) st:p_lace scene: puts a whole model (a
+## scene, as a file's l:m_odel gives it) into the scene, moved by a
+## 4 by 4 transform. Its parts, instances, materials and lights keep
+## their names under "name/" (the part `cup` of the model placed as
+## `left` is `left/cup`); its camera and environment are left out.
+## Placing a model twice holds its geometry twice.
+## >> "st:" u_se< "Stage"
+## >> "v:" u_se< "Vector3"
+## >> leaf := ("leaf", (3 3 r_eshape 0 0 0 1 0 0 0 1 0, 1 3 r_eshape 1 2 3), "green") st:p_art ("green", 0 1 0, 0) st:o_paque st:n_ew @
+## >> both := ("b", leaf, v:t_ranslation 0 0 1) st:p_lace ("a", leaf, v:t_ranslation 0 0 0) st:p_lace st:n_ew @
+## >> e_nlist st:i_nstanceNames both
+## b/leafa/leaf
+## >> 3 s_elect_2 1 s_elect st:t_riangles both
+## 1.0 1.0 1.0
+l:p_lace := { (name, model, transform) s ->
+  what := "model " c_at h:q_uote name
+  m := what h:m_atrix transform
+  _ := what h:n_ame name
+  ((_, ap), (_, at), (_, ai), (_, an), (_, au), (_, ac)) := h:g_eometry model
+  ((_, bp), (_, bt), (_, bi), (_, bn), (_, bu), (_, bc)) := h:g_eometry s
+  ((_, apn), (_, apm), (_, apc), (_, apa)) := h:p_arts model
+  ((_, bpn), (_, bpm), (_, bpc), (_, bpa)) := h:p_arts s
+  ((_, ain), (_, aip), (_, aim)) := h:i_nstances model
+  ((_, bin), (_, bip), (_, bim)) := h:i_nstances s
+  ((_, amn), (_, amk), (_, ams), (_, amo), (_, ame)) := h:m_aterials model
+  ((_, bmn), (_, bmk), (_, bms), (_, bmo), (_, bme)) := h:m_aterials s
+  ((_, aln), (_, alr)) := h:l_ights model
+  ((_, bln), (_, blr)) := h:l_ights s
+  '| r_/ (name h:u_nder ain) m_ember? bin ? what h:f_ail "is placed twice under one name"
+  moved := o_\_23 (o_\_23 aim) '+ '* i_nner o_\ m
+  geometry := (("points", ap c_at bp), ("triangles", at c_at bt + t_ally ap), ("partids", ai c_at bi + t_ally apn), ("normals", an c_at bn), ("uvs", au c_at bu), ("colors", ac c_at bc))
+  parts := (("names", (name h:u_nder apn) c_at bpn), ("materials", (name h:u_nder apm) c_at bpm), ("counts", apc c_at bpc), ("attributes", apa c_at bpa))
+  instances := (("names", (name h:u_nder ain) c_at bin), ("parts", (name h:u_nder aip) c_at bip), ("transforms", moved c_at bim))
+  materials := (("names", (name h:u_nder amn) c_at bmn), ("kinds", amk c_at bmk), ("surfaces", ams c_at bms), ("optics", amo c_at bmo), ("emission", ame c_at bme))
+  lights := (("names", (name h:u_nder aln) c_at bln), ("rows", alr c_at blr))
+  lights h:w_ithLights materials h:w_ithMaterials instances h:w_ithInstances parts h:w_ithParts geometry h:w_ithGeometry s
+}

@@ -1,2 +1,2 @@
-command = 'bin/vizforge render scene.xtl; echo "status $?"'
+command = 'bin/vizforge paint scene.xtl; echo "status $?"'
 exit_code = 0

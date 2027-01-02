@@ -1,0 +1,2 @@
+command = 'bin/vizforge inspect examples/turning-cup.xtl --json --set turns=2 --size 320x200; echo "status $?"'
+exit_code = 0

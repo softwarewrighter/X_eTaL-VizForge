@@ -1,0 +1,2 @@
+command = 'bin/vizforge inspect examples/cup.xtl --set sides=6 --set glaze=iron; echo "status $?"'
+exit_code = 0

@@ -1,0 +1,2 @@
+command = 'd="$(mktemp -d)"; for f in cup two-cups turning-cup; do bin/vizforge export examples/$f.xtl --at 1.5 --out "$d/$f.xtln" >/dev/null; echo "$f: status $?"; head -2 "$d/$f.xtln"; bin/vizforge run reg/src/scene-summary.xtl "$d/$f.xtln"; done; bin/vizforge export examples/cup.xtl --out "$d/x.xtln" --json | sed "s|$d|DIR|"; rm -r "$d"'
+exit_code = 0

@@ -1,0 +1,9 @@
+status 4
+status 4
+status 4
+status 4
+status 4
+status 4
+{"vizforge":1,"command":"render","status":"unbuilt","file":"examples/cup.xtl","result":null,"errors":[{"code":"unbuilt","message":"`vizforge render` is not built yet: it comes with step 17 of docs/plan.md"}]}
+status 4
+status 4

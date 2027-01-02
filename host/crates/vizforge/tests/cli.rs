@@ -89,11 +89,11 @@ fn an_unknown_option_is_named_and_fails_as_usage() {
 
 #[test]
 fn an_unknown_command_is_named_and_fails_as_usage() {
-    let run = vizforge(&["render", "scene.xtl"]);
+    let run = vizforge(&["paint", "scene.xtl"]);
     assert_eq!(run.status.code(), Some(2));
     let text = stderr(&run);
     assert!(
-        text.starts_with("vizforge: error[usage]: unknown command `render`"),
+        text.starts_with("vizforge: error[usage]: unknown command `paint`"),
         "{text}"
     );
 }

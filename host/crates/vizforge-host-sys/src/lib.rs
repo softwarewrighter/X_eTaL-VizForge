@@ -11,5 +11,5 @@ mod places;
 mod usage;
 
 pub use files::{replace, write};
-pub use places::platform;
+pub use places::{own, platform};
 pub use usage::usage;

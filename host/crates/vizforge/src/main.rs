@@ -1,7 +1,7 @@
 //! `vizforge`: the host of the VizForge commands. It reads the command
 //! line, prints help and version text, reports a usage error with a
 //! documented exit status, and runs X_eTaL: a program (`run`), a
-//! command written in X_eTaL (`doctor`, in `cli/`), or X_eTaL's own
+//! command written in X_eTaL (`doctor`, `inspect`, ..., in `cli/`), or X_eTaL's own
 //! command line (`xetal`), each with the `host` extension behind
 //! `ext:` paths. The commands themselves are X_eTaL.
 
@@ -47,13 +47,19 @@ fn run(request: Request) -> u8 {
         }
         Request::Run(words) => xetal::run(prefixed("run", words)),
         Request::Xetal(words) => xetal::run(words),
-        Request::Doctor => match home::command("doctor") {
-            Ok(file) => xetal::run(vec!["run".to_string(), file]),
-            Err(why) => {
-                eprintln!("vizforge: error[home]: {why}");
-                FAILED
-            }
-        },
+        Request::Doctor => command("doctor", Vec::new()),
+        Request::Command(name, words) => command(&name, words),
+    }
+}
+
+/// Runs the command `cli/NAME.xtl` with its words.
+fn command(name: &str, words: Vec<String>) -> u8 {
+    match home::command(name) {
+        Ok(file) => xetal::run(prefixed("run", prefixed(&file, words))),
+        Err(why) => {
+            eprintln!("vizforge: error[home]: {why}");
+            FAILED
+        }
     }
 }
 

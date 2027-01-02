@@ -1,0 +1,5 @@
+status 1
+status 1
+status 1
+{"vizforge":1,"command":"inspect","status":"failed","file":"nope.xtl","result":null,"errors":[{"code":"file","message":"nope.xtl is not there"}]}
+status 1

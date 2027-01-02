@@ -1,0 +1,221 @@
+## Cli: the contract of the vizforge commands, as values and pure
+## functions: the commands and their options, a command line read
+## into what it asks for, and the settings taken from the command
+## line, the environment, the project file and the defaults, in that
+## order. cli/Command.xtl does the running; tests/cli.xtl tests this
+## without running anything. docs/design.md states the contract.
+## Import: "cl:" u_se< "Cli"
+
+"ar:" u_se< "Args"
+"tx:" u_se< "Strings"
+
+### The commands
+
+## The commands that are written on this contract.
+l:commands := "check" "inspect" "export" "render" "film" "sheet" "verify" "catalog"
+
+## The version of the JSON a command prints for --json.
+l:schema := 1
+
+## The exit statuses.
+l:done := 0
+l:failed := 1
+l:usage := 2
+l:findings := 3
+l:unbuilt := 4
+
+h:summaries := "Geometry and scene checks of what a file makes" "What a model, scene or film file is: its kind, its parameters and the settings in force" "Write the scene a file gives, as .xtln (glb, obj, stl and others come later)" "One picture of a scene" "Every frame of a film, and the video" "Several views or times on one picture" "Determinism, agreement of the backends, flashes and size" "Search the functions, recipes and examples"
+h:steps := 8 8 9 17 28 24 28 47
+h:built := 0 1 1 0 0 0 0 0
+h:options := "--set --at --json" "--set --at --json --backend --jobs --seed --size --samples" "--set --at --out --json" "--set --at --out --json --backend --jobs --seed --size --samples" "--set --out --json --resume --backend --jobs --seed --size --samples" "--set --at --out --json --backend --jobs --seed --size --samples" "--set --json --backend --jobs --seed --size --samples" "--json"
+
+## The options that take a value, every option, and a line on each.
+h:valued := "--set" "--at" "--out" "--backend" "--jobs" "--seed" "--size" "--samples"
+h:every := "--set" "--at" "--out" "--json" "--resume" "--backend" "--jobs" "--seed" "--size" "--samples"
+h:shown := "--set NAME=VALUE" "--at SECONDS" "--out PATH" "--json" "--resume" "--backend cpu|gpu" "--jobs N" "--seed N" "--size WxH" "--samples N"
+h:about := "Set a parameter the file declares; may be given more than once" "The time of the scene, in seconds (default 0)" "The file to write; its ending says the format" "Print one JSON object on standard output instead of text" "Keep the frames already made" "Which renderer (setting `backend`)" "How many processes at once (setting `jobs`)" "The seed of every random choice (setting `seed`)" "The picture's width and height in pixels (setting `size`)" "Samples a pixel (setting `samples`)"
+
+## Where a command is in the list; error[usage] for another word.
+h:a_t := { name ->
+  at := l:commands i_ndexOf e_nclose name
+  at > t_ally l:commands ? "usage" []S_IGNAL "`" c_at name c_at "` is not a command"
+  at
+}
+
+## cl:s_ummary name: a line on what the command does.
+l:s_ummary := { name -> d_isclose (h:a_t name) s_elect h:summaries }
+
+## cl:s_tep name: the step of docs/plan.md that builds the command.
+## >> "cl:" u_se< "Cli"
+## >> cl:s_tep "render"
+## 17
+l:s_tep := { name -> (h:a_t name) s_elect h:steps }
+
+## cl:b_uilt? name: 1 when the command does its work, 0 when it only
+## reads its command line and says it is not built yet.
+l:b_uilt? := { name -> (h:a_t name) s_elect h:built }
+
+## cl:o_ptions name: the options the command takes, a list.
+l:o_ptions := { name -> tx:w_ords d_isclose (h:a_t name) s_elect h:options }
+
+## What a command takes after its name.
+h:o_perand := { name -> name m_atch "catalog" ? "WORDS..."; "FILE" }
+
+## What a command lacks when it is given nothing.
+h:n_eeds := { name -> name m_atch "catalog" ? "word to search for"; "FILE" }
+
+## cl:h_elp name: what `vizforge NAME --help` prints.
+l:h_elp := { name ->
+  mine := l:o_ptions name
+  rows := (w_here h:every m_ember? mine) s_elect r_ange t_ally h:every
+  lines := '{ k -> "  " c_at (20 tx:p_adRight d_isclose k s_elect h:shown) c_at d_isclose k s_elect h:about } m_ap rows
+  operand := h:o_perand name
+  nl := r_avel []U_CHAR 10
+  "vizforge " c_at name c_at " " c_at operand c_at " [OPTIONS]" c_at nl c_at nl c_at (l:s_ummary name) c_at "." c_at nl c_at nl c_at "Options:" c_at nl c_at (e_nlist '{ b -> (d_isclose b) c_at nl } m_ap lines) c_at "  -h, --help          Print this help" c_at nl
+}
+
+### A command line read
+
+## The name of an option word: what is before its "=".
+h:n_amed := { word -> ((word i_ndexOf f_irst "=") - 1) t_ake word }
+
+## 1 when a word is an option: a "-" and more.
+h:d_ash? := { word -> (1 < t_ally word) & (f_irst "-") = f_irst word }
+
+## The words before a "--".
+h:b_efore := { w -> ((w i_ndexOf e_nclose "--") - 1) t_ake w }
+
+## The option words among o that are not the value of the word before
+## them, as their names.
+h:g_iven := { o ->
+  0 = t_ally o ? o
+  taken := 0 c_at -1 d_rop o m_ember? h:valued
+  is := '[h:d_ash? d_isclose] e_ach o
+  '[h:n_amed d_isclose] m_ap (w_here is & n_ot taken) s_elect o
+}
+
+## Fails with error[usage] on an option the command does not take.
+h:k_nown := { name o ->
+  given := h:g_iven o
+  wrong := (w_here n_ot given m_ember? (l:o_ptions name) c_at "-h" "--help") s_elect given
+  0 = t_ally wrong ? 0
+  word := d_isclose f_irst wrong
+  (e_nclose word) m_ember? h:every ? "usage" []S_IGNAL "`" c_at word c_at "` is not an option of `vizforge " c_at name c_at "`"
+  "usage" []S_IGNAL "unknown option `" c_at word c_at "`"
+}
+
+## Every value given to --set, in order: "--set a=1" and "--set=a=1".
+h:s_ets := { o ->
+  0 = t_ally o ? o
+  after := 0 c_at -1 d_rop o m_ember? e_nclose "--set"
+  inline := '{ b -> "--set=" tx:p_refix? d_isclose b } e_ach o
+  '{ b -> n_ot "--set=" tx:p_refix? d_isclose b ? d_isclose b; 6 d_rop d_isclose b } m_ap (w_here after | inline) s_elect o
+}
+
+## The value given to an option, or "" when it is not given;
+## error[usage] when it is given without one.
+h:v_alue := { option w ->
+  '{ @ -> (option, "") ar:o_r w } []T_RAP '{ _u -> "usage" []S_IGNAL "`" c_at option c_at "` needs a value" }
+}
+
+## A time: a number of seconds, 0 or more.
+h:t_ime := { text ->
+  0 = t_ally text ? "0"
+  x := '{ @ -> f_irst n_umbers text } []T_RAP '{ _u -> "usage" []S_IGNAL "`--at` wants a number of seconds, got `" c_at text c_at "`" }
+  x < 0 ? "usage" []S_IGNAL "`--at` wants 0 seconds or more, got `" c_at text c_at "`"
+  text
+}
+
+## The one FILE of a command line (for catalog, its words joined).
+h:f_ile := { name operands ->
+  0 = t_ally operands ? "usage" []S_IGNAL "`vizforge " c_at name c_at "` needs a " c_at h:n_eeds name
+  name m_atch "catalog" ? " " tx:j_oin operands
+  1 < t_ally operands ? "usage" []S_IGNAL "`vizforge " c_at name c_at "` takes one FILE, and got `" c_at (d_isclose f_irst 1 d_rop operands) c_at "` too"
+  d_isclose f_irst operands
+}
+
+## cl:p_arse (name, words): what a command line asks for:
+## (file, sets, at, out, json, resume, given): the FILE; the values of
+## every --set, in order; the time as a text; the --out path or "";
+## 1 or 0 for --json and --resume; and the settings given on the
+## command line, a text each in the order of cl:settings, "" for one
+## not given. A command line that is not understood is error[usage].
+## >> "cl:" u_se< "Cli"
+## >> (file, sets, at, out, json, resume, given) := cl:p_arse ("render", "a.xtl" "--set" "h=2" "--at" "1.5" "--json")
+## >> file
+## a.xtl
+## >> d_isclose f_irst sets
+## h=2
+## >> at
+## 1.5
+## >> json
+## 1
+l:p_arse := { (name, words) ->
+  o := h:b_efore words
+  _ := name h:k_nown o
+  file := name h:f_ile h:valued ar:r_est words
+  given := '{ b -> (d_isclose b) h:v_alue words } m_ap "--backend" "--jobs" "--seed" "--size" "--samples"
+  (file, h:s_ets o, h:t_ime "--at" h:v_alue words, "--out" h:v_alue words, "--json" ar:f_lag? words, "--resume" ar:f_lag? words, given)
+}
+
+### Settings
+
+## The settings, the environment variable of each, and its default.
+l:settings := "backend" "jobs" "seed" "size" "samples"
+l:variables := "VIZFORGE_BACKEND" "VIZFORGE_JOBS" "VIZFORGE_SEED" "VIZFORGE_SIZE" "VIZFORGE_SAMPLES"
+l:defaults := "cpu" "1" "1" "640x360" "16"
+
+## The project file, looked for in the current directory.
+l:project := "vizforge.xtln"
+
+## Where a value came from, in the order they are asked.
+h:sources := "the command line" "the environment" "the project file" "the default"
+
+## A whole number of least or more, or 0 for a text that is not one.
+h:w_hole? := { least text ->
+  0 = t_ally text ? 0
+  n_ot '& r_/ text m_ember? []D ? 0
+  least <= f_loor f_irst n_umbers text
+}
+
+## 1 when a value suits its setting.
+h:s_uits? := { at text ->
+  at = 1 ? (e_nclose text) m_ember? "cpu" "gpu"
+  at = 2 ? 1 h:w_hole? text
+  at = 3 ? 0 h:w_hole? text
+  at = 5 ? 1 h:w_hole? text
+  sides := "x" tx:s_plit text
+  n_ot 2 = t_ally sides ? 0
+  '& r_/ '{ b -> 16 h:w_hole? d_isclose b } e_ach sides
+}
+
+## What a setting wants, for the message.
+h:wants := "cpu or gpu" "a whole number, 1 or more" "a whole number, 0 or more" "a width and a height in pixels as WxH, each 16 or more" "a whole number, 1 or more"
+
+## One setting: its value and where it came from: the first of the
+## four that is given, which must suit it.
+h:o_ne := { at candidates ->
+  from := f_irst w_here '{ b -> 0 < t_ally d_isclose b } e_ach candidates
+  text := d_isclose from s_elect candidates
+  n_ot at h:s_uits? text ? "bad-setting" []S_IGNAL "setting `" c_at (d_isclose at s_elect l:settings) c_at "` from " c_at (d_isclose from s_elect h:sources) c_at ": wants " c_at (d_isclose at s_elect h:wants) c_at ", got `" c_at text c_at "`"
+  (text, from)
+}
+
+## cl:r_esolve (given, environment, project, defaults): the settings
+## in force: (values, sources). Each argument is a list of five texts
+## in the order of cl:settings, "" where that place does not give
+## the setting. The command line wins, then the environment, then the
+## project file, then the default. A value that does not suit its
+## setting is error[bad-setting], naming the setting and the place.
+## >> "cl:" u_se< "Cli"
+## >> "tx:" u_se< "Strings"
+## >> none := 5 r_eshape e_nclose ""
+## >> (values, sources) := cl:r_esolve ("gpu" "" "" "" "", "cpu" "8" "" "" "", none, cl:defaults)
+## >> " " tx:j_oin values
+## gpu 8 1 640x360 16
+## >> d_isclose 2 s_elect sources
+## the environment
+l:r_esolve := { (given, environment, project, defaults) ->
+  pairs := '{ k -> k h:o_ne (k s_elect given) c_at (k s_elect environment) c_at (k s_elect project) c_at k s_elect defaults } m_ap r_ange t_ally l:settings
+  ('{ b -> (text, _) := d_isclose b; text } m_ap pairs, '{ b -> (_, from) := d_isclose b; d_isclose from s_elect h:sources } m_ap pairs)
+}

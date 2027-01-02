@@ -1,0 +1,18 @@
+vizforge film: error[usage]: `vizforge film` needs a FILE
+  help: `vizforge film --help` lists its options
+vizforge sheet: error[usage]: `vizforge sheet` takes one FILE, and got `b.xtl` too
+  help: `vizforge sheet --help` lists its options
+vizforge inspect: error[usage]: `--resume` is not an option of `vizforge inspect`
+  help: `vizforge inspect --help` lists its options
+vizforge render: error[usage]: unknown option `--frob`
+  help: `vizforge render --help` lists its options
+vizforge render: error[usage]: `--at` wants a number of seconds, got `soon`
+  help: `vizforge render --help` lists its options
+vizforge export: error[usage]: `vizforge export` needs `--out PATH`
+  help: `vizforge export --help` lists its options
+vizforge inspect: error[bad-parameter]: parameter `height`: is 9.0, outside 0.04 to 0.3
+  help: `vizforge inspect --help` lists its options
+vizforge inspect: error[bad-parameter]: `hight` is not a parameter of this file; it has height, radius, sides, glaze
+  help: `vizforge inspect --help` lists its options
+vizforge inspect: error[bad-setting]: setting `jobs` from the command line: wants a whole number, 1 or more, got `0`
+  help: `vizforge inspect --help` lists its options

@@ -1,0 +1,7 @@
+vizforge check: error[unbuilt]: `vizforge check` is not built yet: it comes with step 8 of docs/plan.md
+vizforge render: error[unbuilt]: `vizforge render` is not built yet: it comes with step 17 of docs/plan.md
+vizforge film: error[unbuilt]: `vizforge film` is not built yet: it comes with step 28 of docs/plan.md
+vizforge sheet: error[unbuilt]: `vizforge sheet` is not built yet: it comes with step 24 of docs/plan.md
+vizforge verify: error[unbuilt]: `vizforge verify` is not built yet: it comes with step 28 of docs/plan.md
+vizforge catalog: error[unbuilt]: `vizforge catalog` is not built yet: it comes with step 47 of docs/plan.md
+vizforge export: error[unbuilt]: export writes .xtln now; glb, obj and stl come with step 9 of docs/plan.md, ply and 3mf with step 14

@@ -1,0 +1,2 @@
+command = 'for a in "film" "sheet a.xtl b.xtl" "inspect examples/cup.xtl --resume" "render a.xtl --frob" "render a.xtl --at soon" "export examples/cup.xtl" "inspect examples/cup.xtl --set height=9" "inspect examples/cup.xtl --set hight=1" "inspect examples/cup.xtl --jobs 0"; do bin/vizforge $a; echo "status $?"; done'
+exit_code = 0

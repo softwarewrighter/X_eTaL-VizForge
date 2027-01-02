@@ -104,3 +104,11 @@ _ := ho:c_lear dir
 ## A film's timing.
 u:s_ame ("a film counts its frames", st:f_rames st:f_ilm (2.5, 60, 1920 1080), 150)
 u:s_ame ("a film of no length is refused", u:w_hy '{ @ -> st:f_rames st:f_ilm (0, 60, 1920 1080) }, "film: wants a length above 0 seconds")
+
+## A model placed in a scene, twice.
+two := ("b", full, v:t_ranslation 0 0 5) st:p_lace ("a", full, v:t_ranslation 0 0 0) st:p_lace ("ground", square, "a/green") st:p_art st:n_ew @
+u:s_ame ("a placed model keeps its names under the place's", (t_ally st:p_artNames two), 1 + 2 * t_ally st:p_artNames full)
+u:s_ame ("a placed model brings its materials", 0 < t_ally st:m_aterialNames two, 1)
+u:s_ame ("a scene with placed models checks", t_ally st:t_riangles st:c_heck two, 2 + 2 * t_ally st:t_riangles full)
+u:s_ame ("a placed model is moved", 3 s_elect_2 1 s_elect st:t_riangles two, 5.0 + 3 s_elect_2 1 s_elect st:t_riangles full)
+u:s_ame ("a name placed twice is refused", u:w_hy '{ @ -> ("a", full, v:t_ranslation 0 0 0) st:p_lace two }, "model `a`: is placed twice under one name")

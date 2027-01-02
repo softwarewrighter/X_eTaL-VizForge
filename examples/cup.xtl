@@ -1,0 +1,51 @@
+## cup: a model. A cup turned from a profile, with four parameters.
+##   vizforge inspect examples/cup.xtl
+##   vizforge export examples/cup.xtl --set height=0.12 --set glaze=iron --out cup.xtln
+## A file that exports l:m_odel is a model: a scene with no camera.
+"st:" u_se< "Stage"
+"pa:" u_se< "Params"
+
+## What `--set` may change, in the order l:m_odel takes them.
+l:p_arameters := { @ -> (
+  ("height", 0.09, 0.04 0.30, "how tall the cup is, in meters") pa:n_umber
+  ("radius", 0.04, 0.02 0.15, "the radius of its rim, in meters") pa:n_umber
+  ("sides", 48, 3 512, "how many flat sides go around") pa:w_hole
+  ("glaze", "celadon", "celadon" "white" "iron", "the color of the glaze") pa:c_hoice
+  pa:n_one @
+) }
+
+## The cup's cross-section, from the axis out and back to it: the
+## radii and the heights of its six corners. The wall is 4 mm.
+h:p_rofile := { (height, radius) ->
+  wall := 0.004
+  foot := 0.6 * radius
+  r := 0.0 c_at foot c_at radius c_at (radius - wall) c_at (foot - wall) c_at 0.0
+  y := 0.0 0.0 c_at height c_at height c_at wall c_at wall
+  (r, y)
+}
+
+## sides h:t_urn profile: the profile turned about the y axis:
+## (points, triangles). A ring of points for each corner; between two
+## rings, two triangles a side. (Step 7's mesh library will do this,
+## and close the two ends on the axis with one point each.)
+h:t_urn := { sides (r, y) ->
+  angle := (2.0 * p_i @) * (f_loat (r_ange sides) - 1) / f_loat sides
+  rings := t_ally r
+  x := r_avel r '* t_able c_os angle
+  z := r_avel r '* t_able 0.0 - s_in angle
+  points := o_\ (3 c_at rings * sides) r_eshape x c_at (sides r_eplicate y) c_at z
+  a := (sides * (r_ange rings - 1) - 1) '+ t_able r_ange sides
+  b := 1 o_-_2 a
+  quads := o_\ (4 c_at (rings - 1) * sides) r_eshape (r_avel a) c_at (r_avel b) c_at (r_avel b + sides) c_at r_avel a + sides
+  (points, (1 2 3 s_elect_2 quads) c_at 1 3 4 s_elect_2 quads)
+}
+
+## The glaze's linear RGB color.
+h:c_olor := { glaze -> ("celadon" "white" "iron" i_ndexOf e_nclose glaze) s_elect 3 3 r_eshape 0.55 0.78 0.66 0.90 0.90 0.86 0.30 0.12 0.08 }
+
+## The cup: one part and its material.
+l:m_odel := { (height, radius, sides, glaze) -> (
+  ("cup", sides h:t_urn h:p_rofile (height, radius), "glaze") st:p_art
+  ("glaze", h:c_olor glaze, 0.08) st:o_paque
+  st:n_ew @
+) }

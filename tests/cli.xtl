@@ -1,0 +1,63 @@
+## Tests of cli/Cli.xtl and cli/Json.xtl beyond their doc examples:
+## command lines read, usage errors worded, the order of the settings
+## and the JSON pieces. Nothing is run and no file is read. Each check
+## prints "ok" and what it checked; a failure stops with []P_ANIC.
+## Run: just run tests/cli.xtl
+"cl:" u_se< "Cli"
+"js:" u_se< "Json"
+"tx:" u_se< "Strings"
+
+u:s_ame := { (what, got, want) ->
+  n_ot got m_atch want ? []P_ANIC "FAIL " c_at what c_at ": got " c_at (f_ormat got) c_at ", want " c_at f_ormat want
+  "ok   " c_at what
+}
+
+## The message of an error of the given code a function of @ raises.
+u:w_hy := { code f_n ->
+  '{ @ -> _ := f_n @; "no error" } []T_RAP '{ e ->
+    n_ot code m_atch []E_CODE e ? []R_ECOVER []E_CODE e
+    []R_ECOVER []E_MESSAGE e
+  }
+}
+
+## What a command line asks for, as one line of text.
+u:l_ine := { request ->
+  (file, sets, at, out, json, resume, given) := cl:p_arse request
+  file c_at " | " c_at ("," tx:j_oin sets) c_at " | " c_at at c_at " | " c_at out c_at " | " c_at (f_ormat json) c_at (f_ormat resume) c_at " | " c_at "," tx:j_oin given
+}
+
+u:s_ame ("eight commands", t_ally cl:commands, 8)
+u:s_ame ("inspect and export are built", '[cl:b_uilt? d_isclose] e_ach cl:commands, 0 1 1 0 0 0 0 0)
+u:s_ame ("a bare file", u:l_ine ("inspect", e_nclose "a.xtl"), "a.xtl |  | 0 |  | 00 | ,,,,")
+u:s_ame ("every --set is kept, in order, in both spellings", u:l_ine ("render", "--set" "h=2" "a.xtl" "--set=g=iron" "--set" "h=3"), "a.xtl | h=2,g=iron,h=3 | 0 |  | 00 | ,,,,")
+u:s_ame ("options and settings", u:l_ine ("film", "a.xtl" "--out" "o.mp4" "--json" "--resume" "--jobs" "4" "--size=320x200"), "a.xtl |  | 0 | o.mp4 | 11 | ,4,,320x200,")
+u:s_ame ("a time", u:l_ine ("export", "a.xtl" "--at" "1.5" "--out" "a.xtln"), "a.xtl |  | 1.5 | a.xtln | 00 | ,,,,")
+u:s_ame ("words after -- are operands", u:l_ine ("inspect", "--" "--odd.xtl"), "--odd.xtl |  | 0 |  | 00 | ,,,,")
+u:s_ame ("catalog joins its words", u:l_ine ("catalog", "rounded" "box"), "rounded box |  | 0 |  | 00 | ,,,,")
+
+u:s_ame ("no file", "usage" u:w_hy '{ @ -> cl:p_arse ("check", 0 t_ake e_nclose "") }, "`vizforge check` needs a FILE")
+u:s_ame ("two files", "usage" u:w_hy '{ @ -> cl:p_arse ("check", "a.xtl" "b.xtl") }, "`vizforge check` takes one FILE, and got `b.xtl` too")
+u:s_ame ("an option of another command", "usage" u:w_hy '{ @ -> cl:p_arse ("inspect", "a.xtl" "--out" "x") }, "`--out` is not an option of `vizforge inspect`")
+u:s_ame ("an unknown option", "usage" u:w_hy '{ @ -> cl:p_arse ("render", "a.xtl" "--fast") }, "unknown option `--fast`")
+u:s_ame ("an option without its value", "usage" u:w_hy '{ @ -> cl:p_arse ("render", "a.xtl" "--at") }, "`--at` needs a value")
+u:s_ame ("a time that is not a number", "usage" u:w_hy '{ @ -> cl:p_arse ("render", "a.xtl" "--at" "soon") }, "`--at` wants a number of seconds, got `soon`")
+u:s_ame ("a time before 0", "usage" u:w_hy '{ @ -> cl:p_arse ("render", "a.xtl" "--at=-1") }, "`--at` wants 0 seconds or more, got `-1`")
+u:s_ame ("a word that is not a command", "usage" u:w_hy '{ @ -> cl:s_tep "paint" }, "`paint` is not a command")
+
+none := 5 r_eshape e_nclose ""
+u:r_esolved := { places ->
+  (values, sources) := cl:r_esolve places
+  (" " tx:j_oin values) c_at " / " c_at "," tx:j_oin sources
+}
+u:s_ame ("defaults when nothing is given", u:r_esolved (none, none, none, cl:defaults), "cpu 1 1 640x360 16 / the default,the default,the default,the default,the default")
+u:s_ame ("the command line, then the environment, then the project file", u:r_esolved ("" "2" "" "" "", "gpu" "3" "" "" "", "cpu" "4" "9" "" "", cl:defaults), "gpu 2 9 640x360 16 / the environment,the command line,the project file,the default,the default")
+u:s_ame ("a bad value names its setting and its place", "bad-setting" u:w_hy '{ @ -> cl:r_esolve (none, "" "" "" "wide" "", none, cl:defaults) }, "setting `size` from the environment: wants a width and a height in pixels as WxH, each 16 or more, got `wide`")
+u:s_ame ("a backend is cpu or gpu", "bad-setting" u:w_hy '{ @ -> cl:r_esolve ("metal" "" "" "" "", none, none, cl:defaults) }, "setting `backend` from the command line: wants cpu or gpu, got `metal`")
+u:s_ame ("help names the command's options only", 0 < t_ally "--resume" tx:f_ind cl:h_elp "film", 0 = t_ally "--resume" tx:f_ind cl:h_elp "render")
+
+u:s_ame ("a JSON string escapes quotes, backslashes and line ends", js:t_ext "a\"b\\c" c_at (r_avel []U_CHAR 10) c_at "d", "\"a\\\"b\\\\c\\nd\"")
+u:s_ame ("an empty string", js:t_ext "", "\"\"")
+u:s_ame ("a control character", js:t_ext r_avel []U_CHAR 1, "\"\\u0001\"")
+u:s_ame ("an empty list and object", (js:l_ist 0 t_ake e_nclose "") c_at js:o_bject (0 t_ake e_nclose "", 0 t_ake e_nclose ""), "[]{}")
+u:s_ame ("texts", js:t_exts "a" "b", "[\"a\",\"b\"]")
+u:s_ame ("true and false", (js:t_ruth 1) c_at js:t_ruth 0, "truefalse")

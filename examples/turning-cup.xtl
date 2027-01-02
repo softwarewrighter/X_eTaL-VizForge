@@ -1,0 +1,26 @@
+## turning-cup: a film. A cup turns once in four seconds.
+##   vizforge inspect examples/turning-cup.xtl
+##   vizforge export examples/turning-cup.xtl --at 1.5 --out frame.xtln
+## A file that exports l:f_ilm and l:s_cene is a film: l:f_ilm says how
+## long it runs, its frames a second and its size; l:s_cene gives the
+## scene at any time, and knows nothing of the frames before it.
+"st:" u_se< "Stage"
+"pa:" u_se< "Params"
+"v:" u_se< "Vector3"
+"cup:" u_se< "cup"
+
+l:p_arameters := { @ -> (
+  ("turns", 1.0, 0.0 10.0, "how many times the cup turns in the film") pa:n_umber
+  pa:n_one @
+) }
+
+## Four seconds at 30 frames a second, 1280 by 720.
+l:f_ilm := { @ -> st:f_ilm (4.0, 30, 1280 720) }
+
+l:s_cene := { turns t -> (
+  (0.0 0.2 0.4, 0.0 0.045 0.0, 0 1 0, 0.5) st:c_amera
+  ("key", 0.3 0.5 0.3, 30 30 28) st:l_ight
+  0.05 0.05 0.06 st:e_nvironment
+  ("cup", cup:m_odel (0.09, 0.04, 48, "celadon"), v:r_otationY 2.0 * (p_i @) * turns * t / 4.0) st:p_lace
+  st:n_ew @
+) }

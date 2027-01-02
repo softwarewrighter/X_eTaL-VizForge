@@ -8,13 +8,14 @@
 //! The functions are in `vizforge-host-sys`. This crate lists them for
 //! the loader.
 
-use vizforge_host_sys::{platform, replace, usage, write};
+use vizforge_host_sys::{own, platform, replace, usage, write};
 
 xetal_ext_sdk::xetal_extension! {
     name: "host",
     version: env!("CARGO_PKG_VERSION"),
     functions: {
         platform: 0, "Unit -> Char", "The operating system and the processor: macos aarch64.";
+        own: 0, "Unit -> Char", "The path of the running vizforge.";
         usage: 0, "Unit -> Int", "This process's memory in KiB, open files and running programs.";
         write: 2, "Char -> Char -> Int", "Writes text to a file so that the file is the old one or the new one, never part.";
         replace: 2, "Char -> Char -> Int", "Moves a file over another in one step.";

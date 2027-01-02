@@ -1,0 +1,8 @@
+settings:
+  backend     gpu         the project file
+  jobs        4           the project file
+  seed        9           the environment
+  size        800x600     the command line
+  samples     64          the environment
+parts, sizes and topology: not built yet (step 8 of docs/plan.md)
+status 2

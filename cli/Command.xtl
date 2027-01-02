@@ -1,0 +1,296 @@
+## Command: what the vizforge commands do, on the contract of
+## cli/Cli.xtl. A command's own file (cli/inspect.xtl, ...) is one
+## line: cm:m_ain! ("inspect", []ARGS).
+##
+## A user's file is an X_eTaL library, so a command cannot import it
+## by a name it only learns when it runs. It writes a short program
+## that does, in a temporary directory, and runs it with this same
+## vizforge: the file's own directory goes first on XETAL_PATH.
+## Import: "cm:" u_se< "Command"
+
+"cl:" u_se< "Cli"
+"js:" u_se< "Json"
+"pa:" u_se< "Params"
+"st:" u_se< "Stage"
+"ho:" u_se< "Host"
+"tx:" u_se< "Strings"
+"ar:" u_se< "Args"
+
+### Private: texts
+
+h:nl := r_avel []U_CHAR 10
+h:none := 0 t_ake e_nclose ""
+
+## A path's directory ("." when it has none) and its name without
+## the ending .xtl.
+h:d_ir := { path ->
+  cut := (t_ally path) - (r_ev path) i_ndexOf f_irst "/"
+  cut < 1 ? "."
+  cut t_ake path
+}
+h:s_tem := { path ->
+  name := ((t_ally path) - ((r_ev path) i_ndexOf f_irst "/") - 1) d_rop path
+  -4 d_rop name
+}
+
+## A text as X_eTaL source writes it: in quotes.
+h:s_ource := { text -> "\"" c_at (e_nlist '{ c -> (c = f_irst "\"") | c = f_irst "\\" ? "\\" c_at c; r_avel c } m_ap text) c_at "\"" }
+
+## A text without the line ends after it.
+h:t_rim := { text -> tx:t_rimEnd text }
+
+### Private: what a file is
+
+## The lines `xetal type` prints for a file: "l:name : type".
+h:e_xports! := { file ->
+  (why, status, out, err, _) := ho:r_un 120 ho:t_imeout ho:c_ommand (ho:s_elf @, "xetal" "type" c_at e_nclose file)
+  n_ot (why m_atch "exit") & status = 0 ? "file" []S_IGNAL file c_at " does not compile:" c_at h:nl c_at h:t_rim err
+  tx:l_ines out
+}
+
+## The type of an export among those lines, or "" when it is not one.
+h:t_ype := { name lines ->
+  start := name c_at " : "
+  mine := (w_here '{ b -> start tx:p_refix? d_isclose b } e_ach lines) s_elect lines
+  0 = t_ally mine ? ""
+  (t_ally start) d_rop d_isclose f_irst mine
+}
+
+## What a file is, from its exports: film, scene or model.
+h:k_ind := { file lines ->
+  scene := 0 < t_ally "l:s_cene" h:t_ype lines
+  scene & 0 < t_ally "l:f_ilm" h:t_ype lines ? "film"
+  scene ? "scene"
+  0 < t_ally "l:m_odel" h:t_ype lines ? "model"
+  "not-a-model" []S_IGNAL file c_at " exports neither l:m_odel (a model) nor l:s_cene (a scene; with l:f_ilm, a film)"
+}
+
+## Fails when the file's function does not take what it declares.
+h:a_grees := { (kind, lines) p ->
+  name := h:f_unction kind
+  has := name h:t_ype lines
+  wants := (pa:t_ypes p) c_at " -> "
+  0 < t_ally "=>" tx:f_ind has ? 0
+  (kind m_atch "model") < 0 < t_ally pa:n_ames p ? 0
+  wants tx:p_refix? has ? 0
+  "bad-parameters" []S_IGNAL name c_at " takes `" c_at has c_at "`, and l:p_arameters declares " c_at (pa:t_ypes p) c_at ": the function takes the parameters in the order they are declared"
+}
+
+## The export that makes the scene.
+h:f_unction := { kind -> kind m_atch "model" ? "l:m_odel"; "l:s_cene" }
+
+### Private: running the file
+
+## Runs a program written here that imports the file as m:, with the
+## file's directory first on XETAL_PATH; fails with the program's own
+## error when it fails.
+h:c_hild! := { (file, tmp) lines ->
+  program := tmp c_at "/run.xtl"
+  head := ("\"m:\" u_se< " c_at h:s_ource h:s_tem file) c_at h:nl
+  _ := (head c_at e_nlist '{ b -> (d_isclose b) c_at h:nl } m_ap lines) ho:w_rite program
+  path := (h:d_ir file) c_at ":" c_at "" ho:e_nvOr "XETAL_PATH"
+  (why, status, _, err, _) := ho:r_un ("XETAL_PATH", path) ho:s_et ho:c_ommand (ho:s_elf @, (e_nclose "run") c_at e_nclose program)
+  n_ot (why m_atch "exit") & status = 0 ? "file" []S_IGNAL file c_at " failed:" c_at h:nl c_at h:t_rim err
+  0
+}
+
+## The parameters a file declares (none when it exports no
+## l:p_arameters) and its film's timing (st:f_ilm's value; one frame
+## for a model or a scene).
+h:d_eclared! := { (file, tmp, kind) lines ->
+  params := 0 < t_ally "l:p_arameters" h:t_ype lines
+  film := kind m_atch "film"
+  a := (e_nclose "_ := " c_at (h:s_ource tmp c_at "/parameters.xtln") c_at " pa:w_rite! m:p_arameters @")
+  b := (e_nclose "_ := " c_at (h:s_ource tmp c_at "/film.xtln") c_at " []X_PUT (\"film\", m:f_ilm @)")
+  program := (e_nclose "\"pa:\" u_se< \"Params\"") c_at (params r_eplicate a) c_at film r_eplicate b
+  _ := h:r_un! (params | film, (file, tmp), program)
+  (h:p_arameters! (params, tmp), h:f_ilm! (film, tmp))
+}
+h:r_un! := { (wanted, where, program) -> wanted = 0 ? 0; where h:c_hild! program }
+h:p_arameters! := { (given, tmp) -> given = 0 ? pa:n_one @; pa:r_ead tmp c_at "/parameters.xtln" }
+h:f_ilm! := { (given, tmp) ->
+  one := st:f_ilm (1.0, 1, 640 360)
+  given = 0 ? one
+  (tmp c_at "/film.xtln", "film") []X_GET one
+}
+
+## The call that gives the scene: the function, its parameters as
+## written source, and for a scene the time.
+h:c_all := { (kind, argument, at) ->
+  kind m_atch "model" ? "m:m_odel " c_at h:o_r argument
+  argument c_at " m:s_cene " c_at []X_SHOW f_loat f_irst n_umbers at
+}
+h:o_r := { argument -> 0 = t_ally argument ? "@"; argument }
+
+### Private: settings
+
+## The directory the command was started in.
+h:h_ere! := { @ ->
+  (_, _, out, _, _) := ho:r_un ho:c_ommand ("/bin/pwd", h:none)
+  h:t_rim out
+}
+
+## A setting as the project file gives it, or "" (no file, or no
+## such entry). A relative path is found beside the program, so the
+## file is named in full, under the directory the command started in.
+h:p_roject! := { file name ->
+  '{ @ -> (file, name) h:e_ntry! 0 } []T_RAP '{ _u -> []R_ECOVER "" }
+}
+h:e_ntry! := { (file, name) _u ->
+  text := []X_TEXT (file, name)
+  (f_irst "\"") = f_irst text ? -1 d_rop 1 d_rop text
+  text
+}
+
+## The settings in force: (values, sources). A film's own size is the
+## default size.
+h:s_ettings! := { (given, film) ->
+  ((_, _), (_, _), (_, size)) := film
+  environment := '{ b -> "" ho:e_nvOr d_isclose b } m_ap cl:variables
+  file := (h:h_ere! @) c_at "/" c_at cl:project
+  project := '{ b -> file h:p_roject! d_isclose b } m_ap cl:settings
+  defaults := cl:defaults a_mend (4, e_nclose (f_ormat f_irst size) c_at "x" c_at f_ormat f_irst 1 d_rop size)
+  cl:r_esolve (given, environment, project, defaults)
+}
+
+### Private: what is printed
+
+## The JSON every command prints for --json.
+h:e_nvelope := { (name, status, file, result, errors) ->
+  js:o_bject ("vizforge" "command" "status" "file" "result" "errors", (e_nclose f_ormat cl:schema) c_at (e_nclose js:t_ext name) c_at (e_nclose js:t_ext status) c_at (e_nclose js:t_ext file) c_at (e_nclose result) c_at e_nclose errors)
+}
+
+## An error as JSON: its code and message.
+h:e_rror := { (code, message) -> js:l_ist e_nclose js:o_bject ("code" "message", (e_nclose js:t_ext code) c_at e_nclose js:t_ext message) }
+
+## A parameter's value as JSON: a number, true or false, or a string.
+h:j_son := { (kind, text) ->
+  kind m_atch "choice" ? js:t_ext text
+  kind m_atch "flag" ? js:t_ruth f_irst n_umbers text
+  text
+}
+
+## The parameters as a JSON list.
+h:p_arameters := { (p, values) ->
+  kinds := pa:k_inds p
+  ranges := pa:r_anges p
+  0 = t_ally kinds ? "[]"
+  js:l_ist '{ k ->
+    kind := d_isclose k s_elect kinds
+    choices := "|" tx:s_plit d_isclose k s_elect pa:c_hoices p
+    js:o_bject ("name" "kind" "default" "value" "low" "high" "choices" "help", (e_nclose js:t_ext d_isclose k s_elect pa:n_ames p) c_at (e_nclose js:t_ext kind) c_at (e_nclose h:j_son (kind, d_isclose k s_elect pa:d_efaults p)) c_at (e_nclose h:j_son (kind, d_isclose k s_elect values)) c_at (e_nclose f_ormat f_irst k s_elect ranges) c_at (e_nclose f_ormat f_irst 1 d_rop k s_elect ranges) c_at (e_nclose js:t_exts (0 < t_ally d_isclose k s_elect pa:c_hoices p) r_eplicate choices) c_at e_nclose js:t_ext d_isclose k s_elect pa:h_elps p)
+  } m_ap r_ange t_ally kinds
+}
+
+## The settings as a JSON list.
+h:s_ettings := { (values, sources) ->
+  js:l_ist '{ k -> js:o_bject ("name" "value" "from", (e_nclose js:t_ext d_isclose k s_elect cl:settings) c_at (e_nclose js:t_ext d_isclose k s_elect values) c_at e_nclose js:t_ext d_isclose k s_elect sources) } m_ap r_ange t_ally cl:settings
+}
+
+## A film's timing as JSON; null for a model or a scene.
+h:t_iming := { (kind, film) ->
+  n_ot kind m_atch "film" ? "null"
+  ((_, seconds), (_, rate), (_, size)) := film
+  js:o_bject ("seconds" "rate" "size" "frames", (e_nclose f_ormat seconds) c_at (e_nclose f_ormat rate) c_at (e_nclose js:n_umbers size) c_at e_nclose f_ormat st:f_rames film)
+}
+
+## What inspect prints as text.
+h:r_eport := { (file, kind, p, values, film, (settings, sources)) ->
+  kinds := pa:k_inds p
+  head := file c_at ": a " c_at kind
+  timing := (kind m_atch "film") r_eplicate e_nclose "film: " c_at (f_ormat st:f_rames film) c_at " frames"
+  rows := '{ k -> "  " c_at (12 tx:p_adRight d_isclose k s_elect pa:n_ames p) c_at (8 tx:p_adRight d_isclose k s_elect kinds) c_at (12 tx:p_adRight d_isclose k s_elect values) c_at d_isclose k s_elect pa:h_elps p } m_ap r_ange t_ally kinds
+  set := '{ k -> "  " c_at (12 tx:p_adRight d_isclose k s_elect cl:settings) c_at (12 tx:p_adRight d_isclose k s_elect settings) c_at d_isclose k s_elect sources } m_ap r_ange t_ally cl:settings
+  (e_nclose head) c_at timing c_at (e_nclose "parameters:" c_at (0 = t_ally kinds) r_eplicate " none") c_at rows c_at (e_nclose "settings:") c_at set c_at e_nclose "parts, sizes and topology: not built yet (step 8 of docs/plan.md)"
+}
+
+### Private: the commands
+
+## inspect: the file's kind, parameters and settings.
+h:i_nspect! := { (name, file, sets, _, _, json, _, given) tmp ->
+  lines := h:e_xports! file
+  kind := file h:k_ind lines
+  (p, film) := (file, tmp, kind) h:d_eclared! lines
+  _ := (kind, lines) h:a_grees p
+  values := pa:s_et (sets, p)
+  settings := h:s_ettings! (given, film)
+  result := js:o_bject ("kind" "parameters" "film" "settings" "unbuilt", (e_nclose js:t_ext kind) c_at (e_nclose h:p_arameters (p, values)) c_at (e_nclose h:t_iming (kind, film)) c_at (e_nclose h:s_ettings settings) c_at e_nclose js:t_exts "parts" "sizes" "topology")
+  json = 1 ? p_rint! h:e_nvelope (name, "ok", file, result, "[]")
+  p_rint! h:nl tx:j_oin h:r_eport (file, kind, p, values, film, settings)
+}
+
+## export: the scene a file gives, written as .xtln.
+h:e_xport! := { (name, file, sets, at, out, json, _, _) tmp ->
+  0 = t_ally out ? "usage" []S_IGNAL "`vizforge export` needs `--out PATH`"
+  n_ot ".xtln" tx:s_uffix? out ? "unbuilt" []S_IGNAL "export writes .xtln now; glb, obj and stl come with step 9 of docs/plan.md, ply and 3mf with step 14"
+  lines := h:e_xports! file
+  kind := file h:k_ind lines
+  (p, _) := (file, tmp, kind) h:d_eclared! lines
+  _ := (kind, lines) h:a_grees p
+  call := h:c_all (kind, pa:t_uple (p, pa:s_et (sets, p)), at)
+  full := h:u_nder (out, h:h_ere! @)
+  _ := (file, tmp) h:c_hild! (e_nclose "\"st:\" u_se< \"Stage\"") c_at e_nclose "_ := " c_at (h:s_ource full) c_at " st:w_rite! " c_at call
+  result := js:o_bject ("out" "format" "at", (e_nclose js:t_ext out) c_at (e_nclose js:t_ext "xtln") c_at e_nclose f_ormat f_irst n_umbers at)
+  json = 1 ? p_rint! h:e_nvelope (name, "ok", file, result, "[]")
+  p_rint! "wrote " c_at out
+}
+h:u_nder := { (path, here) -> (f_irst "/") = f_irst path ? path; here c_at "/" c_at path }
+
+## A command that is not built yet says so.
+h:l_ater := { name -> "unbuilt" []S_IGNAL "`vizforge " c_at name c_at "` is not built yet: it comes with step " c_at (f_ormat cl:s_tep name) c_at " of docs/plan.md" }
+
+## The work of a command whose line was read, in a temporary
+## directory that is removed whatever happens.
+h:w_ork! := { request ->
+  (name, file, _, _, _, _, _, _) := request
+  0 = cl:b_uilt? name ? h:l_ater name
+  n_ot ".xtl" tx:s_uffix? file ? "file" []S_IGNAL file c_at " is not an X_eTaL file (.xtl)"
+  0 = t_ally '{ @ -> 1 r_eshape []B_SIZE file } []T_RAP '{ _u -> []R_ECOVER 0 r_eshape 0 } ? "file" []S_IGNAL file c_at " is not there"
+  tmp := ho:t_emp "vizforge-" c_at name
+  '{ @ -> request h:d_o! tmp } []E_NSURE '{ @ -> ho:c_lear tmp }
+}
+h:d_o! := { request tmp ->
+  (name, _, _, _, _, _, _, _) := request
+  name m_atch "inspect" ? request h:i_nspect! tmp
+  request h:e_xport! tmp
+}
+
+## The exit status of an error, by its code.
+h:s_tatus := { code ->
+  (e_nclose code) m_ember? "usage" "bad-parameter" "bad-setting" ? cl:usage
+  code m_atch "unbuilt" ? cl:unbuilt
+  cl:failed
+}
+
+## An error said on standard error, and in the JSON when that was
+## asked for; then the command ends with the error's status.
+h:f_ail! := { (name, json, file) e ->
+  code := []E_CODE e
+  status := h:s_tatus code
+  _ := []E_RR "vizforge " c_at name c_at ": error[" c_at code c_at "]: " c_at []E_MESSAGE e
+  _ := (status = cl:usage) h:h_int! name
+  _ := (json & n_ot status = cl:usage) h:t_ell! (name, code, file, []E_MESSAGE e)
+  []E_XIT status
+}
+h:h_int! := { wanted name -> wanted = 0 ? ""; []E_RR "  help: `vizforge " c_at name c_at " --help` lists its options" }
+h:t_ell! := { wanted (name, code, file, message) ->
+  wanted = 0 ? ""
+  p_rint! h:e_nvelope (name, (code m_atch "unbuilt") h:w_ord "failed", file, "null", h:e_rror (code, message))
+}
+h:w_ord := { unbuilt other -> unbuilt = 1 ? "unbuilt"; other }
+
+### The entry
+
+## cm:m_ain! (name, words): runs the command of that name on its
+## words, prints what it gives, and ends the program with the
+## command's exit status.
+l:m_ain! := { (name, words) ->
+  ar:h_elp? words ? h:h_elp! name
+  json := "--json" ar:f_lag? words
+  _ := '{ @ ->
+    (file, sets, at, out, _, resume, given) := cl:p_arse (name, words)
+    '{ @ -> h:w_ork! (name, file, sets, at, out, json, resume, given) } []T_RAP '{ e -> (name, json, file) h:f_ail! e }
+  } []T_RAP '{ e -> (name, json, "") h:f_ail! e }
+  []E_XIT cl:done
+}
+h:h_elp! := { name -> _ := p_rint! -1 d_rop cl:h_elp name; []E_XIT cl:done }

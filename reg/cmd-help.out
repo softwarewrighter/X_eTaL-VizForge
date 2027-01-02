@@ -1,0 +1,37 @@
+vizforge inspect FILE [OPTIONS]
+
+What a model, scene or film file is: its kind, its parameters and the settings in force.
+
+Options:
+  --set NAME=VALUE    Set a parameter the file declares; may be given more than once
+  --at SECONDS        The time of the scene, in seconds (default 0)
+  --json              Print one JSON object on standard output instead of text
+  --backend cpu|gpu   Which renderer (setting `backend`)
+  --jobs N            How many processes at once (setting `jobs`)
+  --seed N            The seed of every random choice (setting `seed`)
+  --size WxH          The picture's width and height in pixels (setting `size`)
+  --samples N         Samples a pixel (setting `samples`)
+  -h, --help          Print this help
+status 0
+vizforge film FILE [OPTIONS]
+
+Every frame of a film, and the video.
+
+Options:
+  --set NAME=VALUE    Set a parameter the file declares; may be given more than once
+  --out PATH          The file to write; its ending says the format
+  --json              Print one JSON object on standard output instead of text
+  --resume            Keep the frames already made
+  --backend cpu|gpu   Which renderer (setting `backend`)
+  --jobs N            How many processes at once (setting `jobs`)
+  --seed N            The seed of every random choice (setting `seed`)
+  --size WxH          The picture's width and height in pixels (setting `size`)
+  --samples N         Samples a pixel (setting `samples`)
+  -h, --help          Print this help
+vizforge catalog WORDS... [OPTIONS]
+
+Search the functions, recipes and examples.
+
+Options:
+  --json              Print one JSON object on standard output instead of text
+  -h, --help          Print this help

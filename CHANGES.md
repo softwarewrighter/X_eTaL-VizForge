@@ -10,6 +10,13 @@ documentation, `design` a decision recorded, `plan` saga planning
 and reordering, `release` milestone release, `chore` agentrail
 bookkeeping (step complete, saga archive).
 
+## 2027-01-01
+
+- 20:34 `feat` The command skeleton on its contract: `check`, `inspect`, `export`, `render`, `film`, `sheet`, `verify`, `catalog` are X_eTaL programs (cli/Cli.xtl the contract, cli/Command.xtl the doing, cli/Json.xtl the JSON); `inspect` and `export --out X.xtln` work, the others read their command line and say which step builds them (exit status 4); `ho:s_elf`; goldens `cmd-*`; `help`, `usage-command`, `usage-nothing`, `xtl-host-types` rebased on purpose (step 6, in progress)
+- 20:34 `demo` Three samples of a user file: examples/cup.xtl (a model with parameters), two-cups.xtl (a scene), turning-cup.xtl (a film) (step 6, in progress)
+- 20:34 `feat` Parameters a file declares (xtl/Params.xtl) and `st:p_lace`, a model placed in a scene (step 6, in progress)
+- 20:34 `feat` The scene value (xtl/Stage.xtl), built and checked; every pinned library of X_eTaL-libraries can be imported (step 6, in progress; the line for 54cb2c2)
+
 ## 2026-12-31
 
 - 20:48 `chore` Step 5 (speed-and-gpu-trial) recorded as complete in the saga.

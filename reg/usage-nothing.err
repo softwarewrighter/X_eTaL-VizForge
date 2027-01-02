@@ -5,6 +5,14 @@ Usage: vizforge [OPTIONS]
 
 Commands:
   run FILE [ARGS]...  Run an X_eTaL program with the VizForge libraries and host services
+  inspect FILE        What a model, scene or film file is: its kind, parameters and settings
+  export FILE         Write the scene a file gives (--out NAME.xtln; other formats later)
+  check FILE          Geometry and scene checks (not built yet)
+  render FILE         One picture of a scene (not built yet)
+  film FILE           Every frame of a film, and the video (not built yet)
+  sheet FILE          Several views or times on one picture (not built yet)
+  verify FILE         Determinism, backends, flashes, size (not built yet)
+  catalog WORDS       Search functions, recipes and examples (not built yet)
   doctor              Report what this machine has: platform, FFmpeg, fonts, GPU devices
   xetal [ARGS]...     X_eTaL's own command line in this host (type, lint, doc, eval, ...)
 
@@ -19,4 +27,8 @@ Exit status:
   0  done
   1  the program or the command failed, and said why; doctor: something needed is missing
   2  the command line was not understood
-  n  the status a program gave to []E_XIT
+  3  check, verify: the file ran, and something is wrong with what it made
+  4  the command is not built yet
+  n  run: the status a program gave to []E_XIT
+
+`vizforge COMMAND --help` says what a command takes.

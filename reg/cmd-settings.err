@@ -1,0 +1,2 @@
+vizforge inspect: error[bad-setting]: setting `jobs` from the environment: wants a whole number, 1 or more, got `many`
+  help: `vizforge inspect --help` lists its options

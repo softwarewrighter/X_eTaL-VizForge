@@ -1,0 +1,2 @@
+command = 'for c in check render film sheet verify; do bin/vizforge $c examples/cup.xtl; echo "status $?"; done; bin/vizforge catalog rounded box; echo "status $?"; bin/vizforge render examples/cup.xtl --json 2>/dev/null; echo "status $?"; bin/vizforge export examples/cup.xtl --out cup.glb; echo "status $?"'
+exit_code = 0

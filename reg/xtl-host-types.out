@@ -18,6 +18,7 @@ l:e_nv : Char -> Char
 l:e_nvOr : Char -> Char -> Char
 l:f_ind : Char -> Char
 l:p_latform : Unit -> Char
+l:s_elf : Unit -> Char
 l:u_sage : Unit -> Int
 l:t_emp : Char -> Char
 l:c_lear : Char -> Int

@@ -14,11 +14,19 @@ pub enum Request {
     Run(Vec<String>),
     /// `doctor`: what this machine has.
     Doctor,
+    /// A command written in X_eTaL (`cli/NAME.xtl`) and its words,
+    /// which the command reads itself.
+    Command(String, Vec<String>),
     /// `xetal ARGS...`: X_eTaL's own command line in this host.
     Xetal(Vec<String>),
     /// A command line that is not understood, and why.
     Bad(String),
 }
+
+/// The commands that are X_eTaL programs reading their own words.
+pub const COMMANDS: [&str; 8] = [
+    "check", "inspect", "export", "render", "film", "sheet", "verify", "catalog",
+];
 
 /// Reads the arguments after the program's name. The first word
 /// decides.
@@ -37,6 +45,7 @@ pub fn parse(words: &[String]) -> Request {
             Some(extra) => Request::Bad(format!("`doctor` takes no arguments, got `{extra}`")),
         },
         "xetal" => Request::Xetal(rest.to_vec()),
+        name if COMMANDS.contains(&name) => Request::Command(name.to_string(), rest.to_vec()),
         word if word.starts_with('-') => Request::Bad(format!("unknown option `{word}`")),
         word => Request::Bad(format!("unknown command `{word}`")),
     }
@@ -69,10 +78,25 @@ mod tests {
     fn the_first_word_decides() {
         assert_eq!(request(&["-x", "--help"]), bad("unknown option `-x`"));
         assert_eq!(
-            request(&["film", "--version"]),
-            bad("unknown command `film`")
+            request(&["paint", "--version"]),
+            bad("unknown command `paint`")
         );
         assert_eq!(request(&[""]), bad("unknown command ``"));
+    }
+
+    #[test]
+    fn a_command_in_x_etal_keeps_its_words_for_itself() {
+        assert_eq!(
+            request(&["render", "a.xtl", "--help", "-x"]),
+            Request::Command(
+                "render".to_string(),
+                ["a.xtl", "--help", "-x"].map(String::from).to_vec()
+            )
+        );
+        assert_eq!(
+            request(&["catalog"]),
+            Request::Command("catalog".to_string(), Vec::new())
+        );
     }
 
     #[test]

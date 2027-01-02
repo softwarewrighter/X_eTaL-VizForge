@@ -182,6 +182,14 @@ l:f_ind := { program -> pn:w_hich program }
 ## "macos aarch64", "linux x86_64".
 l:p_latform := { @ -> n:p_latform @ }
 
+## ho:s_elf @: the path of the running `vizforge`: what a command runs
+## to have a program it wrote run in a process of its own.
+## >> "ho:" u_se< "Host"
+## >> (why, status, out, err, secs) := ho:r_un ho:c_ommand (ho:s_elf @, e_nclose "--version")
+## >> 8 t_ake out
+## vizforge
+l:s_elf := { @ -> n:o_wn @ }
+
 ## ho:u_sage @: what this process holds now, three Ints: memory in KiB,
 ## open files, and started programs not yet collected. Long runs watch
 ## that these do not grow.

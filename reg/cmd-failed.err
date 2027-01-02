@@ -1,0 +1,3 @@
+vizforge inspect: error[file]: nope.xtl is not there
+vizforge inspect: error[file]: README.md is not an X_eTaL file (.xtl)
+vizforge inspect: error[not-a-model]: xtl/Stage.xtl exports neither l:m_odel (a model) nor l:s_cene (a scene; with l:f_ilm, a film)

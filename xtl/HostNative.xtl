@@ -8,6 +8,7 @@
 "ffi:" u_se< "Ffi"
 
 "p_latform : unit -> text"       ffi:c_oded< "host/platform"
+"o_wn : unit -> text"            ffi:c_oded< "host/own"
 "u_sage : unit -> ints"          ffi:c_oded< "host/usage"
 "w_rite : text text -> int"      ffi:c_oded< "host/write"
 "r_eplace : text text -> int"    ffi:c_oded< "host/replace"

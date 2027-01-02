@@ -1,0 +1,28 @@
+cup: status 0
+scene := (
+  ("version", 1),
+parts: cup
+instances: cup
+materials: glaze
+lights: 0
+points, triangles: 288 480
+camera: 0
+two-cups: status 0
+scene := (
+  ("version", 1),
+parts: left/cup, right/cup, table
+instances: left/cup, right/cup, table
+materials: left/glaze, right/glaze, oak
+lights: 1
+points, triangles: 580 962
+camera: 1
+turning-cup: status 0
+scene := (
+  ("version", 1),
+parts: cup/cup
+instances: cup/cup
+materials: cup/glaze
+lights: 1
+points, triangles: 288 480
+camera: 1
+{"vizforge":1,"command":"export","status":"ok","file":"examples/cup.xtl","result":{"out":"DIR/x.xtln","format":"xtln","at":0.0},"errors":[]}

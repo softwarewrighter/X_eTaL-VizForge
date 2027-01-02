@@ -1,0 +1,14 @@
+examples/cup.xtl: a model
+parameters:
+  height      number  0.09        how tall the cup is, in meters
+  radius      number  0.04        the radius of its rim, in meters
+  sides       whole   6           how many flat sides go around
+  glaze       choice  iron        the color of the glaze
+settings:
+  backend     cpu         the default
+  jobs        1           the default
+  seed        1           the default
+  size        640x360     the default
+  samples     16          the default
+parts, sizes and topology: not built yet (step 8 of docs/plan.md)
+status 0

@@ -1,0 +1,12 @@
+## Reads a scene's text form and prints what it holds, for the goldens
+## of `vizforge export`: the file is named by the first argument.
+"st:" u_se< "Stage"
+"tx:" u_se< "Strings"
+
+s := st:c_heck st:r_ead d_isclose f_irst []ARGS
+_ := p_rint! "parts: " c_at ", " tx:j_oin st:p_artNames s
+_ := p_rint! "instances: " c_at ", " tx:j_oin st:i_nstanceNames s
+_ := p_rint! "materials: " c_at ", " tx:j_oin st:m_aterialNames s
+_ := p_rint! "lights: " c_at f_ormat t_ally st:l_ightNames s
+_ := p_rint! "points, triangles: " c_at f_ormat st:c_ounts s
+_ := p_rint! "camera: " c_at f_ormat st:c_amera? s

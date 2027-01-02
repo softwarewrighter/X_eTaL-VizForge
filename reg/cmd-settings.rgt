@@ -1,0 +1,2 @@
+command = 'd="$(mktemp -d)"; cp examples/cup.xtl "$d"; v="$PWD/bin/vizforge"; cd "$d"; printf "jobs := 4\nseed := 7\nbackend := \"gpu\"\n" > vizforge.xtln; VIZFORGE_SEED=9 VIZFORGE_SAMPLES=64 "$v" inspect cup.xtl --size 800x600 | sed -n "/settings/,\$p"; VIZFORGE_JOBS=many "$v" inspect cup.xtl; echo "status $?"; cd /; rm -r "$d"'
+exit_code = 0

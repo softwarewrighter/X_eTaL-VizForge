@@ -1,0 +1,63 @@
+## Tests of xtl/Params.xtl beyond its doc examples: a declaration read
+## back through its functions, `--set` applied, every error naming the
+## parameter, and the text form read back exactly. Each check prints
+## "ok" and what it checked; a failure stops the run with []P_ANIC.
+## Run: just run tests/params.xtl
+"pa:" u_se< "Params"
+"ho:" u_se< "Host"
+
+u:s_ame := { (what, got, want) ->
+  n_ot got m_atch want ? []P_ANIC "FAIL " c_at what c_at ": got " c_at (f_ormat got) c_at ", want " c_at f_ormat want
+  "ok   " c_at what
+}
+
+u:e_qual := { (what, got, want) ->
+  n_ot got m_atch want ? []P_ANIC "FAIL " c_at what
+  "ok   " c_at what
+}
+
+## The message of the error[bad-parameter] a function of @ raises.
+u:w_hy := { f_n ->
+  '{ @ -> _ := f_n @; "no error" } []T_RAP '{ e ->
+    n_ot "bad-parameter" m_atch []E_CODE e ? []R_ECOVER []E_CODE e
+    []R_ECOVER []E_MESSAGE e
+  }
+}
+
+p := (
+  ("height", 0.1, 0.05 0.3, "how tall") pa:n_umber
+  ("sides", 24, 3 256, "how many sides") pa:w_hole
+  ("glaze", "celadon", "celadon" "white", "the glaze") pa:c_hoice
+  ("saucer", 1, "with a saucer") pa:f_lag
+  pa:n_one @
+)
+
+u:s_ame ("names are in the order written", e_nlist pa:n_ames p, "heightsidesglazesaucer")
+u:s_ame ("kinds are words", e_nlist pa:k_inds p, "numberwholechoiceflag")
+u:s_ame ("the types are the function's argument", pa:t_ypes p, "(Float, Int, Char, Int)")
+u:s_ame ("no parameters are Unit", pa:t_ypes pa:n_one @, "Unit")
+u:s_ame ("one parameter is not a tuple", pa:t_ypes ("n", 2, 1 9, "n") pa:w_hole pa:n_one @, "Int")
+u:s_ame ("the defaults as an argument", pa:t_uple (p, pa:d_efaults p), "(0.1, 24, \"celadon\", 1)")
+u:s_ame ("no parameters give no argument", pa:t_uple (pa:n_one @, pa:d_efaults pa:n_one @), "")
+u:s_ame ("settings replace defaults, in any order", pa:t_uple (p, pa:s_et ("saucer=0" "height=0.2", p)), "(0.2, 24, \"celadon\", 0)")
+u:s_ame ("a later setting of one name wins", pa:t_uple (p, pa:s_et ("sides=5" "sides=7", p)), "(0.1, 7, \"celadon\", 1)")
+u:s_ame ("a whole number is given to a number as a Float", pa:t_uple (p, pa:s_et (e_nclose "height=0.25", p)), "(0.25, 24, \"celadon\", 1)")
+u:s_ame ("ranges are rows of low and high", pa:r_anges p, 4 2 r_eshape 0.05 0.3 3.0 256.0 0.0 0.0 0.0 1.0)
+
+u:s_ame ("an unknown name is named", u:w_hy '{ @ -> pa:s_et (e_nclose "hight=1", p) }, "`hight` is not a parameter of this file; it has height, sides, glaze, saucer")
+u:s_ame ("a number out of range is named", u:w_hy '{ @ -> pa:s_et (e_nclose "height=2", p) }, "parameter `height`: is 2.0, outside 0.05 to 0.3")
+u:s_ame ("a number that is not one", u:w_hy '{ @ -> pa:s_et (e_nclose "height=tall", p) }, "parameter `height`: wants a number, got `tall`")
+u:s_ame ("a whole number with a fraction", u:w_hy '{ @ -> pa:s_et (e_nclose "sides=2.5", p) }, "parameter `sides`: wants a whole number, got `2.5`")
+u:s_ame ("a choice not offered", u:w_hy '{ @ -> pa:s_et (e_nclose "glaze=blue", p) }, "parameter `glaze`: is `blue`, not one of celadon, white")
+u:s_ame ("a flag that is neither", u:w_hy '{ @ -> pa:s_et (e_nclose "saucer=maybe", p) }, "parameter `saucer`: wants 1 or 0 (or true, false, yes, no), got `maybe`")
+u:s_ame ("a setting without =", u:w_hy '{ @ -> pa:s_et (e_nclose "height", p) }, "`height`: a setting is name=value")
+u:s_ame ("a name declared twice", u:w_hy '{ @ -> ("sides", 1, 1 2, "again") pa:w_hole p }, "parameter `sides`: is declared twice")
+u:s_ame ("a default outside its range", u:w_hy '{ @ -> ("n", 9, 1 2, "n") pa:w_hole pa:n_one @ }, "parameter `n`: has a default outside its range")
+
+dir := ho:t_emp "vizforge-params"
+file := dir c_at "/p.xtln"
+_ := file pa:w_rite! p
+u:e_qual ("a declaration is read back exactly", pa:r_ead file, p)
+_ := file pa:w_rite! pa:n_one @
+u:e_qual ("no parameters are read back exactly", pa:r_ead file, pa:n_one @)
+_ := ho:c_lear dir

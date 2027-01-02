@@ -1,0 +1,5 @@
+## vizforge export: see cli/Cli.xtl for what it takes and cli/Command.xtl
+## for what it does.
+"cm:" u_se< "Command"
+
+cm:m_ain! ("export", []ARGS)

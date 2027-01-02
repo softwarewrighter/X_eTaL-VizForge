@@ -1,0 +1,233 @@
+## Params: the parameters a model, scene or film declares, so that a
+## command can list them (`vizforge inspect --json`) and set them
+## (`--set name=value`) without reading the program.
+## Import it with an alias of your choice: "pa:" u_se< "Params".
+##
+## A file declares its parameters in the export l:p_arameters, one
+## line each, in the order its l:m_odel or l:s_cene takes them:
+##   l:p_arameters := { @ -> (
+##     ("height", 0.10, 0.05 0.30, "how tall, in meters") pa:n_umber
+##     ("sides", 24, 3 256, "how many sides go around") pa:w_hole
+##     ("glaze", "celadon", "celadon" "white", "which glaze") pa:c_hoice
+##     ("saucer", 1, "whether it stands on a saucer") pa:f_lag
+##     pa:n_one @
+##   ) }
+##   l:m_odel := { (height, sides, glaze, saucer) -> ... }
+## A number is a Float, a whole number an Int, a choice a text, a flag
+## the Int 1 or 0. Every failure is error[bad-parameter] and names the
+## parameter.
+
+### Private
+
+## The kinds, as numbers and as words.
+h:number := 1
+h:whole := 2
+h:choice := 3
+h:flag := 4
+h:kinds := "number" "whole" "choice" "flag"
+
+## Fails with error[bad-parameter], naming the parameter.
+h:f_ail := { name why -> "bad-parameter" []S_IGNAL "parameter `" c_at name c_at "`: " c_at why }
+
+## The letters, both cases.
+h:letters := []A c_at "abcdefghijklmnopqrstuvwxyz"
+
+## 1 when a text is a name: a letter, then letters, digits, - and _.
+h:n_ame? := { text ->
+  0 = t_ally text ? 0
+  ((f_irst text) m_ember? h:letters) & '& r_/ text m_ember? h:letters c_at []D c_at "-_"
+}
+
+## Names as a message lists them.
+h:l_ist := { names ->
+  0 = t_ally names ? "none"
+  2 d_rop e_nlist '{ b -> ", " c_at d_isclose b } m_ap names
+}
+
+## A row put before the others. Its name must be new and a name.
+h:a_dd := { (name, kind, default, low, high, choices, help) ((_, names), (_, kinds), (_, defaults), (_, lows), (_, highs), (_, choice), (_, helps)) ->
+  n_ot h:n_ame? name ? name h:f_ail "a name is a letter, then letters, digits, - and _"
+  (e_nclose name) m_ember? names ? name h:f_ail "is declared twice"
+  (("names", (e_nclose name) c_at names), ("kinds", kind c_at kinds), ("defaults", (e_nclose default) c_at defaults), ("lows", low c_at lows), ("highs", high c_at highs), ("choices", (e_nclose choices) c_at choice), ("helps", (e_nclose help) c_at helps))
+}
+
+## A range as (low, high), checked to hold the default.
+h:r_ange := { name (default, range) ->
+  n_ot (1 r_eshape 2) m_atch s_hape range ? name h:f_ail "wants a range of two numbers, the least and the most"
+  low := f_irst range
+  high := f_irst 1 d_rop range
+  low > high ? name h:f_ail "has a range whose least is above its most"
+  (default < low) | default > high ? name h:f_ail "has a default outside its range"
+  (low, high)
+}
+
+### Declaring parameters
+
+## pa:n_one @: no parameters; the end of every declaration.
+## >> "pa:" u_se< "Params"
+## >> t_ally pa:n_ames pa:n_one @
+## 0
+l:n_one := { @ -> (("names", 0 t_ake e_nclose ""), ("kinds", 0 r_eshape 0 m_od 1), ("defaults", 0 t_ake e_nclose ""), ("lows", 0 r_eshape 0.0), ("highs", 0 r_eshape 0.0), ("choices", 0 t_ake e_nclose ""), ("helps", 0 t_ake e_nclose "")) }
+
+## (name, default, range, help) pa:n_umber rest: a number (a Float)
+## between the range's two ends.
+## >> "pa:" u_se< "Params"
+## >> p := ("height", 0.1, 0.05 0.3, "how tall, in meters") pa:n_umber pa:n_one @
+## >> pa:t_uple (p, pa:d_efaults p)
+## 0.1
+l:n_umber := { (name, default, range, help) rest ->
+  (low, high) := name h:r_ange (f_loat default, f_loat range)
+  (name, h:number, []X_SHOW f_loat default, low, high, "", help) h:a_dd rest
+}
+
+## (name, default, range, help) pa:w_hole rest: a whole number (an
+## Int) between the range's two ends.
+l:w_hole := { (name, default, range, help) rest ->
+  (low, high) := name h:r_ange (default + 0 * default m_od 1, range + 0 * range m_od 1)
+  (name, h:whole, f_ormat default, f_loat low, f_loat high, "", help) h:a_dd rest
+}
+
+## (name, default, choices, help) pa:c_hoice rest: one of a list of
+## words (a text); each is a name.
+l:c_hoice := { (name, default, choices, help) rest ->
+  n_ot '& r_/ '[h:n_ame? d_isclose] e_ach choices ? name h:f_ail "wants choices that are names: a letter, then letters, digits, - and _"
+  n_ot (e_nclose default) m_ember? choices ? name h:f_ail "has a default that is not one of its choices: " c_at h:l_ist choices
+  (name, h:choice, default, 0.0, 0.0, 1 d_rop e_nlist '{ b -> "|" c_at d_isclose b } m_ap choices, help) h:a_dd rest
+}
+
+## (name, default, help) pa:f_lag rest: on or off: the Int 1 or 0.
+l:f_lag := { (name, default, help) rest ->
+  n_ot (default = 0) | default = 1 ? name h:f_ail "wants a default of 1 or 0"
+  (name, h:flag, f_ormat default, 0.0, 1.0, "", help) h:a_dd rest
+}
+
+### Reading a declaration
+
+## pa:n_ames p: the parameters' names, in the order declared.
+l:n_ames := { ((_, names), _, _, _, _, _, _) -> names }
+
+## pa:d_efaults p: each parameter's default, as the text --set takes.
+l:d_efaults := { (_, _, (_, defaults), _, _, _, _) -> defaults }
+
+## pa:k_inds p: each parameter's kind, a word: number, whole, choice
+## or flag.
+l:k_inds := { (_, (_, kinds), _, _, _, _, _) -> kinds s_elect h:kinds }
+
+## pa:r_anges p: each parameter's least and most, N by 2 (0 0 for a
+## choice, 0 1 for a flag).
+l:r_anges := { (_, _, _, (_, lows), (_, highs), _, _) -> o_\ (2 c_at t_ally lows) r_eshape lows c_at highs }
+
+## pa:c_hoices p: each parameter's choices as one text, the words
+## parted by |; empty for the other kinds.
+l:c_hoices := { (_, _, _, _, _, (_, choices), _) -> choices }
+
+## pa:h_elps p: each parameter's line of help.
+l:h_elps := { (_, _, _, _, _, _, (_, helps)) -> helps }
+
+## pa:t_ypes p: the type of the argument the file's function must
+## take, as `xetal type` writes it: (Float, Int, Char, Int).
+## >> "pa:" u_se< "Params"
+## >> pa:t_ypes ("n", 3, 1 9, "a count") pa:w_hole ("x", 0.5, 0 1, "a share") pa:n_umber pa:n_one @
+## (Int, Float)
+l:t_ypes := { (_, (_, kinds), _, _, _, _, _) ->
+  0 = t_ally kinds ? "Unit"
+  types := kinds s_elect "Float" "Int" "Char" "Int"
+  1 = t_ally kinds ? d_isclose f_irst types
+  "(" c_at (2 d_rop e_nlist '{ b -> ", " c_at d_isclose b } m_ap types) c_at ")"
+}
+
+### Setting values
+
+## The words of a text parted by a character.
+h:s_plit := { (text, by) ->
+  cut := (text = by) c_at 1
+  ends := w_here cut
+  starts := 1 c_at 1 + -1 d_rop ends
+  '{ k -> ((k s_elect ends) - k s_elect starts) t_ake ((k s_elect starts) - 1) d_rop text } m_ap r_ange t_ally ends
+}
+
+## A number read from a text, or the parameter's error.
+h:r_ead := { name text ->
+  '{ @ -> f_irst n_umbers text } []T_RAP '{ _u -> name h:f_ail "wants a number, got `" c_at text c_at "`" }
+}
+
+## The value a parameter takes from a text, as the text written into
+## the call: checked against its kind, its range or its choices.
+h:v_alue := { (name, kind, low, high, choices) text ->
+  kind = h:choice ? name h:c_hosen (text, choices)
+  kind = h:flag ? name h:t_ruth text
+  x := name h:r_ead text
+  (kind = h:whole) & n_ot x = f_loat f_loor x ? name h:f_ail "wants a whole number, got `" c_at text c_at "`"
+  inside := (x >= low) & x <= high
+  kind = h:whole ? name h:w_ithin (inside, f_ormat f_loor x, f_ormat f_loor low, f_ormat f_loor high)
+  name h:w_ithin (inside, []X_SHOW f_loat x, f_ormat low, f_ormat high)
+}
+
+## A value's text when it is within its range; the error when not.
+h:w_ithin := { name (inside, shown, low, high) ->
+  inside = 0 ? name h:f_ail "is " c_at shown c_at ", outside " c_at low c_at " to " c_at high
+  shown
+}
+
+## A flag: 1, true or yes; 0, false or no.
+h:t_ruth := { name text ->
+  (e_nclose text) m_ember? "1" "true" "yes" ? "1"
+  (e_nclose text) m_ember? "0" "false" "no" ? "0"
+  name h:f_ail "wants 1 or 0 (or true, false, yes, no), got `" c_at text c_at "`"
+}
+
+## A choice, which must be one of the choices.
+h:c_hosen := { name (text, choices) ->
+  words := h:s_plit (choices, f_irst "|")
+  n_ot (e_nclose text) m_ember? words ? name h:f_ail "is `" c_at text c_at "`, not one of " c_at h:l_ist words
+  text
+}
+
+## The parameters' values after one setting, "name=value".
+h:o_ne := { p (values, setting) ->
+  ((_, names), (_, kinds), _, (_, lows), (_, highs), (_, choices), _) := p
+  eq := setting i_ndexOf f_irst "="
+  eq > t_ally setting ? "bad-parameter" []S_IGNAL "`" c_at setting c_at "`: a setting is name=value"
+  name := (eq - 1) t_ake setting
+  at := names i_ndexOf e_nclose name
+  at > t_ally names ? "bad-parameter" []S_IGNAL "`" c_at name c_at "` is not a parameter of this file; it has " c_at h:l_ist names
+  text := (name, at s_elect kinds, at s_elect lows, at s_elect highs, d_isclose at s_elect choices) h:v_alue eq d_rop setting
+  values a_mend (at, e_nclose text)
+}
+
+## The settings from number at on, applied in turn.
+h:e_ach := { (p, settings) (values, at) ->
+  at > t_ally settings ? values
+  (p, settings) h:e_ach (p h:o_ne (values, d_isclose at s_elect settings), at + 1)
+}
+
+## pa:s_et (settings, p): the parameters' values, as texts in the
+## order declared: the defaults, with each setting "name=value" of the
+## list applied in turn (a later one wins). A name that is not
+## declared, a value of the wrong kind or outside its range is
+## error[bad-parameter].
+## >> "pa:" u_se< "Params"
+## >> p := ("sides", 24, 3 256, "how many sides") pa:w_hole ("height", 0.1, 0.05 0.3, "how tall") pa:n_umber pa:n_one @
+## >> pa:t_uple (p, pa:s_et ("height=0.2" "sides=6", p))
+## (6, 0.2)
+l:s_et := { (settings, p) -> (p, settings) h:e_ach (l:d_efaults p, 1) }
+
+## pa:t_uple (p, values): the values as the argument written into a
+## call of the file's function: nothing for no parameters, the value
+## for one, a tuple for more. A choice is a text in quotes.
+l:t_uple := { (p, values) ->
+  (_, (_, kinds), _, _, _, _, _) := p
+  0 = t_ally kinds ? ""
+  quoted := '{ k -> n_ot h:choice = k s_elect kinds ? d_isclose k s_elect values; "\"" c_at (d_isclose k s_elect values) c_at "\"" } m_ap r_ange t_ally kinds
+  1 = t_ally kinds ? d_isclose f_irst quoted
+  "(" c_at (2 d_rop e_nlist '{ b -> ", " c_at d_isclose b } m_ap quoted) c_at ")"
+}
+
+### The text form
+
+## path pa:w_rite! p: writes a declaration as the entry `parameters`
+## of a .xtln file; gives the file's length in characters.
+l:w_rite! := { path p -> path []X_PUT ("parameters", d_isclose f_irst 1 d_rop (e_nclose l:n_one @) c_at e_nclose p) }
+
+## pa:r_ead path: the declaration a .xtln file holds.
+l:r_ead := { path -> (path, "parameters") []X_GET l:n_one @ }

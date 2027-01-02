@@ -1,0 +1,64 @@
+## Json: JSON text written from X_eTaL values, for the commands'
+## `--json` output. Each function gives a piece of JSON as text; an
+## object or a list is made of pieces.
+## Import: "js:" u_se< "Json"
+
+## One character as JSON writes it inside a string.
+h:c_har := { code ->
+  code = 34 ? "\\\""
+  code = 92 ? "\\\\"
+  code = 10 ? "\\n"
+  code = 9 ? "\\t"
+  code = 13 ? "\\r"
+  code < 32 ? "\\u00" c_at (1 + 16 16 e_ncode code) s_elect "0123456789abcdef"
+  r_avel []U_CHAR code
+}
+
+## js:t_ext t: a text as a JSON string.
+## >> "js:" u_se< "Json"
+## >> js:t_ext "a \"b\" c"
+## "a \"b\" c"
+l:t_ext := { t ->
+  0 = t_ally t ? "\"\""
+  "\"" c_at (e_nlist 'h:c_har m_ap []U_CS t) c_at "\""
+}
+
+## js:t_ruth b: 1 or 0 as true or false.
+l:t_ruth := { b -> b = 0 ? "false"; "true" }
+
+## The pieces of a list, parted by commas.
+h:j_oin := { pieces ->
+  0 = t_ally pieces ? ""
+  1 d_rop e_nlist '{ b -> "," c_at d_isclose b } m_ap pieces
+}
+
+## js:l_ist pieces: a JSON list of pieces (a list of texts, each
+## already JSON).
+## >> "js:" u_se< "Json"
+## >> js:l_ist "1" "true" "\"x\""
+## [1,true,"x"]
+l:l_ist := { pieces -> "[" c_at (h:j_oin pieces) c_at "]" }
+
+## js:t_exts list: a JSON list of strings, from a list of texts.
+l:t_exts := { list ->
+  0 = t_ally list ? "[]"
+  l:l_ist '{ b -> l:t_ext d_isclose b } m_ap list
+}
+
+## js:n_umbers v: a JSON list of numbers, from a vector.
+## >> "js:" u_se< "Json"
+## >> js:n_umbers 1280 720
+## [1280,720]
+l:n_umbers := { v ->
+  0 = t_ally v ? "[]"
+  l:l_ist '{ k -> f_ormat k s_elect v } m_ap r_ange t_ally v
+}
+
+## (keys, pieces) js:o_bject: a JSON object: a list of keys and the
+## list of their values, each already JSON, in that order.
+## >> "js:" u_se< "Json"
+## >> js:o_bject ("name" "sides", "\"cup\"" "48")
+## {"name":"cup","sides":48}
+l:o_bject := { (keys, pieces) ->
+  "{" c_at (h:j_oin '{ k -> (l:t_ext d_isclose k s_elect keys) c_at ":" c_at d_isclose k s_elect pieces } m_ap r_ange t_ally keys) c_at "}"
+}
