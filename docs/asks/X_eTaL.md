@@ -2,12 +2,13 @@
 
 Checked against X_eTaL's `docs/asks.md` at `23c71ea3` (2026-12-28).
 Most of what VizForge found missing is asked already or better met by
-an extension; two asks are its own.
+an extension; three asks are its own.
 
 | Id | State | Ask |
 | -- | ----- | --- |
 | VX1 | landed at X_eTaL `e1570044`; taken up | The library path as a value a host gives, not only `XETAL_PATH` |
 | VX2 | landed at X_eTaL `e1570044`; taken up | An empty `[lints]` table in each crate's manifest |
+| VX3 | new (step 6, at `e1570044`) | An error raised below a library shows the library lines between the signal and the program |
 
 ## VX1: the library path as a value a host gives
 
@@ -51,6 +52,47 @@ Landed at X_eTaL `e1570044` as asked. `host/Cargo.toml` has its
 `[workspace.lints]` table again and no warning (`docs/design.md`,
 D10).
 
+## VX3: the library lines between a signal and the program
+
+Found in step 6 at `e1570044`. Kind: diagnostics. Needed by every
+model, scene and film: a user's file is a library (it exports
+`l:m_odel` or `l:s_cene`), run by a short program a command writes.
+When a library function the file calls refuses its argument, the
+report shows two places: where the error was signaled (inside
+`xtl/Stage.xtl`) and the line of the program that was run (the
+command's generated program). The line of the user's own file that
+made the bad call, the one place the user can act on, is not shown.
+
+Minimal repro, three files in one directory:
+
+```
+# Inner.xtl
+l:c_heck := { x -> x < 0 ? "bad" []S_IGNAL "negative"; x }
+
+# Middle.xtl
+"in:" u_se< "Inner"
+l:m_ake := { x ->
+  a := in:c_heck x
+  b := in:c_heck x - 5
+  a + b
+}
+
+# top.xtl
+"mi:" u_se< "Middle"
+mi:m_ake 3
+```
+
+`xetal run top.xtl` reports `Inner.xtl:1:28` and `top.xtl:2:1`
+("called from the program here"), and nothing of `Middle.xtl:4`.
+Ask: the frames between, innermost first (at least the innermost
+frame outside the file that signaled), as `:::` notes like the
+program's.
+
+Meanwhile: every message of Stage and Params names the thing that is
+wrong (``part `leaf`: triangle 1 names vertex 1 2 4, and the part has
+3 points``), so the user searches the file for the name; the commands
+name the file (`docs/design.md`, "How a command runs a file").
+
 ## Depends on (asked by others; not asked again)
 
 | Theirs | What | State there | Why VizForge cares |
@@ -69,5 +111,13 @@ D10).
   so this is asked of X_eTaL-extensions (VE1) and built in VizForge's
   own host first (step 4).
 - **Records.** Scenes are tuples and parallel arrays for now; X_eTaL
-  plans records in its Saga 29. Step 6 records where tuples hurt before
-  anything is asked.
+  plans records in its Saga 29. Step 6 built the scene as a tuple of
+  named sections behind functions (`docs/design.md`, D17); it hurt in
+  one place, patterns that must name every field to reach one
+  (`((_, names), _, _, _)`), which stays inside `xtl/Stage.xtl`.
+  Nothing is asked.
+- **Importing a file by a name known only when the program runs.**
+  A command runs a user's file by writing a program that imports it
+  (`docs/design.md`, D20). A dynamic import would be a language
+  change for what a child process does well, and the child is the
+  unit the frame runner needs anyway.

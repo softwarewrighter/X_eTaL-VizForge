@@ -138,3 +138,36 @@ Measured on an Apple M1 Max at X_eTaL `23c71ea3`, for
 - A program's value at the top level is printed; `_ := ...` discards
   it, and `p_rint!` prints on purpose.
 - Under `vizforge`, `[]E_XIT n` ends the program with status n.
+
+## Found while writing the scene and the commands (step 6)
+
+- An expression ends at the end of its line unless it is inside
+  parentheses: a scene's chain of setters, one to a line, is written
+  `{ @ -> ( line ... line ) }` and is evaluated from the last line up.
+- A named tuple `(("name", value), ...)` writes and reads as `.xtln`
+  exactly (`[]X_PUT`, `[]X_GET`, `[]X_SHOW`, `[]X_READ`, and
+  `[]X_TEXT` for one entry as text). The type must be fixed where the
+  program is compiled: a literal `0` is any number, `0 m_od 1` is an
+  Int; an example of the value gives the type to the reader.
+- A library is imported by name, never by path, and the name is fixed
+  where the program is compiled. A file beside the importing file is
+  found, and a lower-case or hyphenated file name can be imported
+  (`"cup:" u_se< "cup"`). To run a file whose name is known only at
+  run time, write a program that imports it and run that
+  (`cli/Command.xtl`).
+- A relative path a library gives to a file built-in is found beside
+  the program that was run, not beside the library and not in the
+  current directory: give the whole path.
+- `m_ap` boxes each result, so its lambda does not `e_nclose`;
+  `e_nlist` joins boxed texts with nothing between (use Strings'
+  `j_oin`); a train needs two functions (`'[f d_isclose] e_ach list`).
+- A guard's two arms may not be used as a value inside a longer
+  expression (`x := c ? a; b` does not parse): make it a function.
+- A top-level function is used at one type: one called with Ints and
+  with Floats needs two, or takes texts.
+- `c_at_2` and `s_elect_2` want rank 2; two vectors are made columns
+  with `o_\ (2 c_at n) r_eshape a c_at b`.
+- `vizforge xetal type FILE` prints each export with its type, which
+  is how a command learns what a file is.
+- An error raised in a library that a library called shows the signal
+  and the program's line, not the lines between (ask VX3).

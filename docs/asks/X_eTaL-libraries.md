@@ -6,6 +6,7 @@ Found at X_eTaL-libraries `8c04068` (2026-12-28), X_eTaL `23c71ea3`.
 | -- | ----- | --- |
 | VL1 | landed at X_eTaL-libraries `44702df` | Glass: tolerances that single precision can meet (X_eTaL-gpu's RL11) |
 | VL2 | landed at X_eTaL-libraries `44702df` | One convention for points, or converters between the two |
+| VL3 | new (step 6, at `44702df`) | Args: every value of an option given more than once |
 
 ## VL1: Glass in single precision
 
@@ -49,3 +50,21 @@ Landed at X_eTaL-libraries `44702df` (its step 052): `v:r_ows` and
 `v:c_olumns` convert between the two layouts, and each library's
 README states which it takes. Step 6 still chooses VizForge's own
 layout; it now has the converters to meet the libraries with.
+
+## VL3: Args, every value of a repeated option
+
+Found in step 6 at `44702df`. Kind: a missing function. Needed by
+every command that takes `--set NAME=VALUE` more than once
+(`vizforge render cup.xtl --set height=0.12 --set glaze=iron`).
+`f ar:v_alue w` and `(f, d) ar:o_r w` give the first value only.
+Ask: `f ar:v_alues w`, the values of every occurrence of the option
+before `--`, in order, as a list of texts (empty when it is not
+given), in both spellings Args reads (`--set a=1`, `--set=a=1`).
+
+```
+      "--set" ar:v_alues "a.xtl" "--set" "h=2" "--set=g=iron"
+h=2  g=iron     (a list of two texts)
+```
+
+Meanwhile: `h:s_ets` in `cli/Cli.xtl` does it for `--set` with a
+mask over the words; it is removed when this lands.

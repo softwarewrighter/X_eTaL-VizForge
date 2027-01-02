@@ -15,14 +15,24 @@ algorithms are X_eTaL; Rust supplies only what X_eTaL cannot do
   devices of this machine.
 - `vizforge xetal ...` is X_eTaL's own command line in the same host
   (`type`, `lint`, `doc --test`, `eval`).
-- Three libraries: `xtl/Host.xtl` (running other programs, environment
+- A model, a scene or a film is an X_eTaL file ("A model file",
+  below). `vizforge inspect FILE` says what a file is, with its
+  parameters and the settings in force; `vizforge export FILE --out
+  NAME.xtln` writes the scene it gives. `check`, `render`, `film`,
+  `sheet`, `verify` and `catalog` read their command line and say
+  they are not built yet.
+- `xtl/Stage.xtl`, the scene every part of VizForge shares (geometry,
+  parts, instances, materials, lights, camera, environment), and
+  `xtl/Params.xtl`, the parameters a file declares.
+- Three more libraries: `xtl/Host.xtl` (running other programs, environment
   variables, temporary directories, replacing a file in one step),
   `xtl/Approx.xtl` (comparing arrays of numbers within a tolerance) and
   `xtl/Png.xtl` (a picture of 8 bits a channel written as a PNG file,
   stored without compression).
 - The build and the checks below.
 
-There is no modeling or rendering yet.
+There are no modeling functions and no rendering yet: a model's
+points and triangles are written as arrays.
 
 ## Build
 
@@ -75,11 +85,61 @@ build.
 | 0 | done |
 | 1 | the program or the command failed and said why; `doctor`: FFmpeg or fonts are missing |
 | 2 | the command line was not understood; the message says what |
-| n | the status a program gave to `[]E_XIT` |
+| 3 | `check`, `verify`: the file ran, and something is wrong with what it made |
+| 4 | the command is not built yet |
+| n | `run`: the status a program gave to `[]E_XIT` |
 | 130 | interrupted; the programs it started were ended first |
 
 `vizforge` finds its libraries and commands in the directory
 `VIZFORGE_HOME` names, or else in the repository it was built in.
+
+## A model file
+
+A model is an X_eTaL file that exports `l:m_odel`; a scene exports
+`l:s_cene`, which also takes the time in seconds; a film exports
+`l:f_ilm` as well, its length, frames a second and size.
+`examples/cup.xtl` (a model), `examples/two-cups.xtl` (a scene) and
+`examples/turning-cup.xtl` (a film) are the samples. The smallest
+model:
+
+```
+"st:" u_se< "Stage"
+
+l:m_odel := { @ -> (
+  ("leaf", (3 3 r_eshape 0 0 0 1 0 0 0 1 0, 1 3 r_eshape 1 2 3), "green") st:p_art
+  ("green", 0.1 0.8 0.2, 0.1) st:o_paque
+  st:n_ew @
+) }
+```
+
+A scene is written from the bottom up: `st:n_ew @` is the empty
+scene, and each line above adds to it. Units are meters, y is up,
+colors are linear RGB, points are rows and triangles are one-based
+rows of three point numbers. A file declares what may be changed from
+the command line with `l:p_arameters`:
+
+```
+$ bin/vizforge inspect examples/cup.xtl --set sides=6 --set glaze=iron
+examples/cup.xtl: a model
+parameters:
+  height      number  0.09        how tall the cup is, in meters
+  radius      number  0.04        the radius of its rim, in meters
+  sides       whole   6           how many flat sides go around
+  glaze       choice  iron        the color of the glaze
+settings:
+  backend     cpu         the default
+  ...
+$ bin/vizforge export examples/cup.xtl --set sides=6 --out cup.xtln
+wrote cup.xtln
+```
+
+`--json` gives the same as one JSON object, and `vizforge COMMAND
+--help` lists a command's options. A setting (`backend`, `jobs`,
+`seed`, `size`, `samples`) comes from the command line, else the
+environment (`VIZFORGE_JOBS`, ...), else `vizforge.xtln` in the
+current directory, else its default. `docs/design.md` has the whole
+of it: the scene, the file, the options, the JSON and the exit
+statuses.
 
 ## Libraries
 
@@ -119,9 +179,9 @@ example program by a golden in `reg/`.
 | Directory | What it holds |
 | --------- | ------------- |
 | `xtl/` | the X_eTaL libraries |
-| `cli/` | the commands, in X_eTaL (`doctor.xtl`), and their libraries |
+| `cli/` | the commands, in X_eTaL (`doctor.xtl`, `inspect.xtl`, ...), and their libraries |
 | `host/` | the Rust workspace that runs them: the `vizforge` binary and the `host` extension |
-| `examples/` | example programs |
+| `examples/` | example programs, and sample model, scene and film files |
 | `tests/` | X_eTaL tests: programs that print `ok` lines or fail |
 | `reg/` | goldens of what the commands print (`reg-rs`, through `scripts/reg.sh`) |
 | `scripts/` | what the `justfile` recipes call |

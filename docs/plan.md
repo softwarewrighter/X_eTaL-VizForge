@@ -80,7 +80,7 @@ needed for this work; it may become a user of VizForge later.
   Args, Csv, Format, Check. No mesh with shared vertices, no
   acceleration structure and no GLB, PNG or JSON writer among them.
   Points are N by 3 here and 3 by N in Geometry3D and Kinematics; step
-  6 picks one.
+  6 picked rows, N by 3 (`docs/design.md`, D15).
 - **X_eTaL-extensions**: `xetal-x`, a host that runs X_eTaL programs
   with native Rust extensions through a versioned interface (numbers,
   text, arrays up to rank 9; no handles, no bytes). A call from X_eTaL
@@ -187,12 +187,12 @@ the libraries, meters, points as N by 3 rows, triangles as M by 3
 one-based indices, linear RGB until the final transform. Commands may
 take degrees where they say so.
 
-### The CLI (proposed; step 6 settles it)
+### The CLI
 
 ```
 vizforge check FILE                geometry and scene checks
 vizforge inspect FILE --json       parts, sizes, topology, parameters
-vizforge export FILE --out m.glb   also obj, stl, ply, 3mf, svg
+vizforge export FILE --out m.glb   also obj, stl, ply, 3mf, svg, xtln
 vizforge render FILE --at 1.5 --out s.png --backend cpu|gpu --set k=v
 vizforge film FILE --out f.mp4 --jobs 8 --resume
 vizforge sheet FILE                several views or times on one picture
@@ -203,7 +203,10 @@ vizforge doctor                    host, GPU, FFmpeg, fonts
 
 Settings come from the command line, then the environment, then the
 project file, then defaults. Diagnostics go to stderr, results to
-stdout; exit statuses are documented.
+stdout; exit statuses are documented. Step 6 settled the contract
+(options, settings, exit statuses, the JSON and its schema version):
+`docs/design.md`, "The commands". Each command is an X_eTaL program
+from step 6 on, and says so until its step builds it.
 
 ## Decisions
 
@@ -252,6 +255,10 @@ film model (step 26), so it may be moved ahead of phase 4.
    execution-granularity ask VG4 gates step 18. `docs/speed.md`)
 6. `scene-model` -- the scene value, conventions, parameters, the
    CLI contract; `docs/design.md`
+   (built: `xtl/Stage.xtl`, `xtl/Params.xtl`, three samples in
+   `examples/`, the eight commands in `cli/` with `inspect` and
+   `export` to `.xtln` working; decisions D14 to D22. The samples and
+   the contract are shown to the user before the step is completed.)
 
 ### Phase 1 -- models (what Sculta and Bob are used for)
 

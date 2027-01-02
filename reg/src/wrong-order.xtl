@@ -1,0 +1,8 @@
+## A model whose function takes its parameters in another order than
+## it declares them: for the golden of what a command says then.
+"st:" u_se< "Stage"
+"pa:" u_se< "Params"
+
+l:p_arameters := { @ -> ("n", 3, 1 9, "how many") pa:w_hole ("h", 0.1, 0.0 1.0, "how tall") pa:n_umber pa:n_one @ }
+
+l:m_odel := { (h, n) -> _ := (f_loor h) + n; st:n_ew @ }

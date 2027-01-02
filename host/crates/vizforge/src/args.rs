@@ -85,7 +85,7 @@ mod tests {
     }
 
     #[test]
-    fn a_command_in_x_etal_keeps_its_words_for_itself() {
+    fn run_and_a_command_in_x_etal_keep_their_words() {
         assert_eq!(
             request(&["render", "a.xtl", "--help", "-x"]),
             Request::Command(
@@ -97,10 +97,6 @@ mod tests {
             request(&["catalog"]),
             Request::Command("catalog".to_string(), Vec::new())
         );
-    }
-
-    #[test]
-    fn run_keeps_the_file_and_the_programs_own_words() {
         let words = ["a.xtl", "--help", ""].map(String::from).to_vec();
         assert_eq!(
             request(&["run", "a.xtl", "--help", ""]),

@@ -1,2 +1,2 @@
-command = 'for a in "inspect nope.xtl" "inspect README.md" "inspect xtl/Stage.xtl"; do bin/vizforge $a; echo "status $?"; done; bin/vizforge inspect nope.xtl --json 2>/dev/null; echo "status $?"'
+command = 'for a in "inspect nope.xtl" "inspect README.md" "inspect xtl/Stage.xtl" "inspect reg/src/wrong-order.xtl"; do bin/vizforge $a; echo "status $?"; done; bin/vizforge inspect nope.xtl --json 2>/dev/null; echo "status $?"'
 exit_code = 0

@@ -12,6 +12,7 @@ bookkeeping (step complete, saga archive).
 
 ## 2027-01-01
 
+- 20:40 `design` Step 6 written down: the scene value, conventions, a user's file, parameters, the `.xtln` text form and the command contract in docs/design.md with decisions D14 to D22; README, cli/README.md, docs/plan.md and docs/xetal-notes.md say what exists; asks VX3 (the library lines of an error) and VL3 (Args: a repeated option); a command checks that a file's function takes what it declares (golden `cmd-failed` made again with that case)
 - 20:34 `feat` The command skeleton on its contract: `check`, `inspect`, `export`, `render`, `film`, `sheet`, `verify`, `catalog` are X_eTaL programs (cli/Cli.xtl the contract, cli/Command.xtl the doing, cli/Json.xtl the JSON); `inspect` and `export --out X.xtln` work, the others read their command line and say which step builds them (exit status 4); `ho:s_elf`; goldens `cmd-*`; `help`, `usage-command`, `usage-nothing`, `xtl-host-types` rebased on purpose (step 6, in progress)
 - 20:34 `demo` Three samples of a user file: examples/cup.xtl (a model with parameters), two-cups.xtl (a scene), turning-cup.xtl (a film) (step 6, in progress)
 - 20:34 `feat` Parameters a file declares (xtl/Params.xtl) and `st:p_lace`, a model placed in a scene (step 6, in progress)
