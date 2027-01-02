@@ -1,0 +1,522 @@
+## Stage: the scene value every VizForge command and library shares.
+## Geometry with shared vertices, parts with names, instances with
+## transforms, materials, lights, a camera and an environment, as
+## tuples and parallel arrays. It extends the Scene library of
+## X_eTaL-libraries: its tables are checked by Scene's own functions
+## and it lowers to Scene's arrays (st:t_riangles, st:m_aterialIds,
+## st:s_urfaces, ...), which RayTrace and Glass take.
+## Import it with an alias of your choice: "st:" u_se< "Stage".
+##
+## Conventions: right-handed, y up, meters, radians, linear RGB. Points
+## are N by 3 rows (v:r_ows turns 3 by N columns into them); triangles
+## are M by 3 one-based vertex numbers, counterclockwise seen from
+## outside; a transform is a 4 by 4 matrix that multiplies a column
+## (x, y, z, 1), so its last column moves and its last row is 0 0 0 1.
+##
+## A scene is made by st:n_ew and filled by setters, each of which
+## takes the scene on its right and gives the new one back, so a scene
+## reads top to bottom in one parenthesized expression:
+##   (
+##     (eye, target, up, fov) st:c_amera
+##     ("cup", (points, triangles), "glaze") st:p_art
+##     ("glaze", 0.6 0.8 0.7, 0.1) st:o_paque
+##     st:n_ew @
+##   )
+## Things are named; a part names its material and an instance its
+## part, in any order. st:c_heck finds a name that nothing defines.
+## Programs read a scene only through the functions here, never by
+## its shape, so that later versions can add to it.
+## Every failure is error[bad-scene] and names the part, material,
+## light or instance at fault.
+
+"sc:" u_se< "Scene"
+"mx:" u_se< "Matrix"
+
+## The version of the scene's shape and of its text form.
+l:version := 1
+
+### Private: errors and checks
+
+## Fails with error[bad-scene]: what (a part's or a table's name) and why.
+h:f_ail := { what why -> "bad-scene" []S_IGNAL what c_at ": " c_at why }
+
+## A text as a message shows it: between backquotes.
+h:q_uote := { name -> "`" c_at name c_at "`" }
+
+## Names as a message lists them: `a`, `b`; "nothing" for none.
+h:l_ist := { names ->
+  0 = t_ally names ? "nothing"
+  2 d_rop e_nlist '{ b -> ", " c_at h:q_uote d_isclose b } m_ap names
+}
+
+## 1 when every number is finite.
+h:f_inite? := { a -> '& r_/ r_avel (a - a) = 0.0 }
+
+## what h:r_ows (columns, a): a as Float rows of that width, finite.
+h:r_ows := { what (columns, a) ->
+  n_ot (2 = t_ally s_hape a) ? what h:f_ail "wants rows of " c_at (f_ormat columns) c_at " numbers, got shape " c_at f_ormat s_hape a
+  n_ot columns = f_irst 1 d_rop s_hape a ? what h:f_ail "wants rows of " c_at (f_ormat columns) c_at " numbers, got shape " c_at f_ormat s_hape a
+  n_ot h:f_inite? f_loat a ? what h:f_ail "holds a number that is not finite"
+  f_loat a
+}
+
+## what h:v_ector (count, a): a as count Floats, finite.
+h:v_ector := { what (count, a) ->
+  n_ot (1 r_eshape count) m_atch s_hape a ? what h:f_ail "wants " c_at (f_ormat count) c_at " numbers, got shape " c_at f_ormat s_hape a
+  n_ot h:f_inite? f_loat a ? what h:f_ail "holds a number that is not finite"
+  f_loat a
+}
+
+## what h:n_ame name: the name, which must be a text of one line or more
+## than nothing.
+h:n_ame := { what name ->
+  0 = t_ally name ? what h:f_ail "needs a name"
+  name
+}
+
+## what h:f_resh (name, names): fails when the name is taken.
+h:f_resh := { what (name, names) ->
+  (e_nclose name) m_ember? names ? (what c_at " " c_at h:q_uote name) h:f_ail "is defined twice"
+  what h:n_ame name
+}
+
+## What Scene's own check says, as error[bad-scene] under this name.
+h:s_cene := { what f_n -> 'f_n []T_RAP '{ e -> what h:f_ail []E_MESSAGE e } }
+
+### Private: the sections of a scene
+
+## No names.
+h:none := 0 t_ake e_nclose ""
+
+h:g_eometry := { ((_, _), (_, g), (_, _), (_, _), (_, _), (_, _), (_, _), (_, _)) -> g }
+h:p_arts := { ((_, _), (_, _), (_, p), (_, _), (_, _), (_, _), (_, _), (_, _)) -> p }
+h:i_nstances := { ((_, _), (_, _), (_, _), (_, i), (_, _), (_, _), (_, _), (_, _)) -> i }
+h:m_aterials := { ((_, _), (_, _), (_, _), (_, _), (_, m), (_, _), (_, _), (_, _)) -> m }
+h:l_ights := { ((_, _), (_, _), (_, _), (_, _), (_, _), (_, l), (_, _), (_, _)) -> l }
+h:c_amera := { ((_, _), (_, _), (_, _), (_, _), (_, _), (_, _), (_, c), (_, _)) -> c }
+
+h:w_ithGeometry := { x ((a, v), (b, _), (c, p), (d, i), (e, m), (f, l), (g, k), (h, n)) -> ((a, v), (b, x), (c, p), (d, i), (e, m), (f, l), (g, k), (h, n)) }
+h:w_ithParts := { x ((a, v), (b, o), (c, _), (d, i), (e, m), (f, l), (g, k), (h, n)) -> ((a, v), (b, o), (c, x), (d, i), (e, m), (f, l), (g, k), (h, n)) }
+h:w_ithInstances := { x ((a, v), (b, o), (c, p), (d, _), (e, m), (f, l), (g, k), (h, n)) -> ((a, v), (b, o), (c, p), (d, x), (e, m), (f, l), (g, k), (h, n)) }
+h:w_ithMaterials := { x ((a, v), (b, o), (c, p), (d, i), (e, _), (f, l), (g, k), (h, n)) -> ((a, v), (b, o), (c, p), (d, i), (e, x), (f, l), (g, k), (h, n)) }
+h:w_ithLights := { x ((a, v), (b, o), (c, p), (d, i), (e, m), (f, _), (g, k), (h, n)) -> ((a, v), (b, o), (c, p), (d, i), (e, m), (f, x), (g, k), (h, n)) }
+h:w_ithCamera := { x ((a, v), (b, o), (c, p), (d, i), (e, m), (f, l), (g, _), (h, n)) -> ((a, v), (b, o), (c, p), (d, i), (e, m), (f, l), (g, x), (h, n)) }
+h:w_ithEnvironment := { x ((a, v), (b, o), (c, p), (d, i), (e, m), (f, l), (g, k), (h, _)) -> ((a, v), (b, o), (c, p), (d, i), (e, m), (f, l), (g, k), (h, x)) }
+
+### Making a scene
+
+## st:n_ew @: a scene with nothing in it: no parts, no camera, a black
+## environment.
+## >> "st:" u_se< "Stage"
+## >> t_ally st:p_artNames st:n_ew @
+## 0
+l:n_ew := { @ -> (
+  ("version", l:version),
+  ("geometry", (("points", 0 3 r_eshape 0.0), ("triangles", 0 3 r_eshape 0), ("partids", 0 r_eshape 0), ("normals", 0 3 r_eshape 0.0), ("uvs", 0 2 r_eshape 0.0), ("colors", 0 3 r_eshape 0.0))),
+  ("parts", (("names", h:none), ("materials", h:none), ("counts", 0 2 r_eshape 0), ("attributes", 0 3 r_eshape 0 m_od 1))),
+  ("instances", (("names", h:none), ("parts", h:none), ("transforms", 0 4 4 r_eshape 0.0))),
+  ("materials", (("names", h:none), ("kinds", 0 r_eshape 0), ("surfaces", 0 4 r_eshape 0.0), ("optics", 0 5 r_eshape 0.0), ("emission", 0 3 r_eshape 0.0))),
+  ("lights", (("names", h:none), ("rows", 0 6 r_eshape 0.0))),
+  ("camera", (("given", 0 m_od 1), ("view", 10 r_eshape 0.0), ("lens", 0.0 1.0))),
+  ("environment", 0.0 0.0 0.0)
+) }
+
+## (name, (points, triangles), material) st:p_art scene: adds a part
+## and places it once, as it is (an instance of the same name with no
+## transform). points are N by 3 rows; triangles are M by 3 one-based
+## numbers of the part's own points; material names a material of the
+## scene, defined before or after.
+## >> "st:" u_se< "Stage"
+## >> s := ("leaf", (3 3 r_eshape 0 0 0 1 0 0 0 1 0, 1 3 r_eshape 1 2 3), "green") st:p_art st:n_ew @
+## >> e_nlist st:p_artNames s
+## leaf
+## >> st:c_ounts s
+## 3 1
+l:p_art := { (name, (points, triangles), material) s ->
+  what := "part " c_at h:q_uote name
+  ((_, taken), _, _, _) := h:p_arts s
+  _ := "part" h:f_resh (name, taken)
+  p := what h:r_ows (3, points)
+  n_ot (2 = t_ally s_hape triangles) ? what h:f_ail "wants triangles as rows of 3 vertex numbers, got shape " c_at f_ormat s_hape triangles
+  n_ot 3 = f_irst 1 d_rop s_hape triangles ? what h:f_ail "wants triangles as rows of 3 vertex numbers, got shape " c_at f_ormat s_hape triangles
+  t := triangles + 0 * triangles m_od 1
+  n := t_ally p
+  bad := w_here '| r_/_2 (t < 1) | t > n
+  0 < t_ally bad ? what h:f_ail "triangle " c_at (f_ormat f_irst bad) c_at " names vertex " c_at (f_ormat (f_irst bad) s_elect t) c_at ", and the part has " c_at (f_ormat n) c_at " points"
+  m := t_ally t
+  ((_, gp), (_, gt), (_, gi), (_, gn), (_, gu), (_, gc)) := h:g_eometry s
+  geometry := (("points", p c_at gp), ("triangles", t c_at gt + n), ("partids", (m r_eshape 1) c_at gi + 1), ("normals", ((n c_at 3) r_eshape 0.0) c_at gn), ("uvs", ((n c_at 2) r_eshape 0.0) c_at gu), ("colors", ((n c_at 3) r_eshape 0.0) c_at gc))
+  ((_, pn), (_, pm), (_, pc), (_, pa)) := h:p_arts s
+  parts := (("names", (e_nclose name) c_at pn), ("materials", (e_nclose "material" h:n_ame material) c_at pm), ("counts", (1 2 r_eshape n c_at m) c_at pc), ("attributes", (1 3 r_eshape 0) c_at pa))
+  ((_, iname), (_, ipart), (_, imatrix)) := h:i_nstances s
+  instances := (("names", (e_nclose name) c_at iname), ("parts", (e_nclose name) c_at ipart), ("transforms", (1 4 4 r_eshape f_loat mx:i_dentity 4) c_at imatrix))
+  instances h:w_ithInstances parts h:w_ithParts geometry h:w_ithGeometry s
+}
+
+## what h:m_atrix m: m as a transform: 4 by 4, finite, last row
+## 0 0 0 1, and not flat (its determinant is not 0).
+h:m_atrix := { what m ->
+  n_ot 4 4 m_atch s_hape m ? what h:f_ail "wants a 4 by 4 transform, got shape " c_at f_ormat s_hape m
+  f := f_loat m
+  n_ot h:f_inite? f ? what h:f_ail "holds a number that is not finite"
+  n_ot (4 s_elect f) m_atch 0.0 0.0 0.0 1.0 ? what h:f_ail "wants a transform whose last row is 0 0 0 1"
+  0.0 = mx:d_et f ? what h:f_ail "has a transform that flattens space (determinant 0)"
+  f
+}
+
+## (name, part, transform) st:i_nstance scene: places a part once
+## more, moved by a 4 by 4 transform.
+l:i_nstance := { (name, part, transform) s ->
+  ((_, names), (_, parts), (_, matrices)) := h:i_nstances s
+  _ := "instance" h:f_resh (name, names)
+  m := ("instance " c_at h:q_uote name) h:m_atrix transform
+  (("names", (e_nclose name) c_at names), ("parts", (e_nclose "part" h:n_ame part) c_at parts), ("transforms", (1 4 4 r_eshape m) c_at matrices)) h:w_ithInstances s
+}
+
+## (name, transform) st:m_ove scene: gives the instance of that name
+## (a part's first instance has the part's name) this transform.
+## >> "st:" u_se< "Stage"
+## >> "v:" u_se< "Vector3"
+## >> s := ("leaf", v:t_ranslation 0 2 0) st:m_ove ("leaf", (3 3 r_eshape 0 0 0 1 0 0 0 1 0, 1 3 r_eshape 1 2 3), "green") st:p_art st:n_ew @
+## >> 1 s_elect st:t_riangles s
+## 0.0 2.0 0.0
+## 1.0 2.0 0.0
+## 0.0 3.0 0.0
+l:m_ove := { (name, transform) s ->
+  ((_, names), (_, parts), (_, matrices)) := h:i_nstances s
+  at := names i_ndexOf e_nclose name
+  at > t_ally names ? ("instance " c_at h:q_uote name) h:f_ail "is not in the scene, which has " c_at h:l_ist names
+  m := ("instance " c_at h:q_uote name) h:m_atrix transform
+  (("names", names), ("parts", parts), ("transforms", matrices a_mend (at, m))) h:w_ithInstances s
+}
+
+## The first vertex and the vertex count of the part of this name.
+h:s_pan := { name s ->
+  ((_, names), _, (_, counts), _) := h:p_arts s
+  at := names i_ndexOf e_nclose name
+  at > t_ally names ? ("part " c_at h:q_uote name) h:f_ail "is not in the scene, which has " c_at h:l_ist names
+  n := 1 s_elect_2 counts
+  (at, '+ r_/ (at - 1) t_ake n, at s_elect n)
+}
+
+## Rows for a part's vertices put in place of the ones a table holds.
+h:p_ut := { (before, n, rows) table -> (before t_ake table) c_at rows c_at (before + n) d_rop table }
+
+## The parts' attribute flags with one set: column 1 normals, 2 UVs,
+## 3 colors.
+h:f_lag := { (at, column) s ->
+  ((a, names), (b, materials), (c, counts), (_, flags)) := h:p_arts s
+  row := (at s_elect flags) a_mend (column, 1)
+  ((a, names), (b, materials), (c, counts), ("attributes", flags a_mend (at, row))) h:w_ithParts s
+}
+
+## The rows a setter was given, for the n vertices of a part.
+h:f_or := { (what, n, width) rows ->
+  r := what h:r_ows (width, rows)
+  n_ot n = t_ally r ? what h:f_ail "has " c_at (f_ormat n) c_at " points and was given " c_at (f_ormat t_ally r) c_at " rows"
+  r
+}
+
+## (part, normals) st:n_ormals scene: a unit normal for each point of
+## the part, N by 3. A part without them is shaded by its faces.
+l:n_ormals := { (name, rows) s ->
+  (at, before, n) := name h:s_pan s
+  r := ("the normals of part " c_at h:q_uote name, n, 3) h:f_or rows
+  n_ot '& r_/ 1e-6 > a_bs 1.0 - '+ r_/_2 r * r ? ("the normals of part " c_at h:q_uote name) h:f_ail "must each have length 1"
+  ((a, p), (b, t), (c, i), (_, normals), (e, u), (f, k)) := h:g_eometry s
+  (at, 1) h:f_lag ((a, p), (b, t), (c, i), ("normals", (before, n, r) h:p_ut normals), (e, u), (f, k)) h:w_ithGeometry s
+}
+
+## (part, uvs) st:u_vs scene: a place on a texture for each point of
+## the part, N by 2.
+l:u_vs := { (name, rows) s ->
+  (at, before, n) := name h:s_pan s
+  r := ("the UVs of part " c_at h:q_uote name, n, 2) h:f_or rows
+  ((a, p), (b, t), (c, i), (d, normals), (_, u), (f, k)) := h:g_eometry s
+  (at, 2) h:f_lag ((a, p), (b, t), (c, i), (d, normals), ("uvs", (before, n, r) h:p_ut u), (f, k)) h:w_ithGeometry s
+}
+
+## (part, colors) st:c_olors scene: a linear RGB color for each point
+## of the part, N by 3, none below 0.
+l:c_olors := { (name, rows) s ->
+  (at, before, n) := name h:s_pan s
+  r := ("the colors of part " c_at h:q_uote name, n, 3) h:f_or rows
+  n_ot '& r_/ r_avel r >= 0.0 ? ("the colors of part " c_at h:q_uote name) h:f_ail "must not be below 0"
+  ((a, p), (b, t), (c, i), (d, normals), (e, u), (_, k)) := h:g_eometry s
+  (at, 3) h:f_lag ((a, p), (b, t), (c, i), (d, normals), (e, u), ("colors", (before, n, r) h:p_ut k)) h:w_ithGeometry s
+}
+
+### Materials, lights, camera, environment
+
+## A material row added: its name, kind (Scene's sc:o_paque or
+## sc:d_ielectric), surface (RGB and reflection), optics (transmission,
+## index of refraction, RGB absorption a meter) and emitted radiance.
+## Scene's own functions check each table.
+h:m_aterial := { (name, kind, surface, optics, emission) s ->
+  what := "material " c_at h:q_uote name
+  ((_, names), (_, kinds), (_, surfaces), (_, optic), (_, emit)) := h:m_aterials s
+  _ := "material" h:f_resh (name, names)
+  sf := what h:s_cene '{ @ -> sc:m_aterials 1 4 r_eshape f_loat surface }
+  op := what h:s_cene '{ @ -> sc:o_ptics 1 5 r_eshape f_loat optics }
+  em := what h:s_cene '{ @ -> sc:e_mission 1 3 r_eshape f_loat emission }
+  (("names", (e_nclose name) c_at names), ("kinds", kind c_at kinds), ("surfaces", sf c_at surfaces), ("optics", op c_at optic), ("emission", em c_at emit)) h:w_ithMaterials s
+}
+
+## what h:r_gb color: three finite numbers as Floats.
+h:r_gb := { what color -> what h:v_ector (3, color) }
+
+## (name, color, reflection) st:o_paque scene: a material that lets no
+## light through: its linear RGB color and how much it mirrors, each
+## from 0 to 1.
+l:o_paque := { (name, color, reflection) s ->
+  rgb := ("material " c_at h:q_uote name) h:r_gb color
+  (name, sc:o_paque @, rgb c_at f_loat reflection, 0.0 1.0 0.0 0.0 0.0, 0.0 0.0 0.0) h:m_aterial s
+}
+
+## (name, index, absorption) st:g_lass scene: a clear material: its
+## index of refraction (glass is about 1.5, water 1.33) and how much
+## of red, green and blue a meter of it takes away.
+l:g_lass := { (name, index, absorption) s ->
+  rgb := ("material " c_at h:q_uote name) h:r_gb absorption
+  (name, sc:d_ielectric @, 1.0 1.0 1.0 0.0, 1.0 c_at (f_loat index) c_at rgb, 0.0 0.0 0.0) h:m_aterial s
+}
+
+## (name, radiance) st:e_mitter scene: a material that gives light:
+## its linear RGB radiance. It reflects none.
+l:e_mitter := { (name, radiance) s ->
+  rgb := ("material " c_at h:q_uote name) h:r_gb radiance
+  (name, sc:o_paque @, 0.0 0.0 0.0 0.0, 0.0 1.0 0.0 0.0 0.0, rgb) h:m_aterial s
+}
+
+## (name, position, intensity) st:l_ight scene: a point light: where
+## it is and its linear RGB radiant intensity.
+l:l_ight := { (name, position, intensity) s ->
+  what := "light " c_at h:q_uote name
+  ((_, names), (_, rows)) := h:l_ights s
+  _ := "light" h:f_resh (name, names)
+  row := what h:s_cene '{ @ -> sc:l_ights 1 6 r_eshape (what h:r_gb position) c_at what h:r_gb intensity }
+  (("names", (e_nclose name) c_at names), ("rows", row c_at rows)) h:w_ithLights s
+}
+
+## (eye, target, up, fov) st:c_amera scene: where the camera is, what
+## it looks at, which way is up, and its vertical field of view in
+## radians. It is focused on the target, everything sharp (st:l_ens
+## opens it). A scene has one camera: a second call replaces the first.
+l:c_amera := { (eye, target, up, fov) s ->
+  view := "camera" h:s_cene '{ @ -> sc:c_amera ("camera" h:r_gb eye) c_at ("camera" h:r_gb target) c_at ("camera" h:r_gb up) c_at f_loat fov }
+  away := (3 t_ake view) - 3 t_ake 3 d_rop view
+  (("given", 1), ("view", view), ("lens", 0.0 c_at s_qrt '+ r_/ away * away)) h:w_ithCamera s
+}
+
+## (aperture, focus) st:l_ens scene: the radius of the camera's
+## opening and the distance it is focused at, in meters. Set the
+## camera first.
+l:l_ens := { (aperture, focus) s ->
+  ((a, given), (b, view), _) := h:c_amera s
+  given = 0 ? "lens" h:f_ail "needs the camera set first (st:c_amera)"
+  lens := "lens" h:s_cene '{ @ -> sc:l_ens (f_loat aperture) c_at f_loat focus }
+  ((a, given), (b, view), ("lens", lens)) h:w_ithCamera s
+}
+
+## radiance st:e_nvironment scene: the light that comes from every
+## direction where a ray leaves the scene: linear RGB radiance.
+l:e_nvironment := { radiance s ->
+  rgb := "environment" h:r_gb radiance
+  n_ot '& r_/ rgb >= 0.0 ? "environment" h:f_ail "must not be below 0"
+  rgb h:w_ithEnvironment s
+}
+
+### Reading a scene
+
+## st:p_artNames scene: the parts' names, in the order written.
+l:p_artNames := { s -> ((_, names), _, _, _) := h:p_arts s; names }
+
+## st:c_ounts scene: how many points and triangles its parts hold.
+l:c_ounts := { s -> ((_, p), (_, t), _, _, _, _) := h:g_eometry s; (t_ally p) c_at t_ally t }
+
+## st:p_oints scene: every part's points, N by 3, in the parts' own
+## coordinates.
+l:p_oints := { s -> ((_, p), _, _, _, _, _) := h:g_eometry s; p }
+
+## st:i_ndices scene: every part's triangles, M by 3 one-based row
+## numbers of st:p_oints.
+l:i_ndices := { s -> (_, (_, t), _, _, _, _) := h:g_eometry s; t }
+
+## st:p_artIds scene: for each triangle of st:i_ndices, the number of
+## its part in st:p_artNames.
+l:p_artIds := { s -> (_, _, (_, i), _, _, _) := h:g_eometry s; i }
+
+## st:a_ttributes scene: (normals, UVs, colors, flags): a row for
+## each point, and for each part whether it has normals, UVs and
+## colors (P by 3, 1 or 0). Rows of a part without one are zeros.
+l:a_ttributes := { s ->
+  (_, _, _, (_, n), (_, u), (_, c)) := h:g_eometry s
+  (_, _, _, (_, flags)) := h:p_arts s
+  (n, u, c, flags)
+}
+
+## st:i_nstanceNames scene: the instances' names.
+l:i_nstanceNames := { s -> ((_, names), _, _) := h:i_nstances s; names }
+
+## st:t_ransforms scene: the instances' transforms, I by 4 by 4.
+l:t_ransforms := { s -> (_, _, (_, m)) := h:i_nstances s; m }
+
+## st:m_aterialNames scene: the materials' names.
+l:m_aterialNames := { s -> ((_, names), _, _, _, _) := h:m_aterials s; names }
+
+## st:s_urfaces scene: Scene's materials table, K by 4: linear RGB
+## and reflection.
+l:s_urfaces := { s -> (_, _, (_, x), _, _) := h:m_aterials s; x }
+
+## st:k_inds scene: Scene's material kinds, K Ints.
+l:k_inds := { s -> (_, (_, x), _, _, _) := h:m_aterials s; x }
+
+## st:o_ptics scene: Scene's optics table, K by 5.
+l:o_ptics := { s -> (_, _, _, (_, x), _) := h:m_aterials s; x }
+
+## st:e_mission scene: Scene's emission table, K by 3.
+l:e_mission := { s -> (_, _, _, _, (_, x)) := h:m_aterials s; x }
+
+## st:l_ightNames scene: the lights' names.
+l:l_ightNames := { s -> ((_, names), _) := h:l_ights s; names }
+
+## st:l_ights scene: Scene's lights table, L by 6: position and
+## linear RGB intensity.
+l:l_ights := { s -> (_, (_, rows)) := h:l_ights s; rows }
+
+## st:c_amera? scene: 1 when the scene has a camera.
+l:c_amera? := { s -> ((_, given), _, _) := h:c_amera s; given }
+
+## st:v_iew scene: Scene's camera, 10 Floats: eye, target, up, and
+## the vertical field of view in radians. error[bad-scene] without a
+## camera.
+l:v_iew := { s ->
+  ((_, given), (_, view), _) := h:c_amera s
+  given = 0 ? "camera" h:f_ail "is not set: a model has none, a scene sets one with st:c_amera"
+  view
+}
+
+## st:f_ocus scene: Scene's lens, 2 Floats: the opening's radius and
+## the focus distance.
+l:f_ocus := { s -> (_, _, (_, lens)) := h:c_amera s; lens }
+
+## st:s_ky scene: the environment's linear RGB radiance.
+l:s_ky := { ((_, _), (_, _), (_, _), (_, _), (_, _), (_, _), (_, _), (_, e)) -> e }
+
+### The whole scene checked, and lowered to Scene's arrays
+
+## Where each name of a list is in a table of names; fails naming the
+## first that is not there.
+h:f_ind := { (what, which) (wanted, names) ->
+  at := names i_ndexOf wanted
+  missing := w_here at > t_ally names
+  0 < t_ally missing ? (what c_at " " c_at h:q_uote d_isclose (f_irst missing) s_elect which) h:f_ail "names " c_at (h:q_uote d_isclose (f_irst missing) s_elect wanted) c_at ", which the scene does not define; it has " c_at h:l_ist names
+  at
+}
+
+## st:m_aterialIds scene: for each part, the number of its material
+## in st:m_aterialNames. Fails naming a part whose material is not
+## defined.
+l:m_aterialIds := { s ->
+  ((_, names), (_, wanted), _, _) := h:p_arts s
+  ("part", names) h:f_ind (wanted, l:m_aterialNames s)
+}
+
+## st:p_laced scene: for each instance, the number of its part. Fails
+## naming an instance whose part is not defined.
+l:p_laced := { s ->
+  ((_, names), (_, wanted), _) := h:i_nstances s
+  ("instance", names) h:f_ind (wanted, l:p_artNames s)
+}
+
+## st:c_heck scene: the scene, when every name it uses is defined and
+## every table has the shape this version gives it; else
+## error[bad-scene], naming what is wrong. The setters check what they
+## are given; this checks what they cannot: names across tables, and a
+## scene that was read from a file.
+l:c_heck := { s ->
+  ((_, version), _, _, _, _, _, _, _) := s
+  n_ot version = l:version ? "scene" h:f_ail "is version " c_at (f_ormat version) c_at ", and this VizForge reads version " c_at f_ormat l:version
+  _ := l:m_aterialIds s
+  _ := l:p_laced s
+  ((_, p), (_, t), (_, i), (_, n), (_, u), (_, c)) := h:g_eometry s
+  (_, _, (_, counts), (_, flags)) := h:p_arts s
+  parts := t_ally l:p_artNames s
+  n_ot ((t_ally p) c_at t_ally t) m_atch '+ r_/ counts ? "geometry" h:f_ail "does not hold the points and triangles its parts count"
+  n_ot (t_ally p) = t_ally n ? "geometry" h:f_ail "wants a normal row for each point"
+  n_ot (t_ally p) = t_ally u ? "geometry" h:f_ail "wants a UV row for each point"
+  n_ot (t_ally p) = t_ally c ? "geometry" h:f_ail "wants a color row for each point"
+  n_ot (t_ally t) = t_ally i ? "geometry" h:f_ail "wants a part number for each triangle"
+  n_ot parts = t_ally flags ? "parts" h:f_ail "want a row of attribute flags each"
+  n_ot '& r_/ r_avel (t >= 1) & t <= t_ally p ? "geometry" h:f_ail "has a triangle that names a point it does not hold"
+  n_ot '& r_/ (i >= 1) & i <= parts ? "geometry" h:f_ail "has a triangle of a part it does not hold"
+  n_ot (h:f_inite? p) & (h:f_inite? n) & (h:f_inite? u) & h:f_inite? c ? "geometry" h:f_ail "holds a number that is not finite"
+  n_ot (t_ally l:i_nstanceNames s) = t_ally l:t_ransforms s ? "instances" h:f_ail "want a transform each"
+  _ := "materials" h:s_cene '{ @ -> (sc:m_aterials l:s_urfaces s, sc:m_aterialKinds l:k_inds s, sc:o_ptics l:o_ptics s, sc:e_mission l:e_mission s) }
+  _ := "lights" h:s_cene '{ @ -> sc:l_ights l:l_ights s }
+  s
+}
+
+## The triangles of one instance, T by 3 by 3, moved by its transform.
+h:w_orld := { (points, triangles, partids, transforms) (part, at) ->
+  mine := (w_here partids = part) s_elect triangles
+  corners := (r_avel mine) s_elect points
+  moved := (corners c_at_2 1.0) '+ '* i_nner o_\ at s_elect transforms
+  ((t_ally mine) c_at 3 3) r_eshape 3 t_ake_2 moved
+}
+
+## Instances from number at on, joined.
+h:j_oin := { (geometry, placed) at ->
+  at > t_ally placed ? 0 3 3 r_eshape 0.0
+  (geometry h:w_orld (at s_elect placed, at)) c_at (geometry, placed) h:j_oin at + 1
+}
+
+## st:t_riangles scene: Scene's triangles: T by 3 by 3 Floats, each
+## instance's triangles in the world, instances in the order written.
+## With st:t_riangleMaterials and the tables above this is a scene as
+## RayTrace and Glass take it.
+l:t_riangles := { s ->
+  ((l:p_oints s, l:i_ndices s, l:p_artIds s, l:t_ransforms s), l:p_laced s) h:j_oin 1
+}
+
+## st:t_riangleMaterials scene: Scene's material ids: for each
+## triangle of st:t_riangles, the number of its material.
+l:t_riangleMaterials := { s ->
+  (_, _, (_, counts), _) := h:p_arts s
+  placed := l:p_laced s
+  (placed s_elect 2 s_elect_2 counts) r_eplicate placed s_elect l:m_aterialIds s
+}
+
+### The text form
+
+## The scene, with its type fixed as st:n_ew's (the text form needs
+## the type where it is written).
+h:t_yped := { s -> d_isclose f_irst 1 d_rop (e_nclose l:n_ew @) c_at e_nclose s }
+
+## path st:w_rite! scene: writes the checked scene as the entry
+## `scene` of a .xtln file, and gives the file's length in characters.
+## st:r_ead gives back exactly the same value.
+l:w_rite! := { path s -> path []X_PUT ("scene", h:t_yped l:c_heck s) }
+
+## st:r_ead path: the scene a .xtln file holds, checked. A file that is
+## not a scene of this version is an error that names the file.
+l:r_ead := { path -> l:c_heck (path, "scene") []X_GET l:n_ew @ }
+
+### A film's timing
+
+## st:f_ilm (seconds, rate, size): what a film file's l:f_ilm gives:
+## how long it runs, its frames a second, and its width and height in
+## pixels. Frame k of it (from 0) is the scene at k / rate seconds.
+## >> "st:" u_se< "Stage"
+## >> st:f_rames st:f_ilm (2.5, 60, 1920 1080)
+## 150
+l:f_ilm := { (seconds, rate, size) ->
+  n_ot (f_loat seconds) > 0.0 ? "film" h:f_ail "wants a length above 0 seconds"
+  n_ot (rate >= 1) & rate <= 240 ? "film" h:f_ail "wants 1 to 240 frames a second"
+  n_ot 1 = t_ally s_hape size ? "film" h:f_ail "wants a size of width and height in pixels"
+  n_ot (2 = t_ally size) & '& r_/ size >= 16 ? "film" h:f_ail "wants a size of width and height, each 16 pixels or more"
+  (("seconds", f_loat seconds), ("rate", rate + 0 * rate m_od 1), ("size", size + 0 * size m_od 1))
+}
+
+## st:f_rames film: how many frames the film has.
+l:f_rames := { ((_, seconds), (_, rate), _) -> f_loor 0.5 + seconds * f_loat rate }

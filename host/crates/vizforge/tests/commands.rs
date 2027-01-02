@@ -167,3 +167,14 @@ fn the_libraries_are_found_without_changing_the_environment() {
     assert_eq!(text(&run.stderr), "");
     assert_eq!(text(&run.stdout), "42\n", "the user's own path comes first");
 }
+
+#[test]
+fn every_pinned_library_of_x_etal_libraries_can_be_imported() {
+    let file = program(
+        "pinned.xtl",
+        "\"v:\" u_se< \"Vector3\"\n\"sc:\" u_se< \"Scene\"\nt_ally v:t_ranslation 1 2 3\n",
+    );
+    let run = vizforge(&["run", &file]);
+    assert_eq!(text(&run.stderr), "");
+    assert_eq!(text(&run.stdout), "4\n");
+}

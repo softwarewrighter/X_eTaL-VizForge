@@ -52,16 +52,31 @@ pub fn command(name: &str) -> Result<String, String> {
 /// VizForge's library directories, which X_eTaL searches after the
 /// user's own (`XETAL_PATH`): the libraries, the commands' libraries,
 /// the binding macro the facades are written with, the Process
-/// library, and the
-/// X_eTaL-libraries the commands use.
+/// library, and every library of X_eTaL-libraries at its pin.
 pub fn libraries() -> Result<Vec<PathBuf>, String> {
     let home = home()?;
-    let dirs = [
+    let ours = [
         "xtl",
         "cli",
         "work/extensions/lib",
         "work/extensions/extensions/process/lib",
-        "work/libraries/libs/Strings/src",
     ];
-    Ok(dirs.iter().map(|d| home.join(d)).collect())
+    let mut dirs: Vec<PathBuf> = ours.iter().map(|d| home.join(d)).collect();
+    dirs.extend(pinned(&home.join("work/libraries/libs")));
+    Ok(dirs)
+}
+
+/// The `src` directory of each library under `libs`, in name order;
+/// none when the clone is not there.
+fn pinned(libs: &Path) -> Vec<PathBuf> {
+    let Ok(entries) = std::fs::read_dir(libs) else {
+        return Vec::new();
+    };
+    let mut dirs: Vec<PathBuf> = entries
+        .filter_map(Result::ok)
+        .map(|e| e.path().join("src"))
+        .filter(|src| src.is_dir())
+        .collect();
+    dirs.sort();
+    dirs
 }
