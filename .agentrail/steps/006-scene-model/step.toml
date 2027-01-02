@@ -1,6 +1,6 @@
 number = 6
 slug = "scene-model"
-status = "pending"
+status = "in-progress"
 description = "Design the value everything shares, in docs/design.md with a decisions regist..."
 role = "production"
 context_files = []
